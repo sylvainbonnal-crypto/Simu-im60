@@ -4124,6 +4124,29 @@
         : `<div class="muted">Aucun apprenant. Importez la fiche de présence (copier-coller ou fichier CSV) ou ajoutez-les un par un.</div>`;
       $(`day-sess`).textContent = day.sessions.length ? `${day.sessions.length} simulation${day.sessions.length > 1 ? `s` : ``} déjà jouée${day.sessions.length > 1 ? `s` : ``} aujourd'hui (Débriefing › Journée).` : ``;
     }
+    /* Participants envoyés par l'espace formateur (PC) avec le code de salon.
+       On remplace seulement les noms venus de l'espace formateur ; ceux ajoutés ici restent. */
+    const dayListSeen = new Set();
+    function onDayList(m) {
+      if (!m.xid || dayListSeen.has(m.xid)) return;
+      dayListSeen.add(m.xid);
+      const L = (Array.isArray(m.learners) ? m.learners : []).slice(0, 80)
+        .map((x) => ({ name: String((x && x.name) || ``).replace(/\s+/g, ` `).trim().slice(0, 80), pro: x && (x.pro === `AS` || x.pro === `IDE`) ? x.pro : `` }))
+        .filter((x, i, a) => x.name && a.findIndex((y) => norm(y.name) === norm(x.name)) === i);
+      const old = Array.isArray(day.fromForm) ? day.fromForm : [];
+      const keep = day.learners.filter((x) => !old.some((o) => norm(o) === norm(x.name)) && !L.some((y) => norm(y.name) === norm(x.name)));
+      day.learners = L.map((y) => ({ id: (day.learners.find((x) => norm(x.name) === norm(y.name)) || {}).id || uid(), name: y.name, pro: y.pro })).concat(keep);
+      day.fromForm = L.map((x) => x.name);
+      if (!day.sessions.length) {
+        if (/^\d{4}-\d\d-\d\d$/.test(String(m.date || ``))) day.date = m.date;
+        if (m.title) day.title = String(m.title).trim().slice(0, 120);
+      }
+      daySave(); renderDay(); renderTeam();
+      if (curTab === `prep`) renderPrep();
+      publishSyncMessage({ type: `DAY_ACK`, xid: m.xid, n: L.length });
+      toast(`${L.length} participant${L.length > 1 ? `s` : ``} reçu${L.length > 1 ? `s` : ``} de l'espace formateur`);
+      buzz();
+    }
     function setDayField(k, v) { day[k] = String(v || ``).trim(); daySave(); }
     function setDayLearner(i, v) { const l = day.learners[i]; if (!l) return; l.name = String(v || ``).trim(); daySave(); renderTeam(); }
     function setDayPro(i, p) {
@@ -7467,6 +7490,8 @@ ${r.miss.length ? `<p><b>Non observés :</b> ${r.miss.map(esc).join(` · `)}</p>
       if (msg.type === `SCN_CHUNK`) { onScnChunk(msg); return; }
       if (msg.type === `SCN_REQ`) { if (role === `remote` && RAW_SCN[msg.id]) shareScenario(msg.id); return; }
       if (msg.type === `SCN_ACK`) return;
+      if (msg.type === `DAY_LIST`) { if (role === `remote`) onDayList(msg); return; }
+      if (msg.type === `DAY_ACK`) return;
       if (msg.type === `MON_RESET`) {
         if (role === `remote` && (sim.stage === `end` || sim.stage === `prep`)) {
           if (sim.stage === `end`) { sim.stage = `prep`; sim.running = false; saveRemote(); }
