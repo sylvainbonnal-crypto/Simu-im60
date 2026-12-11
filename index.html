@@ -4147,6 +4147,50 @@
       toast(`${L.length} participant${L.length > 1 ? `s` : ``} reçu${L.length > 1 ? `s` : ``} de l'espace formateur`);
       buzz();
     }
+    /* Résultats des jeux (PA = débit × RVS, analyseur sanguin) envoyés depuis le PC du formateur.
+       Chaque envoi complète le précédent : on garde, par participant, tout ce qu'il a trouvé dans la journée. */
+    function onGameRes(m) {
+      if (!m.xid || dayListSeen.has(m.xid)) return;
+      dayListSeen.add(m.xid);
+      const g = String(m.game || ``).replace(/[^a-z0-9_-]/gi, ``).slice(0, 20); if (!g) return;
+      const items = (Array.isArray(m.items) ? m.items : []).slice(0, 20).map((x) => ({ k: String((x && x.k) || ``).slice(0, 20), l: String((x && x.l) || ``).slice(0, 30), t: String((x && x.t) || ``).slice(0, 120) })).filter((x) => x.k);
+      const ks = new Set(items.map((x) => x.k)), arr = (a) => (Array.isArray(a) ? a : []).map(String).filter((k) => ks.has(k));
+      if (!day.games || typeof day.games !== `object`) day.games = {};
+      const old = day.games[g] && Array.isArray(day.games[g].people) ? day.games[g].people : [];
+      const P = old.map((p) => ({ n: p.n, ok: arr(p.ok), tr: arr(p.tr) }));
+      (Array.isArray(m.people) ? m.people : []).slice(0, 80).forEach((x) => {
+        const n = String((x && x.n) || ``).replace(/\s+/g, ` `).trim().slice(0, 40); if (!n) return;
+        let p = P.find((y) => norm(y.n) === norm(n)); if (!p) P.push(p = { n, ok: [], tr: [] });
+        arr(x.ok).forEach((k) => { if (!p.ok.includes(k)) p.ok.push(k); });
+        arr(x.tr).forEach((k) => { if (!p.tr.includes(k)) p.tr.push(k); });
+        p.tr = p.tr.filter((k) => !p.ok.includes(k));
+      });
+      day.games[g] = { title: String(m.title || g).slice(0, 80), items, people: P, at: Date.now() };
+      daySave();
+      if (curTab === `debrief` && dbTab === `day`) renderDayTab();
+      publishSyncMessage({ type: `GAME_ACK`, xid: m.xid, n: P.length });
+      toast(`Résultats « ${day.games[g].title} » ajoutés au topo de la journée`);
+      buzz();
+    }
+    /* prénom du jeu (« Marie » ou « Marie D ») → nom complet de la liste du jour, si un seul correspond */
+    function gameName(n) {
+      const k = norm(n), L = day.learners.filter((l) => l.name && (norm(l.name) === k || norm(l.name).startsWith(k + ` `) || (/ [a-z]$/.test(k) && norm(l.name).startsWith(k))));
+      return L.length === 1 ? L[0].name : n;
+    }
+    function gameRows() {
+      const G = day.games && typeof day.games === `object` ? day.games : {};
+      return Object.keys(G).map((id) => { const g = G[id]; return Object.assign({ id }, g, { people: g.people.map((p) => Object.assign({}, p, { full: gameName(p.n) })).sort((a, b) => a.full.localeCompare(b.full, `fr`)) }); });
+    }
+    function gameTable(g) {
+      const cnt = (k) => g.people.filter((p) => p.ok.includes(k)).length;
+      return `<table class="ptable"><tr><th>Participant</th>${g.items.map((x) => `<th class="num" title="${esc(x.t)}">${esc(x.l)}</th>`).join(``)}</tr>${g.people.map((p) => `<tr><td>${esc(p.full)}</td>${g.items.map((x) => `<td class="num">${p.ok.includes(x.k) ? `✓` : p.tr.includes(x.k) ? `<span class="muted">●</span>` : ``}</td>`).join(``)}</tr>`).join(``)}<tr><th>Ont trouvé</th>${g.items.map((x) => `<th class="num">${cnt(x.k)}/${g.people.length}</th>`).join(``)}</tr></table>`;
+    }
+    function gameLegend(g) { return g.items.map((x) => `${x.l}${x.t ? ` : ${x.t}` : ``}`); }
+    let gmArm = ``;
+    function delDayGame(id, btn) {
+      if (gmArm !== id) { gmArm = id; btn.textContent = `Toucher encore pour retirer`; setTimeout(() => { if (gmArm === id) { gmArm = ``; btn.textContent = `Retirer du topo`; } }, 3000); return; }
+      gmArm = ``; if (day.games) delete day.games[id]; daySave(); renderDayTab();
+    }
     function setDayField(k, v) { day[k] = String(v || ``).trim(); daySave(); }
     function setDayLearner(i, v) { const l = day.learners[i]; if (!l) return; l.name = String(v || ``).trim(); daySave(); renderTeam(); }
     function setDayPro(i, p) {
@@ -5985,6 +6029,7 @@
             ${r.evo || (r.guide && r.guide.evo) ? `<div class="info"><b>📝 Évolutions futures :</b> ${[r.evo, r.guide && r.guide.evo].filter(Boolean).map(esc).join(`<br>`)}</div>` : ``}
             <button type="button" class="btn sm" onclick="delDaySession('${esc(r.sid)}', this)">Retirer de la journée</button></div></details>`).join(``) : `<div class="muted">Aucune simulation terminée aujourd'hui. Chaque simulation s'ajoute ici quand vous la terminez.</div>`}</div>
         <div class="card"><h2>Participation</h2>${P.length ? `<table class="ptable"><tr><th>Apprenant</th><th>Joué</th></tr>${P.map((p) => `<tr><td>${esc(p.name)}${p.pro ? ` <small>${p.pro}</small>` : ``}</td><td>${p.played.length ? p.played.map(esc).join(`<br>`) : `<span class="muted">observateur</span>`}</td></tr>`).join(``)}</table>` : `<div class="muted">Liste du jour vide (Préparation › Journée de formation).</div>`}</div>
+        <div class="card"><h2>Jeux pédagogiques</h2>${gameRows().length ? gameRows().map((g) => `<details class="fold" open><summary>${esc(g.title)} <span class="muted">${g.people.length} participant${g.people.length > 1 ? `s` : ``} · reçu à ${hhmm(g.at)}</span></summary><div>${gameTable(g)}<div class="muted">✓ a trouvé · ● a cherché sans trouver · pas de classement</div><div class="muted">${gameLegend(g).map(esc).join(`<br>`)}</div><button type="button" class="btn sm" onclick="delDayGame('${esc(g.id)}', this)">Retirer du topo</button></div></details>`).join(``) : `<div class="muted">Aucun résultat de jeu. Sur le PC, dans le jeu, touchez « → Topo du simulateur » à la fin de la partie.</div>`}</div>
         <div class="card"><h2>CRM sur la journée</h2><table class="ptable"><tr><th>Dimension</th><th>Acquis</th><th>À renforcer</th><th>Non observé</th></tr>${D.crm.map(([t, n]) => `<tr><td>${esc(t)}</td><td class="num">${n.ok}</td><td class="num">${n.mid}</td><td class="num">${n.ko}</td></tr>`).join(``)}</table></div>
         <div class="card"><h2>📝 Évolutions futures</h2>${dayEvoList().length ? `<ul class="tight">${dayEvoList().map((x) => `<li><b>${esc(x[0])}</b> : ${esc(x[1])}</li>`).join(``)}</ul>` : `<div class="muted">Aucune note pour l'instant.</div>`}
           <textarea placeholder="Autres évolutions à prévoir (scénarios, matériel, organisation de la journée)…" oninput="day.evo=this.value;daySave()">${esc(day.evo || ``)}</textarea></div>
@@ -6014,6 +6059,7 @@
         L.push(`  Grille CRM : ${r.crm.map((c) => `${c[0]} ${RATE_LBL[c[1]] || `—`}`).join(` · `)}`, ``);
       });
       L.push(`Participation :`); D.people.forEach((p) => L.push(`  ${p.name}${p.pro ? ` (${p.pro})` : ``} : ${p.played.join(` ; `) || `observateur`}`));
+      gameRows().forEach((g) => { L.push(``, `Jeu ${g.title} :`); g.people.forEach((p) => L.push(`  ${p.full} : ${g.items.filter((x) => p.ok.includes(x.k)).map((x) => x.l).join(`, `) || `—`}`)); L.push(`  Ont trouvé : ${g.items.map((x) => `${x.l} ${g.people.filter((p) => p.ok.includes(x.k)).length}/${g.people.length}`).join(` · `)}`); });
       const ev = dayEvoList(); if (ev.length || day.evo) { L.push(``, `Évolutions futures :`); ev.forEach((x) => L.push(`  ${x[0]} : ${x[1]}`)); if (day.evo) L.push(`  ${day.evo}`); }
       if (day.notes) L.push(``, `Topo global :`, day.notes);
       return L.join(`\n`);
@@ -6031,6 +6077,7 @@ ${[[`syn`, `1. Synthèse`], [`emo`, `2. Réactions`], [`ana`, `3. Analyse des fa
 <p><b>Monitorage :</b> ${r.monit.map((m) => `${esc(m[0])} ${m[1] ? `T+${m[1]}` : `non noté`}`).join(` · `)}</p>
 ${r.miss.length ? `<p><b>Non observés :</b> ${r.miss.map(esc).join(` · `)}</p>` : ``}${r.evo || (r.guide && r.guide.evo) ? `<p><b>Évolutions futures :</b> ${[r.evo, r.guide && r.guide.evo].filter(Boolean).map(esc).join(` — `)}</p>` : ``}${r.msgs.length ? `<p><b>Messages clés du scénario :</b> ${r.msgs.map(esc).join(` · `)}</p>` : ``}</div>`).join(``) || `<p class="muted">Aucune simulation.</p>`}
 <h2>Participation</h2><table><tr><th>Apprenant</th><th>Fonction</th><th>Simulations jouées (rôle)</th></tr>${D.people.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.pro || `—`)}</td><td>${p.played.map(esc).join(`<br>`) || `observateur`}</td></tr>`).join(``)}</table>
+${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>${esc(g.title)}</h3><table><tr><th>Participant</th>${g.items.map((x) => `<th>${esc(x.l)}</th>`).join(``)}</tr>${g.people.map((p) => `<tr><td>${esc(p.full)}</td>${g.items.map((x) => `<td>${p.ok.includes(x.k) ? `✓` : p.tr.includes(x.k) ? `●` : ``}</td>`).join(``)}</tr>`).join(``)}<tr><th>Ont trouvé</th>${g.items.map((x) => `<th>${g.people.filter((p) => p.ok.includes(x.k)).length}/${g.people.length}</th>`).join(``)}</tr></table><p class="muted">✓ a trouvé · ● a cherché sans trouver. ${gameLegend(g).map(esc).join(` · `)}</p>`).join(``)}` : ``}
 <h2>CRM sur la journée</h2><table><tr><th>Dimension</th><th>Acquis</th><th>À renforcer</th><th>Non observé</th></tr>${D.crm.map(([t, n]) => `<tr><td>${esc(t)}</td><td>${n.ok}</td><td>${n.mid}</td><td>${n.ko}</td></tr>`).join(``)}</table>
 <h2>Évolutions futures</h2>${dayEvoList().length ? `<ul>${dayEvoList().map((x) => `<li><b>${esc(x[0])}</b> : ${esc(x[1])}</li>`).join(``)}</ul>` : ``}<div class="box">${esc(day.evo || ``)}</div>
 <h2>Topo global</h2><div class="box">${esc(day.notes || ``)}</div>
@@ -7492,6 +7539,8 @@ ${r.miss.length ? `<p><b>Non observés :</b> ${r.miss.map(esc).join(` · `)}</p>
       if (msg.type === `SCN_ACK`) return;
       if (msg.type === `DAY_LIST`) { if (role === `remote`) onDayList(msg); return; }
       if (msg.type === `DAY_ACK`) return;
+      if (msg.type === `GAME_RES`) { if (role === `remote`) onGameRes(msg); return; }
+      if (msg.type === `GAME_ACK`) return;
       if (msg.type === `MON_RESET`) {
         if (role === `remote` && (sim.stage === `end` || sim.stage === `prep`)) {
           if (sim.stage === `end`) { sim.stage = `prep`; sim.running = false; saveRemote(); }
