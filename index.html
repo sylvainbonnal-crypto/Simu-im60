@@ -1092,6 +1092,7 @@
       <div id="day-list" class="team-l"></div>
       <div class="row"><button type="button" class="btn grow" onclick="openRosterImport()">📋 Importer la fiche de présence</button><button type="button" class="btn" onclick="addDayLearner()">+ Ajouter</button></div>
       <div id="day-sess" class="muted"></div>
+      <div id="day-auto" class="muted"></div>
     </div>
 
     <div class="card">
@@ -2814,7 +2815,7 @@
       const local = L.protocol !== `https:` || /^(localhost|127\.|192\.168\.|10\.)/.test(L.hostname);
       return local ? SITE_URL : L.href.split(`?`)[0].split(`#`)[0];
     }
-    function getPairingUrl(r) { return `${siteBase()}?role=${r || `remote`}&pin=${appState.pin}`; }
+    function getPairingUrl(r) { return `${siteBase()}?role=${r || `remote`}&pin=${appState.pin}${urlModKeep && (r || `remote`) === `remote` ? `&m=${urlModKeep}` : ``}`; }
     function editorUrl() { return siteBase().replace(/[^/]*$/, ``) + `editeur.html?pin=${appState.pin}`; }
     /* Éditeur ouvert par-dessus le simulateur, avec un bouton pour en sortir.
        Le code de salon est donné à l'éditeur (même site, même mémoire du navigateur). */
@@ -4487,6 +4488,104 @@
       btn.textContent = `Nouvelle journée`; renderDay(); renderTeam(); teamChanged(); if (curTab === `debrief`) renderDebrief();
       toast(`Nouvelle journée prête`);
     }
+
+    /* ---------- v13 : formation du jour prise toute seule ----------
+       Le simulateur est à la même adresse (github.io) que l'espace formateur et les portails :
+       il lit sur cet appareil la liste des formations (atir-equipe) et, si l'appareil est relié
+       à la liste commune Google (atir-sync : adresse + clé), il la relit lui-même.
+       Le jour J : apprenants, intitulé, module et formateurs se mettent à jour, sans code de salon.
+       La journée précédente est rangée dans im60_days (20 dernières) avant d'être remplacée. */
+    let autoDayBusy = false, autoDayMsg = ``, autoDayLast = 0;
+    const formIso = (d) => /^\d{4}-\d\d-\d\d$/.test(String(d || ``));
+    function formsMerge(a, b) {
+      const M = {};
+      a.concat(b).forEach((f) => { if (f && f.id && formIso(f.d) && Array.isArray(f.p) && (!M[f.id] || (f.u || 0) > (M[f.id].u || 0))) M[f.id] = f; });
+      return Object.values(M);
+    }
+    function formToday(list, cur) {
+      const t = todayIso(), L = list.filter((f) => f.d === t);
+      if (!L.length) return null;
+      const c = L.find((f) => f.id === cur);
+      if (c && c.p.length) return c;
+      return L.sort((x, y) => (y.p.length - x.p.length) || ((y.u || 0) - (x.u || 0)))[0];
+    }
+    const foNames = (fo) => String(fo || ``).split(/\s*(?:,|;|\/|&|\+|\bet\b)\s*/i).map((x) => x.trim()).filter(Boolean);
+    function fillTrainers(fo) {
+      const N = foNames(fo); if (!N.length) return false;
+      const T = teamOf(), auto = day.foAuto && typeof day.foAuto === `object` ? day.foAuto : {};
+      let ch = false;
+      [1, 2].forEach((k, i) => {
+        if (!N[i]) return;
+        const key = Object.keys(T.staff).concat(rolesOf(scenarioById(sim.scenarioId)).map((r) => r.key)).find((x) => new RegExp(`^formateur\\s*${k}\\b`, `i`).test(x));
+        if (!key) return;
+        const v = String(T.staff[key] || ``);
+        if (!v || v === auto[key]) { if (v !== N[i]) { T.staff[key] = N[i]; ch = true; } auto[key] = N[i]; }
+      });
+      day.foAuto = auto;
+      return ch;
+    }
+    function applyFormation(f) {
+      const t = todayIso();
+      const L = f.p.map((p) => ({ name: `${p.p || ``} ${p.n || ``}`.replace(/\s+/g, ` `).trim().slice(0, 80), pro: p.r === `agent` ? `AS` : `IDE` }))
+        .filter((x, i, a) => x.name && a.findIndex((y) => norm(y.name) === norm(x.name)) === i);
+      const sig = JSON.stringify([f.id, L.map((x) => x.name + x.pro), f.fo || ``, f.m || ``, f.t || ``]);
+      if (day.date === t && day.autoSig === sig) return false;
+      let fresh = false;
+      if (day.date !== t) {
+        if (day.learners.length || day.sessions.length || day.notes || (day.games && Object.keys(day.games).length)) {
+          const A = storeGet(`im60_days`) || []; A.unshift(day); storeSet(`im60_days`, A.slice(0, 20));
+        }
+        day = deep(DAY_DEFAULT); day.date = t; teamOf().learners = []; fresh = true;
+      }
+      const old = Array.isArray(day.fromForm) ? day.fromForm : [];
+      const keep = day.learners.filter((x) => !old.some((o) => norm(o) === norm(x.name)) && !L.some((y) => norm(y.name) === norm(x.name)));
+      day.learners = L.map((y) => ({ id: (day.learners.find((x) => norm(x.name) === norm(y.name)) || {}).id || uid(), name: y.name, pro: y.pro })).concat(keep);
+      day.fromForm = L.map((x) => x.name);
+      const m = +f.m;
+      day.title = String(f.t || (m ? `Module ${m}` : ``)).trim().slice(0, 120) || day.title;
+      day.fo = String(f.fo || ``); day.fid = f.id; day.autoSig = sig;
+      fillTrainers(f.fo);
+      daySave();
+      if ((m === 1 || m === 2) && prep.module !== m && (sim.stage || `prep`) === `prep`) setModule(m);
+      renderDay(); renderTeam(); teamChanged();
+      if (curTab === `prep`) renderPrep();
+      if (curTab === `debrief`) renderDebrief();
+      toast(`${fresh ? `Nouvelle journée · ` : ``}${L.length} participant${L.length > 1 ? `s` : ``} de la formation du jour${m ? ` (module ${m})` : ``}`);
+      return true;
+    }
+    function renderAutoDay() {
+      const el = $(`day-auto`); if (!el) return;
+      const fo = day.date === todayIso() && day.fo ? ` · Formateurs : ${esc(day.fo)}` : ``;
+      el.innerHTML = `${esc(autoDayMsg)}${fo} <button type="button" class="btn sm" onclick="autoDay(true)">↻ Reprendre</button>`;
+    }
+    async function autoDay(force) {
+      if (role !== `remote` || autoDayBusy) return;
+      if (!force && Date.now() - autoDayLast < 20000) return;
+      autoDayBusy = true; autoDayLast = Date.now();
+      const loc = storeGet(`atir-equipe`) || {}, sy = storeGet(`atir-sync`) || {};
+      let list = Array.isArray(loc.l) ? loc.l : [], net = ``;
+      if (sy.u && sy.k && /^https:\/\/script\.google(usercontent)?\.com\//.test(sy.u)) {
+        try {
+          const r = await fetch(`${sy.u}${sy.u.includes(`?`) ? `&` : `?`}cle=${encodeURIComponent(sy.k)}`, { cache: `no-store` });
+          const j = await r.json();
+          if (j && j.ok && j.d && Array.isArray(j.d.l)) { const X = {}; (j.d.x || []).forEach((z) => { if (z && z.id) X[z.id] = z.t; }); list = formsMerge(list, j.d.l).filter((f) => !(X[f.id] >= (f.u || 0))); net = `ok`; }
+          else net = j && j.err === `cle` ? `cle` : `ko`;
+        } catch (_) { net = `ko`; }
+      }
+      const f = formToday(list, loc.cur);
+      if (f) applyFormation(f);
+      const h = new Date().toLocaleTimeString(`fr-FR`, { hour: `2-digit`, minute: `2-digit` });
+      autoDayMsg = f ? `✓ Formation du jour : ${f.t || (f.m ? `Module ${f.m}` : `sans titre`)} (${f.p.length} participant${f.p.length > 1 ? `s` : ``})${net === `ok` ? `, liste commune relue à ${h}` : ``}.`
+        : net === `ok` ? `Aucune formation datée d'aujourd'hui dans la liste commune (relue à ${h}). Créez-la dans le portail ou l'espace formateur.`
+        : net === `cle` ? `⚠ Liste commune : clé refusée. Reliez ce téléphone dans l'espace formateur (Sauvegarde › Liste commune).`
+        : net === `ko` ? `⚠ Liste commune injoignable (internet ?). Formation du jour non trouvée sur ce téléphone.`
+        : `Ce téléphone n'est pas relié à la liste commune : ouvrez une fois sur ce téléphone le lien « Copier le lien pour un autre formateur » de l'espace formateur. Sinon, envoi depuis le PC avec le code de salon.`;
+      autoDayBusy = false;
+      renderAutoDay();
+    }
+    window.addEventListener(`storage`, (e) => { if (e.key === `atir-equipe` || e.key === `atir-sync`) autoDay(true); });
+    document.addEventListener(`visibilitychange`, () => { if (document.visibilityState === `visible`) autoDay(false); });
+    setInterval(() => autoDay(true), 120000);
 
     /* ---------- Destination des appels du téléphone d'appel ---------- */
     const CALL_MODES = {
@@ -7824,8 +7923,11 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
         renderMic();
         publishSyncMessage({ type: `SYNC_REQ` });
         if (sim.stage === `prep`) { renderPrep(); pushPrep(); }
+        if (urlMod && (sim.stage || `prep`) === `prep`) { if (prep.module !== urlMod) setModule(urlMod); urlMod = 0; }
+        renderAutoDay(); autoDay(true);
       }
     }
+    let urlMod = 0, urlModKeep = 0;
     /* Mode test : scope et télécommande côte à côte sur un seul écran */
     function initSplit(pin) {
       const base = window.location.pathname;
@@ -7848,6 +7950,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
         initDevice(urlRole);
         return;
       }
+      const um = +params.get(`m`); if (um === 1 || um === 2) urlMod = urlModKeep = um;
       role = urlRole === `remote` ? `remote` : `monitor`;
       if (role === `monitor`) loadMonitor(); else loadRemote();
       if (urlPin && /^\d{4}$/.test(urlPin)) appState.pin = urlPin;
