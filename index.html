@@ -713,6 +713,9 @@
     #view-phone.hidden { display: none; }
     .ph-top { display: flex; justify-content: space-between; padding: calc(8px + env(safe-area-inset-top)) 18px 6px; font-size: 14px; font-weight: 600; }
     .ph-clock { padding: 4px 8px; margin: -4px -8px; }
+    .ph-tl { display: flex; align-items: center; gap: 14px; }
+    .ph-gear { background: none; border: 0; color: inherit; font-size: 20px; line-height: 1; padding: 4px 6px; margin: -4px 0; opacity: .85; cursor: pointer; }
+    .ph-top.dr .ph-gear { display: none; }
     .ph-net-i { opacity: .8; font-size: 12px; }
     .ph-main, .dr-main { flex: 1; overflow: auto; padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
     .ph-main.hidden, .dr-main.hidden { display: none; }
@@ -1252,7 +1255,7 @@
      VUE 3 : TÉLÉPHONE D'APPEL (apprenants) ou POSTE MÉDECIN (formateur)
      ===================================================================== -->
 <section id="view-phone" class="hidden" aria-label="Téléphone">
-  <div class="ph-top" id="ph-top"><span id="ph-clock" class="ph-clock">--:--</span><span class="ph-net-i">▂▄▆ 4G</span></div>
+  <div class="ph-top" id="ph-top"><span class="ph-tl"><span id="ph-clock" class="ph-clock">--:--</span><button type="button" id="ph-gear" class="ph-gear" onclick="openPhoneCode()" aria-label="Réglages formateur">⚙</button></span><span class="ph-net-i">▂▄▆ 4G</span></div>
   <div id="ph-main" class="ph-main"></div>
   <div id="dr-main" class="dr-main"></div>
   <div id="ph-set" class="ph-set hidden"></div>
