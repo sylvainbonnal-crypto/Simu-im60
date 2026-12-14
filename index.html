@@ -737,6 +737,15 @@
     .ph-b.red { background: #d93a3a; } .ph-b.on { background: #e8eef2; color: #111; }
     .ph-set { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 14px; }
     .ph-set.hidden { display: none; }
+    .ph-code { align-items: center; text-align: center; max-width: 320px; }
+    .ph-dots { display: flex; gap: 14px; justify-content: center; margin: 6px 0; }
+    .ph-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); }
+    .ph-dot.on { background: var(--ink); }
+    .ph-cmsg { min-height: 1.2em; color: #ff6b6b; font-weight: 600; }
+    .ph-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; justify-content: center; }
+    .ph-pad button { height: 72px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surf-2, #333); color: var(--ink); font-size: 26px; }
+    body.ph-locked { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; touch-action: manipulation; }
+    body.ph-locked input, body.ph-locked select, body.ph-locked textarea { -webkit-user-select: text; user-select: text; }
     .ph-set-box { width: 100%; max-width: 460px; background: var(--surf-1); border: 1px solid var(--line-strong); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; color: var(--ink); }
     .ph-set-box h3 { margin: 0; }
     .ph-top.dr { background: #0f2a22; }
@@ -6974,6 +6983,60 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
         <div class="ph-btns">${btns}</div></div>`;
     }
 
+
+    /* ---------- v13 : téléphone d'appel verrouillé (code 5008 pour sortir) ----------
+       Plein écran au premier toucher, bouton retour sans effet, fermeture/rechargement demandent confirmation,
+       écran maintenu allumé. Appui long 3 s sur l'heure → code 5008 → réglages ou déverrouillage. */
+    const PH_CODE = `5008`;
+    let phLocked = true, phCodeIn = ``;
+    function phFull() {
+      if (!phLocked || EMBED || document.fullscreenElement || document.webkitFullscreenElement) return;
+      const el = document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen;
+      try { const p = fn && fn.call(el, { navigationUI: `hide` }); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+    }
+    function phLockInit() {
+      document.body.classList.add(`ph-locked`);
+      try { history.pushState({ ph: 1 }, ``); } catch (_) {}
+      window.addEventListener(`popstate`, () => { if (phLocked) { try { history.pushState({ ph: 1 }, ``); } catch (_) {} } });
+      window.addEventListener(`beforeunload`, (e) => { if (phLocked) { e.preventDefault(); e.returnValue = ``; return ``; } });
+      document.addEventListener(`contextmenu`, (e) => { if (phLocked) e.preventDefault(); });
+      document.addEventListener(`pointerdown`, () => { if (phLocked) { phFull(); requestWakeLock(); } }, true);
+      document.addEventListener(`visibilitychange`, () => { if (phLocked && document.visibilityState === `visible`) requestWakeLock(); });
+    }
+    function openPhoneCode() {
+      phCodeIn = ``;
+      $(`ph-set`).classList.remove(`hidden`);
+      renderPhoneCode(``);
+    }
+    function renderPhoneCode(msg) {
+      const dots = [0, 1, 2, 3].map((i) => `<span class="ph-dot ${i < phCodeIn.length ? `on` : ``}"></span>`).join(``);
+      const keys = [`1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `✕`, `0`, `⌫`];
+      $(`ph-set`).innerHTML = `<div class="ph-set-box ph-code"><h3>Code formateur</h3><div class="ph-dots">${dots}</div><div class="ph-cmsg">${esc(msg || ``)}</div>
+        <div class="ph-pad">${keys.map((k) => `<button type="button" onclick="phKey('${k}')">${k}</button>`).join(``)}</div></div>`;
+    }
+    function phKey(k) {
+      if (k === `✕`) { phCodeIn = ``; $(`ph-set`).classList.add(`hidden`); return; }
+      if (k === `⌫`) { phCodeIn = phCodeIn.slice(0, -1); renderPhoneCode(``); return; }
+      if (phCodeIn.length >= 4) return;
+      phCodeIn += k;
+      if (phCodeIn.length < 4) { renderPhoneCode(``); return; }
+      if (phCodeIn === PH_CODE) { phCodeIn = ``; openPhoneUnlocked(); return; }
+      phCodeIn = ``; renderPhoneCode(`Code incorrect`); buzz();
+    }
+    function openPhoneUnlocked() {
+      $(`ph-set`).innerHTML = `<div class="ph-set-box"><h3>Formateur</h3>
+        <div class="muted">Le téléphone reste bloqué sur l'écran d'appel tant que vous ne le déverrouillez pas.</div>
+        <button type="button" class="btn pri" onclick="openPhoneSettings()">⚙ Réglages (clé IA, voix…)</button>
+        <button type="button" class="btn" onclick="phUnlock()">🔓 Déverrouiller (quitter l'écran d'appel)</button>
+        <button type="button" class="btn" onclick="$('ph-set').classList.add('hidden')">Fermer et rester verrouillé</button></div>`;
+    }
+    function phUnlock() {
+      phLocked = false; document.body.classList.remove(`ph-locked`);
+      $(`ph-set`).classList.add(`hidden`);
+      try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (_) {}
+      toast(`Déverrouillé : vous pouvez quitter. Rechargez la page pour reverrouiller.`);
+    }
+
     /* ---------- Réglages cachés du téléphone d'appel (appui long 3 s sur l'heure) ---------- */
     const IA_DEF = { key: ``, model: `gemini-flash-latest`, voice: `live`, live: `gemini-3.8-live`, barge: true, liveUrl: `` };
     function iaCfg() { try { return Object.assign({}, IA_DEF, JSON.parse(localStorage.getItem(`im60_ia`) || `{}`)); } catch (_) { return Object.assign({}, IA_DEF); } }
@@ -7832,7 +7895,8 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (r === `phone`) {
         $(`dr-main`).classList.add(`hidden`);
         const ck = $(`ph-clock`); let t = null;
-        ck.addEventListener(`pointerdown`, () => { t = setTimeout(openPhoneSettings, 3000); });
+        ck.addEventListener(`pointerdown`, () => { t = setTimeout(openPhoneCode, 3000); });
+        phLockInit();
         [`pointerup`, `pointerleave`, `pointercancel`].forEach((k) => ck.addEventListener(k, () => clearTimeout(t)));
         if (window.speechSynthesis) speechSynthesis.getVoices();
         renderPhone();
