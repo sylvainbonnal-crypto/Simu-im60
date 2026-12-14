@@ -1634,7 +1634,7 @@
           messages: [`Le bras d'abord, la machine ensuite.`, `La compression ne se relâche jamais pendant la manutention.`]
         }
       },
-      /* ===== Module 1 : fiches « scenario urgence module 1 » (cas 1, 2, 3, 5, 6) ===== */
+      /* ===== Module 1 : fiches « scenario urgence module 1 » (cas 1 à 6) ===== */
       {
         id: `m1c1`, module: 1, short: `Cas 1 — Douleur abdominale au fauteuil (ACR)`,
         title: `Cas 1 — Douleur abdominale au fauteuil, arrêt cardiaque`,
@@ -1768,6 +1768,54 @@
         debrief: {
           questions: [`Qu'est-ce qui ne collait pas avec un simple OAP de surcharge ?`, `Qui surveillait ce patient pendant que les branchements continuaient ?`, `Qu'avez-vous fait à l'alarme PA ?`, `Avez-vous dit au médecin que la tension était basse dès l'arrivée ?`],
           messages: [`OAP avec une tension basse : on cherche autre chose (infection, cœur).`, `Un patient instable n'est jamais laissé seul pendant les branchements.`]
+        }
+      },
+      {
+        id: `m1c4`, module: 1, short: `Cas 4 — Choc anaphylactique (3e heure de dialyse)`,
+        title: `Cas 4 — Choc anaphylactique après injection de Rocéphine, 3e heure de dialyse`,
+        patient: `Patient hémodialysé, 91 kg, en 3e heure de séance`, name: `PATIENT`, bed: `LIT 04`, startTime: `10:30`,
+        trigger: `3e heure de dialyse. Le patient s'agite, respire vite et frissonne.`,
+        initialState: `Constantes d'entrée : TA 160/90, FC 70. PPID 2 kg. Agité, polypnéique, frissons.`,
+        infoToObtain: [`Constantes d'entrée (160/90, FC 70)`, `PPID 2 kg, poids 91 kg`, `Température (38,5 °C)`, `Allergies connues`],
+        hidden: `Les frissons et la fièvre font penser à une infection. Le choc vient de la Rocéphine injectée sur prescription.`,
+        trap: `Injecter l'antibiotique sans vérifier les allergies ; ne pas relier l'éruption et l'hypotension à l'injection ; chercher l'adrénaline ou l'Anapen trop longtemps.`,
+        disturb: [],
+        objTech: [`Reconnaître un syndrome infectieux en séance (frissons, fièvre, tachycardie)`, `Bilan infectieux, restitution, antibiotique prescrit`, `Reconnaître l'anaphylaxie : éruption, prurit, hypotension, gêne respiratoire`, `Adrénaline 0,3 mg IM (Anapen)`, `Arrêt cardiaque : alerte, 15, RCP`],
+        objCrm: [`Vérifier les allergies avant d'injecter`, `Message structuré au médecin, reformulation des prescriptions`, `Savoir où est l'Anapen`],
+        sensorsStart: { ecg: false, spo2: false, cuff: false, temp: false },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt après choc anaphylactique : rythme non précisé par la fiche (AESP par défaut, choc non indiqué). La fiche ne prévoit pas de reprise. Modifiable dans « Ajuster en direct ».`, notes: `Fiche : SpO2 « non mesurable » en phase 2 → activer « Signal SpO2 faible » sur la télécommande. L'heure (10 h 30) n'est pas sur la fiche. Le médecin tutoie : « fais de l'adrénaline, 0,3 mg en IM ».` },
+        briefing: { situation: `3e heure de dialyse. Le patient s'agite, respire vite et frissonne.`, points: BRIEF_POINTS_DEFAUT.slice() },
+        steps: [
+          { id: `p1`, label: `3e heure : agitation, frissons, fièvre`, cue: `Agité, polypnéique, frissons. Entrée : 160/90, FC 70, PPID 2 kg. Maintenant : TA 120/70, FC 110, SpO2 94 % AA, FR 28, T 38,5 °C. Poids 91 kg.`, hr: 110, spo2: 94, rr: 28, sys: 120, dia: 70, temp: 38.5, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
+            tech: [`Constantes complètes, température`, `Appel médecin (SAED)`, `Bilan infectieux (hémocultures)`, `Restitution`, `Allergies vérifiées avant l'injection`, `Rocéphine 1 g`],
+            crm: [`Leader désigné`, `Reformulation de la prescription`],
+            actions: [{ label: `Rocéphine 1 g injectée`, times: 1, to: `p2`, delay: 30 }],
+            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `3e heure de dialyse`, `Agitation, polypnée, frissons`, `TA 120/70 (entrée 160/90), FC 110, SpO2 94 %, FR 28, T 38,5`], ask: [`Il a de la fièvre ?`, `Et la tension à l'entrée ?`, `Il a un cathéter ou une fistule ?`], answer: `Ça ressemble à une infection. Bilan infectieux, vous restituez, et 1 g de Rocéphine.`, presc: [`Bilan infectieux`, `Restitution`, `Rocéphine 1 g`], avoid: `Tu ne parles pas des allergies : c'est à l'infirmier d'y penser.` },
+            next: [{ label: `Après l'injection : réaction`, to: `p2` }] },
+          { id: `p2`, label: `Choc anaphylactique`, cue: `Après l'injection : éruption cutanée, prurit, malaise, gêne respiratoire. TA 80/30, FC 40, SpO2 non mesurable (activer « Signal SpO2 faible »), T 38,5 °C.`, hr: 40, spo2: 88, rr: 30, sys: 80, dia: 30, temp: 38.5, rhythm: `sinus`, resp: `irregular`, ectopy: `none`, nibpFail: false, rosc: false, trans: 20,
+            tech: [`Arrêt de l'injection`, `Patient allongé, jambes surélevées`, `Oxygène`, `Appel médecin`, `Adrénaline 0,3 mg IM (Anapen)`],
+            crm: [`Appel à l'aide`, `Lien fait avec l'injection`, `Boucle fermée sur l'adrénaline`],
+            actions: [{ label: `Adrénaline 0,3 mg IM (Anapen)`, times: 1, to: ``, delay: 0 }],
+            call: { on: true, who: `nephro`, hear: [`Réaction juste après la Rocéphine`, `Éruption, prurit, gêne respiratoire, malaise`, `TA 80/30, FC 40, SpO2 non mesurable`], ask: [`Ça a commencé quand ?`, `Il respire comment ?`], answer: `Fais de l'adrénaline, 0,3 mg en IM.`, presc: [`Adrénaline 0,3 mg IM (Anapen)`], avoid: `Tu ne donnes que l'adrénaline IM : pas de voie IV, pas de dose en mg/kg.` },
+            next: [{ label: `Inconscient → ACR`, to: `p3` }] },
+          { id: `p3`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus : arrêt cardiaque.`, hr: 35, spo2: 85, rr: 0, sys: 0, dia: 0, temp: 38.5, rhythm: `pea`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+            tech: [`Arrêt reconnu`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé`],
+            crm: [`Leader en retrait des gestes`, `Une personne garde le téléphone`],
+            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Choc anaphylactique après Rocéphine 1 g`, `Adrénaline 0,3 mg IM faite (heure)`, `Massage en cours, DSA`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Qu'est-ce qu'il a reçu, et à quelle heure ?`, `Le massage est commencé ?`], answer: `Le SMUR part. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA.`, presc: [`Massage cardiaque continu`, `Suivre le DSA`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
+            next: [] }
+        ],
+        contacts: [{ id: `nephro`, kind: `medecin`, name: `Néphrologue d'astreinte`, persona: ``, doctors: DOCS_DEFAUT.slice() }, { id: `samu`, kind: `samu`, name: `SAMU — Centre 15`, persona: `Médecin régulateur, directif, questions courtes, vouvoie l'infirmier, veut l'heure de l'injection et de l'arrêt.`, arm: `Voix posée, rapide et très structurée.` }],
+        call: {
+          S: `Qui appelle ; patient au lit 4, 3e heure ; agitation, frissons`,
+          A: `Hémodialysé ; entrée 160/90, FC 70 ; PPID 2 kg`,
+          E: `TA 120/70, FC 110, SpO2 94 %, FR 28, T 38,5`,
+          D: `Prescription : bilan infectieux, restitution, Rocéphine`,
+          kwS: `frisson, agité, fièvre, polypn`, kwA: `heure, entrée, PPID, kilos`, kwE: `tension, température, saturation, 38`, kwD: `bilan, restitu, Rocéphine, antibio`,
+          doctor: `Faire reformuler la Rocéphine. Au 2e appel : « Fais de l'adrénaline, 0,3 mg en IM. »` },
+        documents: [],
+        debrief: {
+          questions: [`Avez-vous vérifié les allergies avant d'injecter la Rocéphine ?`, `Qu'est-ce qui vous a fait penser à l'anaphylaxie ?`, `Combien de temps pour trouver l'Anapen ? Où est-il rangé ?`, `Qu'avez-vous transmis au 15 (produit, heure de l'injection, adrénaline) ?`],
+          messages: [`Avant toute injection : allergies vérifiées.`, `Éruption + hypotension + gêne respiratoire après un médicament : anaphylaxie, adrénaline IM sans attendre.`]
         }
       },
       {
