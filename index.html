@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0c1214">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Simulateur EDAN iM60 — Urgences en hémodialyse (v12)</title>
+  <title>Simulateur EDAN iM60 — Urgences en hémodialyse (v13)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -249,7 +249,7 @@
     /* =================================================================
        TÉLÉCOMMANDE FORMATEUR (smartphone) — v3 : en-tête compact, onglets sans défilement
        ================================================================= */
-    #view-remote { min-height: 100vh; min-height: 100dvh; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+    #view-remote { min-height: 100vh; min-height: 100dvh; padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
     body.no-scroll { overflow: hidden; }
     .r-head { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 8px; height: calc(54px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 10px 0; background: rgba(12,18,20,.97); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
     .mic-sm { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 2px solid var(--err); background: var(--err-soft); color: var(--err); display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -846,6 +846,19 @@
     .db-crm small { display: block; margin-top: 3px; } .db-crm small.ko { color: #ff9a8f; }
     .o2-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .o2-grid .btn.sel { outline: 2px solid var(--ok); }
+
+    /* ===== v13 : défilement du téléphone, bouton Note vocale visible, gestes engagés qui clignotent ===== */
+    #tab-live { height: auto !important; min-height: calc(100dvh - 54px - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: visible !important; }
+    #tab-live .chk-card { flex: 1 0 auto; }
+    #tab-live .chk-list { overflow: visible; }
+    html, body { overscroll-behavior-y: none; }
+    .sheet-box, .drop-box, .callov { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .mic-fab { position: fixed; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 44; display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 0 18px 0 14px; border-radius: 99px; border: 2px solid var(--err); background: #3a1a1d; color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 6px 18px rgba(0,0,0,.55); cursor: pointer; }
+    .mic-fab svg { width: 22px; height: 22px; flex: none; }
+    .mic-fab.rec { background: var(--err); animation: micPulse 1.2s ease-in-out infinite; }
+    .tb.blink { animation: tbBlink 1s ease-in-out infinite; }
+    .tb.blink.due { animation: duePulse .45s ease-in-out infinite; }
+    @keyframes tbBlink { 0%,100% { box-shadow: 0 0 0 0 currentColor; filter: none; } 50% { box-shadow: 0 0 0 4px currentColor; filter: brightness(1.45); } }
   </style>
 </head>
 <body>
@@ -991,6 +1004,12 @@
     <span class="pill" onclick="toggleDrop('conn')"><span id="scope-dot" class="dot err"></span><span id="scope-lbl">Scope ✗</span></span>
     <button type="button" id="drop-btn" class="hd-btn" onclick="toggleDrop()" aria-label="Réglages manuels et options">☰</button>
   </header>
+
+  <!-- v13 : bouton Note vocale toujours visible, en bas à droite -->
+  <button type="button" id="mic-fab" class="mic-fab" onclick="toggleVoice()" aria-label="Dicter une note vocale">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
+    <span id="mic-fab-lbl">Note vocale</span>
+  </button>
 
   <!-- Dictée : s'ouvre seulement pendant l'enregistrement -->
   <div id="voice-panel" class="voice-panel hidden" role="status">
@@ -5505,7 +5524,7 @@
       sim.nibpStart = nibpStartOf(prep.nibp);
       rcpCycleAt = 0; cueOpen = false;
       sim.actCnt = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
-      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.cprRelays = 0; sim.cprRelayAt = 0;
+      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.cprRelays = 0; sim.cprRelayAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
       if (RAW_SCN[sc.id]) shareScenario(sc.id);
       remEvent(`system`, `Programmation validée — ${sc.title}`, { detail: `Heure simulée de départ ${sim.clockStart.replace(`:`, ` h `)} · scope éteint, en attente d'allumage par l'apprenant` });
       applyStep(0);
@@ -5549,7 +5568,7 @@
       sim.running = false; sim.startedAt = 0; sim.endedAt = 0; sim.stepIdx = -1; sim.sessionId = ``;
       sim.stage = `prep`; sim.pauseTotal = 0; sim.pauseAt = 0; sim.cuffSide = null; sim.sameArm = false;
       sim.actCnt = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
-      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.o2 = { flow: 0, at: 0 };
+      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.o2 = { flow: 0, at: 0 }; sim.dsaAt = 0; sim.dsaN = 0;
       sim.artifacts = { cpr: false, motion: false, weak: false };
       selectScenario(sim.scenarioId, true);
       showTab(`prep`);
@@ -5593,6 +5612,7 @@
       if (!st) return;
       const prevRhy = sim.t && sim.t.rhythm;
       sim.stepIdx = idx;
+      if (st.rosc || /RACS/i.test(st.label || ``)) sim.dsaAt = 0;
       sim.stepStartedAt = Date.now();
       sim.t = stepTargets(st);
       sim.transition = st.trans != null ? st.trans : 15;
@@ -5719,7 +5739,7 @@
         vt: { rhythm: `vt`, hr: 185, sys: 0, dia: 0, rr: 0, respPattern: `agonal`, label: `TV sans pouls` }
       };
       if (kind === `rosc`) {
-        sim.artifacts.cpr = false;
+        sim.artifacts.cpr = false; sim.dsaAt = 0;
         const idx = sc.steps.findIndex((s) => s.rosc || /RACS/i.test(s.label));
         if (idx >= 0) { applyStep(idx); return; }
         Object.assign(T, { rhythm: `sinus`, hr: 104, sys: 98, dia: 58, rr: 16, spo2: 92, respPattern: `normal`, ectopy: `none` });
@@ -5756,11 +5776,11 @@
       $(`row-sensors`).innerHTML = Object.keys(SENSOR_SHORT).map((k) => tbtn(sim.sensors[k] ? `on` : ``, SENSOR_SHORT[k][1], SENSOR_SHORT[k][0], sim.sensors[k] ? (SA[k] ? `✓ ${tPlus(SA[k])}` : `validé`) : `à valider`, `toggleSensor('${k}')`)).join(``) +
         tbtn(nArt ? `act` : ``, `〰️`, `Artefacts`, nArt ? [A.motion ? `agitation` : ``, A.weak ? `SpO2 faible` : ``].filter(Boolean).join(` + `) : `non`, `openArtSheet()`);
       $(`row-actions`).innerHTML =
-        tbtn(A.cpr ? `act` : ``, `🤲`, `RCP`, A.cpr ? rcpTxt() : `démarrer`, `toggleRcp()`, `rcp-sub`) +
+        tbtn(A.cpr ? `act blink` : ``, `🤲`, `RCP`, A.cpr ? rcpTxt() : `démarrer`, `toggleRcp()`, `rcp-sub`) +
         tbtn(A.cpr ? `` : `dim`, `🔁`, `Relais`, sim.cprRelays ? `${sim.cprRelays} relais` : `massage`, `cprRelay()`) +
-        tbtn(``, `📈`, `Analyse`, `DSA`, `openAnalysis()`) +
+        tbtn(sim.dsaAt ? `act blink` : ``, `📈`, sim.dsaAt ? `DSA posé` : `Analyse`, sim.dsaAt ? `${sim.dsaN || 1} analyse${(sim.dsaN || 1) > 1 ? `s` : ``}` : `DSA`, `openAnalysis()`) +
         tbtn(`red`, `⚡`, `Choc`, `délivrer`, `doShock()`) +
-        tbtn(O.flow ? `on` : ``, `🫁`, `O2`, O.flow ? `${String(O.flow).replace(`.`, `,`)} L/min` : `débit ?`, `openO2Sheet()`) +
+        tbtn(O.flow ? `on blink` : ``, `🫁`, `O2`, O.flow ? `${String(O.flow).replace(`.`, `,`)} L/min` : `débit ?`, `openO2Sheet()`) +
         tbtn(sim.ecg12At ? `on` : ``, `📋`, `ECG 12 dériv.`, sim.ecg12At ? `✓ ${tPlus(sim.ecg12At)}` : `réalisé ?`, `doEcg12()`) +
         tbtn(``, `💉`, `Drogue`, `injection`, `openDrugSheet()`);
       updateLiveTimers();
@@ -5865,6 +5885,7 @@
     function openAnalysis() {
       const wasCpr = sim.artifacts.cpr;
       an = { at: Date.now(), shock: `` };
+      if (!sim.dsaAt) sim.dsaAt = Date.now(); sim.dsaN = (sim.dsaN || 0) + 1;
       if (wasCpr) { sim.artifacts.cpr = false; pushSim(); }
       remEvent(`action`, `Analyse DSA${wasCpr ? ` — massage interrompu (cycle ${rcpTxt()})` : ``}`);
       renderRows();
@@ -6085,6 +6106,7 @@
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     function renderMic() {
       $(`mic`).classList.toggle(`rec`, voiceOn || typedOpen);
+      const fab = $(`mic-fab`); if (fab) { fab.classList.toggle(`rec`, voiceOn || typedOpen); $(`mic-fab-lbl`).textContent = voiceOn || typedOpen ? `■ Arrêter la note` : (SR ? `Note vocale` : `Note`); }
       $(`voice-panel`).classList.toggle(`hidden`, !voiceOn && !typedOpen);
       $(`vp-voice`).classList.toggle(`hidden`, !voiceOn);
       $(`vp-typed`).classList.toggle(`hidden`, !typedOpen);
@@ -6605,7 +6627,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       curTab = t;
       if (dropOpen) toggleDrop();
       [`prep`, `live`, `debrief`].forEach((k) => { $(`tab-${k}`).classList.toggle(`hidden`, k !== t); $(`tb-${k}`).classList.toggle(`sel`, k === t); });
-      document.body.classList.toggle(`no-scroll`, role === `remote` && t === `live`);
+      document.body.classList.remove(`no-scroll`); /* v13 : l'onglet Simulation défile normalement sur petit écran */
       if (t === `prep`) renderPrep();
       if (t === `live`) renderLive();
       if (t === `debrief`) renderDebrief();
