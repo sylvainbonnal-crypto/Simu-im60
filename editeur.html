@@ -203,6 +203,10 @@ header.top{padding-left:62px!important;padding-right:62px!important}</style>
     </div>
     <input type="file" id="file-open" accept=".json,application/json" class="hidden" onchange="openFile(this)">
     <p class="hint">Tout est gardé automatiquement dans ce navigateur. « Enregistrer le fichier » crée une sauvegarde à garder ou à partager avec un collègue.</p>
+    <h2>Tableau Google</h2>
+    <p class="hint" id="gs-etat">…</p>
+    <div class="aside-actions"><button class="btn" type="button" id="gs-now" onclick="gsSync(true)" style="grid-column:1/-1">⟳ Synchroniser maintenant</button>
+      <button class="btn hidden" type="button" id="gs-avant" onclick="gsAvant()" style="grid-column:1/-1">Récupérer la version d'avant de cet appareil</button></div>
     <h2>Mail des débriefings</h2>
     <input type="email" id="mail" placeholder="adresse@exemple.nc" oninput="setMail(this.value)">
     <p class="hint">Adresse proposée sur la télécommande pour envoyer le compte-rendu. Elle part avec chaque scénario envoyé.</p>
@@ -1000,6 +1004,7 @@ function save() {
   saveT = setTimeout(() => {
     try { localStorage.setItem(STORE, JSON.stringify({ lib, curId })); }
     catch (e) { toast(`Mémoire du navigateur pleine : enregistrez le fichier et allégez les images.`); }
+    gsPlan();
   }, 300);
 }
 function blankCb() { return { on: false, delay: 180, ask: [], note: `` }; }
@@ -1633,6 +1638,91 @@ function sendMqtt(pin, msgs, xid, bi) {
   };
 }
 
+/* ---------- Tableau Google : les scénarios sont rangés dans le même tableau que la liste des participants ----------
+   L'appareil doit être relié à la liste commune (espace formateur > Sauvegarde > Liste commune) : même adresse, même clé.
+   Seuls les scénarios modifiés partent ; seuls ceux modifiés ailleurs reviennent. Le plus récent gagne.
+   Un scénario supprimé ici est supprimé sur les autres appareils. */
+const GS_KEY = STORE + `_google`;
+let gsT = null, gsEn = false, gsRe = false;
+const gsCfg = () => { try { const o = JSON.parse(localStorage.getItem(`atir-sync`) || `{}`); return /^https:\/\/script\.google(usercontent)?\.com\/[\w\/.-]+$/.test(o.u || ``) ? o : null; } catch (_) { return null; } };
+const gsEtat = (t, ko) => { const e = $(`gs-etat`); if (e) { e.textContent = t; e.style.color = ko ? `var(--warn)` : ``; } };
+function gsLire() { try { const o = JSON.parse(localStorage.getItem(GS_KEY) || `{}`); return { init: !!o.init, h: o.h || {}, v: o.v || {} }; } catch (_) { return { init: false, h: {}, v: {} }; } }
+function gsEcrire(st) { try { localStorage.setItem(GS_KEY, JSON.stringify(st)); } catch (_) {} }
+function gsHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + `.` + str.length; }
+function gsPlan() { clearTimeout(gsT); gsT = setTimeout(() => gsSync(false), 4000); }
+async function gsPost(cfg, sc) {
+  const r = await fetch(cfg.u, { method: `POST`, headers: { 'Content-Type': `text/plain;charset=utf-8` }, body: JSON.stringify({ cle: cfg.k, sc }) });
+  const j = await r.json();
+  if (!j || !j.ok) throw (j && j.err === `cle` ? `cle` : `x`);
+  if (!Array.isArray(j.sc)) throw `vieux`;
+  return j;
+}
+/* range dans la bibliothèque ce qui vient du tableau ; garde une copie de l'ancienne version si elle était différente */
+function gsRecoit(items, st, avant, garde) {
+  let n = 0;
+  items.forEach((z) => {
+    const i = lib.findIndex((x) => x.id === z.id);
+    if (i >= 0 && avant[z.id] && gsHash(JSON.stringify(lib[i])) !== avant[z.id]) return;   /* modifié ici pendant l'envoi : il repartira */
+    if (z.del) { if (i >= 0) { lib.splice(i, 1); n++; } delete st.h[z.id]; st.v[z.id] = z.u; return; }
+    const s = z.s; normalize(s);
+    const js = JSON.stringify(s);
+    if (i >= 0) { if (garde && JSON.stringify(lib[i]) !== js) garde.push(deep(lib[i])); lib[i] = s; } else lib.push(s);
+    st.h[z.id] = gsHash(js); st.v[z.id] = z.u; n++;
+  });
+  return n;
+}
+async function gsSync(main) {
+  const cfg = gsCfg();
+  if (!cfg) { gsEtat(`Cet appareil n'est pas relié au tableau Google. Reliez-le dans l'espace formateur (Sauvegarde › Liste commune) : les scénarios y seront ensuite rangés tout seuls.`, true); if (main) toast(`Appareil non relié au tableau Google`); return; }
+  if (gsEn) { gsRe = true; return; }
+  gsEn = true; gsEtat(`⟳ Synchronisation des scénarios…`);
+  try {
+    const st = gsLire(); let recu = 0;
+    /* 1re fois sur cet appareil : on prend d'abord ce qui est dans le tableau (sinon les scénarios d'origine écraseraient ceux des collègues) */
+    if (!st.init) {
+      const j = await gsPost(cfg, { v: {}, m: [] }), garde = [];
+      recu += gsRecoit(j.sc, st, {}, garde);
+      if (garde.length) { try { localStorage.setItem(STORE + `_avant_google`, JSON.stringify({ date: new Date().toISOString(), lib: garde })); } catch (_) {} }
+      st.init = true; gsEcrire(st);
+    }
+    /* ce qui a changé ici depuis la dernière fois */
+    const m = [], avant = {}, now = Date.now();
+    lib.forEach((sc) => { const h = gsHash(JSON.stringify(sc)); avant[sc.id] = h; if (st.h[sc.id] !== h) m.push({ id: sc.id, u: Math.max(now, (st.v[sc.id] || 0) + 1), s: sc, h }); });
+    Object.keys(st.h).forEach((id) => { if (!lib.some((x) => x.id === id)) m.push({ id, u: Math.max(now, (st.v[id] || 0) + 1), del: true }); });
+    const j = await gsPost(cfg, { v: st.v, m: m.map(({ h, ...z }) => z) });
+    m.forEach((z) => { if (z.del) delete st.h[z.id]; else st.h[z.id] = z.h; st.v[z.id] = z.u; });
+    recu += gsRecoit(j.sc, st, avant, null);
+    gsEcrire(st);
+    if (recu) {
+      if (!lib.length) lib = deep(SCENARIOS_DEFAUT).map((x) => (normalize(x), x));
+      if (!lib.some((x) => x.id === curId)) curId = lib[0].id;
+      try { localStorage.setItem(STORE, JSON.stringify({ lib, curId })); } catch (_) {}
+      const a = document.activeElement; if (!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) render(); else document.addEventListener(`focusout`, () => setTimeout(render, 0), { once: true });
+    }
+    const heure = new Date().toLocaleTimeString(`fr-FR`, { hour: `2-digit`, minute: `2-digit` });
+    gsEtat(`✓ ${j.n} scénario${j.n > 1 ? `s` : ``} dans le tableau Google, à jour à ${heure}${m.length ? ` (${m.length} envoyé${m.length > 1 ? `s` : ``})` : ``}${recu ? ` · ${recu} reçu${recu > 1 ? `s` : ``}` : ``}.`);
+    if (main) toast(`Scénarios à jour dans le tableau Google`);
+  } catch (e) {
+    gsEtat(e === `cle` ? `⚠ Tableau Google : la clé est refusée. Vérifiez-la dans l'espace formateur (Sauvegarde).`
+      : e === `vieux` ? `⚠ Le programme du tableau Google doit être mis à jour (version 6, Scénarios) : les scénarios ne sont pas encore rangés. Prévenez Claude.`
+      : `⚠ Tableau Google injoignable : les changements partiront à la prochaine connexion.`, true);
+  }
+  gsEn = false;
+  try { const b = $(`gs-avant`); if (b) b.classList.toggle(`hidden`, !localStorage.getItem(STORE + `_avant_google`)); } catch (_) {}
+  if (gsRe) { gsRe = false; gsPlan(); }
+}
+/* les scénarios de cet appareil remplacés à la 1re synchronisation : téléchargés en fichier (à rouvrir avec « Ouvrir un fichier ») */
+function gsAvant() {
+  try { const o = JSON.parse(localStorage.getItem(STORE + `_avant_google`)); if (!o || !o.lib.length) return;
+    download(`scenarios-avant-google.json`, JSON.stringify({ format: `im60-bibliotheque`, version: 3, savedAt: o.date, scenarios: o.lib.map(exportScenario) }, null, 2));
+    toast(`Fichier téléchargé : rouvrez-le avec « Ouvrir un fichier » pour récupérer un scénario.`);
+  } catch (_) {}
+}
+setInterval(() => { if (!document.hidden) gsSync(false); }, 120000);
+document.addEventListener(`visibilitychange`, () => { if (!document.hidden) gsSync(false); });
+addEventListener(`online`, () => gsSync(false));
+addEventListener(`storage`, (e) => { if (e.key === `atir-sync`) gsSync(false); });
+
 /* ---------- Divers ---------- */
 let toastT = null;
 function toast(m) { const t = $(`toast`); t.textContent = m; t.classList.add(`on`); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove(`on`), 3200); }
@@ -1641,6 +1731,7 @@ document.addEventListener(`input`, () => { clearTimeout(window._rt); window._rt 
 load();
 $(`mail`).value = getMail();
 render();
+gsSync(false);
 
 </script>
 <script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/commun.js?v=3"></script>
