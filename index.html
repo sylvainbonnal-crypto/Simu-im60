@@ -859,6 +859,18 @@
     .tb.blink { animation: tbBlink 1s ease-in-out infinite; }
     .tb.blink.due { animation: duePulse .45s ease-in-out infinite; }
     @keyframes tbBlink { 0%,100% { box-shadow: 0 0 0 0 currentColor; filter: none; } 50% { box-shadow: 0 0 0 4px currentColor; filter: brightness(1.45); } }
+    /* ===== v14 : formation commencée / terminée, envoi au tableau Google, notes vocales qui clignotent ===== */
+    .tl-it.voice { border: 2px solid var(--err); background: #3a1a1d; font-weight: 600; animation: voiceBlink 1.1s ease-in-out infinite; }
+    .tl-it.voice .ic { font-size: 15px; }
+    @keyframes voiceBlink { 0%,100% { background: #3a1a1d; box-shadow: 0 0 0 0 rgba(242,116,116,.0); } 50% { background: #7a262c; box-shadow: 0 0 0 4px rgba(242,116,116,.45); } }
+    .voice-l { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; }
+    .fm-box h2 { display: flex; align-items: center; gap: 8px; }
+    .fm-box .fm-run { width: 12px; height: 12px; border-radius: 50%; background: var(--err); animation: blinkH 1.2s ease-in-out infinite; flex: none; }
+    .fm-box .fm-st { padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 13.5px; }
+    .fm-box .fm-st.ok { border-color: var(--ok); color: var(--ok); }
+    .fm-box .fm-st.ko { border-color: var(--warn); color: var(--warn); }
+    .fm-box .fm-mods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .fm-box .fm-mods .btn { min-height: 56px; font-size: 17px; }
   </style>
 </head>
 <body>
@@ -1087,6 +1099,8 @@
 
   <!-- ONGLET 1 : PRÉPARATION -->
   <div id="tab-prep" class="r-page">
+    <div class="card fm-box"></div>
+
     <div class="card">
       <h2>Scénario</h2>
       <div class="seg-r" id="mod-seg"></div>
@@ -4419,11 +4433,17 @@
     const learnersTxt = () => teamOf().learners.filter((l) => l.name || l.role).map(learnerLine);
 
     /* ---------- v11 : journée de formation (liste des présents, IDE / AS, séances jouées) ---------- */
-    const DAY_DEFAULT = { date: ``, title: ``, learners: [], sessions: [], notes: ``, evo: `` };
+    const DAY_DEFAULT = { date: ``, title: ``, learners: [], sessions: [], notes: ``, evo: ``, runs: [] };
     let day = deep(DAY_DEFAULT);
     const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
-    function dayLoad() { day = Object.assign(deep(DAY_DEFAULT), storeGet(`im60_day`) || {}); if (!day.date) day.date = todayIso(); }
-    function daySave() { storeSet(`im60_day`, day); }
+    function dayLoad() { day = Object.assign(deep(DAY_DEFAULT), storeGet(`im60_day`) || {}); if (!day.date) day.date = todayIso(); if (!Array.isArray(day.runs)) day.runs = []; dayNotesSig = `${day.notes || ``}|${day.evo || ``}`; }
+    let dayNotesSig = ``;
+    function daySave() {
+      /* le topo global et les évolutions de la journée partent aussi dans le tableau Google */
+      const sig = `${day.notes || ``}|${day.evo || ``}`;
+      if (sig !== dayNotesSig) { dayNotesSig = sig; const r = (day.runs || [])[(day.runs || []).length - 1]; if (r) { r.u = Date.now(); debPlan(); } }
+      storeSet(`im60_day`, day);
+    }
     function renderDay() {
       const box = $(`day-list`); if (!box) return;
       const di = $(`day-date`), ti = $(`day-title`);
@@ -4563,7 +4583,7 @@
     let dayArm = 0;
     function newDay(btn) {
       if (Date.now() - dayArm > 3000) { dayArm = Date.now(); btn.textContent = `Toucher encore : tout effacer`; setTimeout(() => { btn.textContent = `Nouvelle journée`; }, 3000); return; }
-      dayArm = 0; day = deep(DAY_DEFAULT); day.date = todayIso(); daySave(); teamOf().learners = [];
+      dayArm = 0; dayArchive(day); day = deep(DAY_DEFAULT); day.date = todayIso(); daySave(); teamOf().learners = [];
       btn.textContent = `Nouvelle journée`; renderDay(); renderTeam(); teamChanged(); if (curTab === `debrief`) renderDebrief();
       toast(`Nouvelle journée prête`);
     }
@@ -4611,9 +4631,7 @@
       if (day.date === t && day.autoSig === sig) return false;
       let fresh = false;
       if (day.date !== t) {
-        if (day.learners.length || day.sessions.length || day.notes || (day.games && Object.keys(day.games).length)) {
-          const A = storeGet(`im60_days`) || []; A.unshift(day); storeSet(`im60_days`, A.slice(0, 20));
-        }
+        dayArchive(day);
         day = deep(DAY_DEFAULT); day.date = t; teamOf().learners = []; fresh = true;
       }
       const old = Array.isArray(day.fromForm) ? day.fromForm : [];
@@ -4622,13 +4640,14 @@
       day.fromForm = L.map((x) => x.name);
       const m = +f.m;
       day.title = String(f.t || (m ? `Module ${m}` : ``)).trim().slice(0, 120) || day.title;
-      day.fo = String(f.fo || ``); day.fid = f.id; day.autoSig = sig;
+      day.fo = String(f.fo || ``); day.fid = f.id; day.autoSig = sig; day.fmod = m === 1 || m === 2 ? m : 0;
       fillTrainers(f.fo);
       daySave();
       if ((m === 1 || m === 2) && prep.module !== m && (sim.stage || `prep`) === `prep`) setModule(m);
       renderDay(); renderTeam(); teamChanged();
       if (curTab === `prep`) renderPrep();
       if (curTab === `debrief`) renderDebrief();
+      renderFm();
       toast(`${fresh ? `Nouvelle journée · ` : ``}${L.length} participant${L.length > 1 ? `s` : ``} de la formation du jour${m ? ` (module ${m})` : ``}`);
       return true;
     }
@@ -5386,10 +5405,11 @@
       let cls = ev.cat;
       if (ev.cat === `alarm`) cls = `alarm-${ev.prio || `med`}`;
       if (ev.cat === `sensor`) cls = `action`;
+      if (ev.voice) cls += ` voice`;
       const sub = ev.detail || ev.tgt ? `<div class="muted" style="font-size:12px">${esc(ev.detail || ev.tgt)}</div>` : ``;
       const del = withDel && ev.src === `rem` && (ev.cat === `note` || ev.cat === `action`) ? `<button type="button" class="del" onclick="deleteEvent('${ev.id}')" aria-label="Supprimer">✕</button>` : `<span></span>`;
       const who = ev.src === `mon` && ev.cat === `learner` ? `<b style="color:#b28cff">Scope · </b>` : ``;
-      return `<div class="tl-it ${cls}"><span class="t">${tPlus(ev.ts)}</span><span class="ic">${CAT_ICON[ev.cat] || `•`}</span><div>${who}${esc(ev.text)}${sub}</div>${del}</div>`;
+      return `<div class="tl-it ${cls}"><span class="t">${tPlus(ev.ts)}</span><span class="ic">${ev.voice ? `🎙` : CAT_ICON[ev.cat] || `•`}</span><div>${who}${ev.voice ? `<b>Note vocale · </b>` : ``}${esc(ev.text)}${sub}</div>${del}</div>`;
     }
     function deleteEvent(id) {
       const ev = events.find((e) => e.id === id);
@@ -5470,6 +5490,7 @@
       renderDay();
       renderTeam();
       renderCallMode();
+      renderFm();
     }
     function renderPrepChecks() {
       const box = $(`prep-check`);
@@ -5515,6 +5536,7 @@
       events = [];
       debrief = deep(DEBRIEF_DEFAULT);
       sim.sessionId = `s` + Date.now().toString(36);
+      sim.runId = ensureRun().id;
       sim.running = true; sim.startedAt = Date.now(); sim.endedAt = 0;
       sim.stage = `run`; sim.pauseTotal = 0; sim.pauseAt = 0;
       sim.clockStart = prep.clock || hhmm(Date.now());
@@ -6167,7 +6189,7 @@
        ===================================================================== */
     const DB_TABS = [[`bilan`, `Bilan`], [`chrono`, `Chronologie`], [`guide`, `Guide`], [`crm`, `Grille CRM`], [`day`, `Journée`], [`export`, `Exporter`]];
     function setDbTab(t) { dbTab = t; renderDebrief(); window.scrollTo(0, 0); }
-    const TL_FILTERS = [[`all`, `Tout`], [`step`, `Étapes`], [`action`, `Actions`], [`nibp`, `PNI`], [`alarm`, `Alarmes`], [`learner`, `Scope`], [`call`, `Appels`], [`note`, `Notes`]];
+    const TL_FILTERS = [[`all`, `Tout`], [`step`, `Étapes`], [`action`, `Actions`], [`nibp`, `PNI`], [`alarm`, `Alarmes`], [`learner`, `Scope`], [`call`, `Appels`], [`note`, `Notes`], [`voice`, `🎙 Vocales`]];
     function setTlFilter(f) { tlFilter = f; renderTimeline(); }
     function renderTimeline() {
       const box = $(`db-timeline`);
@@ -6176,7 +6198,7 @@
       const list = events.filter((e) => matchCat(e, tlFilter));
       box.innerHTML = list.length ? list.map((e) => evRow(e, true)).join(``) : `<div class="muted">Aucune entrée.</div>`;
     }
-    const matchCat = (e, f) => f === `all` || e.cat === f || (f === `action` && e.cat === `sensor`) || (f === `step` && e.cat === `system`);
+    const matchCat = (e, f) => f === `all` || (f === `voice` && !!e.voice) || e.cat === f || (f === `action` && e.cat === `sensor`) || (f === `step` && e.cat === `system`);
     const countCat = (f) => events.filter((e) => matchCat(e, f)).length;
     function addDebriefNote() {
       const inp = $(`db-note-input`);
@@ -6348,11 +6370,177 @@
         delays: delayRows().filter((r) => r.ev && !s.items.some((i) => i.t === r.label)).map((r) => [r.label, fmtDur(r.ev.ts - sim.startedAt)]),
         miss: s.items.filter((i) => !debrief.done[i.id]).map((i) => i.t),
         crm: CRM_GRID.map((c) => { const v = debrief.crm[c.id] || {}; return [c.t, v.rate || ``, v.note || ``]; }),
-        guide: Object.assign({}, debrief.guide), msgs: s.sc.messages || [], evo: s.sc.evo || ``
+        guide: Object.assign({}, debrief.guide), msgs: s.sc.messages || [], evo: s.sc.evo || ``,
+        run: sim.runId || (activeRun() || {}).id || ``,
+        ev: events.filter((e) => !e.sid || e.sid === sim.sessionId).slice(-1500).map(evPack)
       };
       const i = day.sessions.findIndex((x) => x.sid === rec.sid);
+      const before = i >= 0 ? JSON.stringify(day.sessions[i]) : ``;
       if (i >= 0) day.sessions[i] = rec; else day.sessions.push(rec);
+      if (JSON.stringify(rec) !== before) { const r = day.runs.find((x) => x.id === rec.run); if (r) { r.u = Date.now(); debPlan(); } }
       daySave();
+    }
+    /* chronologie gardée avec la séance (journée, tableau Google) : forme courte */
+    const evPack = (e) => ({ t: e.ts, hh: hhmmss(e.ts), tp: sim.startedAt ? fmtDur(e.ts - sim.startedAt) : ``, c: e.cat, x: String(e.text || ``).slice(0, 1500), d: String(e.detail || e.tgt || ``).slice(0, 600), v: e.voice ? 1 : 0, p: e.prio || `` });
+
+    /* =====================================================================
+       v14 — FORMATION COMMENCÉE / TERMINÉE (un bouton par module) ET ENVOI AU TABLEAU GOOGLE
+       Une « formation » = un module commencé puis terminé sur la télécommande. Toutes les simulations
+       jouées entre les deux (chronologie, notes vocales et écrites, débriefing, grille CRM) partent dans
+       le tableau Google de la liste commune (onglets « Simulateur · Séances » et « Simulateur · Chronologie »).
+       Envoi : 4 s après chaque changement, toutes les minutes tant qu'il reste quelque chose à envoyer,
+       au retour du réseau et au retour sur la page. Le tableau répond ce qu'il a enregistré :
+       « ✓ » n'est affiché que si le tableau a la toute dernière version.
+       ===================================================================== */
+    const activeRun = () => (day.runs || []).find((r) => !r.end) || null;
+    function newRun(m) {
+      if (day.date !== todayIso() && (day.sessions.length || day.runs.length)) { dayArchive(day); const L = day.learners; day = deep(DAY_DEFAULT); day.date = todayIso(); day.learners = L; }
+      const now = Date.now();
+      const r = { id: `f` + now.toString(36), mod: m === 1 || m === 2 ? m : +prep.module || 0, fid: day.fid || ``, title: day.title || ``, fo: day.fo || ``, start: now, end: 0, u: now, sent: 0 };
+      day.runs.push(r); daySave(); debPlan(800);
+      return r;
+    }
+    function ensureRun() {
+      const r = activeRun(); if (r) return r;
+      const n = newRun(+prep.module);
+      toast(`Formation module ${n.mod} commencée automatiquement`);
+      return n;
+    }
+    let fmArm = ``;
+    function startFormation(m, btn) {
+      const r = activeRun();
+      if (r && r.mod === m) { toast(`La formation module ${m} est déjà commencée`); return; }
+      if (r) { toast(`Terminez d'abord la formation module ${r.mod}`); return; }
+      if (fmArm !== `s${m}`) { fmArm = `s${m}`; btn.textContent = `Toucher encore : commencer le module ${m}`; setTimeout(() => { if (fmArm === `s${m}`) { fmArm = ``; renderFm(); } }, 3500); return; }
+      fmArm = ``;
+      if ((sim.stage || `prep`) === `prep` && prep.module !== m && SCENARIOS.some((s) => s.module === m)) setModule(m);
+      const n = newRun(m);
+      if (sim.running && sim.sessionId) { sim.runId = n.id; saveRemote(); }
+      renderFm(); buzz();
+      toast(`▶ Formation module ${m} commencée à ${hhmm(n.start)}`);
+    }
+    function endFormation(btn) {
+      const r = activeRun(); if (!r) return;
+      if (sim.running) { toast(`Terminez d'abord la simulation en cours (Simulation › Séance › Terminer)`); return; }
+      if (fmArm !== `e`) { fmArm = `e`; btn.textContent = `Toucher encore pour terminer le module ${r.mod}`; setTimeout(() => { if (fmArm === `e`) { fmArm = ``; renderFm(); } }, 3500); return; }
+      fmArm = ``;
+      if (voiceOn) stopVoice();
+      if (sim.stage === `end` && sim.sessionId) archiveSession();
+      r.end = Date.now(); r.u = r.end; daySave();
+      renderFm(); buzz();
+      toast(`■ Formation module ${r.mod} terminée : envoi au tableau Google…`);
+      debSync(true);
+    }
+
+    /* journée rangée dans im60_days : la chronologie n'y est gardée que si elle n'est pas encore dans le tableau */
+    function daySlim(d) {
+      (d.sessions || []).forEach((s) => { const r = (d.runs || []).find((x) => x.id === s.run); if (!r || (r.sent || 0) >= (r.u || 0)) delete s.ev; });
+    }
+    function dayArchive(d) {
+      if (!d || !(d.learners.length || d.sessions.length || d.notes || (d.games && Object.keys(d.games).length) || (d.runs || []).length)) return;
+      (d.runs || []).forEach((r) => { if (!r.end) { const S = d.sessions.filter((s) => s.run === r.id); r.end = Math.max(r.start, ...S.map((s) => s.end || s.at)); r.u = Date.now(); } });
+      const A = storeGet(`im60_days`) || []; A.unshift(d); A.forEach(daySlim);
+      storeSet(`im60_days`, A.slice(0, 20));
+      debPlan(1500);
+    }
+
+    function runRecord(d, r) {
+      const S = d.sessions.filter((s) => s.run === r.id).sort((a, b) => a.at - b.at);
+      return {
+        id: r.id, u: r.u, date: d.date, mod: String(r.mod || ``), fid: r.fid || ``, title: r.title || d.title || ``, fo: r.fo || d.fo || ``,
+        start: r.start, end: r.end || 0, hs: hhmm(r.start), he: r.end ? hhmm(r.end) : ``,
+        learners: d.learners.filter((l) => l.name).map((l) => `${l.name}${l.pro ? ` (${l.pro})` : ``}`),
+        notes: d.notes || ``, evo: d.evo || ``,
+        sessions: S.map((s) => ({
+          sid: s.sid, at: s.at, end: s.end || 0, hh: hhmm(s.at), short: s.short, title: s.title, dur: fmtDur(s.dur), done: s.done, total: s.total, steps: s.steps,
+          staff: (s.staff || []).join(` ; `), learners: (s.learners || []).map((l) => `${l.name}${l.pro ? ` (${l.pro})` : ``}${l.role ? ` — ${l.role}` : ``}`),
+          miss: s.miss || [], crm: s.crm || [], guide: s.guide || {}, ev: (s.ev || []).map((e) => ({ hh: e.hh, tp: e.tp, c: e.c, x: e.x, d: e.d, v: e.v }))
+        }))
+      };
+    }
+    let debBusy = false, debT = 0, debRes = { st: ``, at: 0, n: null };
+    function debPlan(ms) { if (role !== `remote`) return; clearTimeout(debT); debT = setTimeout(() => debSync(false), ms == null ? 4000 : ms); }
+    function debPending() {
+      const out = [], A = storeGet(`im60_days`) || [];
+      [day].concat(A).forEach((d, i) => (d.runs || []).forEach((r) => { if ((r.u || 0) > (r.sent || 0)) out.push({ d, r, arch: i > 0 }); }));
+      return { out, A };
+    }
+    async function debSync(manual) {
+      if (role !== `remote`) return;
+      if (debBusy) { debPlan(3000); return; }
+      const { out, A } = debPending();
+      if (!out.length) { if (manual) { debRes = Object.assign(debRes, { st: debRes.st === `ok` ? `ok` : debRes.st }); renderFm(); } return; }
+      const sy = storeGet(`atir-sync`) || {};
+      if (!(sy.u && sy.k && /^https:\/\/script\.google(usercontent)?\.com\//.test(sy.u))) { debRes = { st: `lien`, at: Date.now(), n: null }; renderFm(); return; }
+      debBusy = true; renderFm();
+      const sent = out.map((p) => ({ p, u: p.r.u }));
+      try {
+        const res = await fetch(sy.u, { method: `POST`, headers: { 'Content-Type': `text/plain;charset=utf-8` }, body: JSON.stringify({ cle: sy.k, deb: out.map((p) => runRecord(p.d, p.r)) }) });
+        const j = await res.json();
+        if (!j || !j.ok) throw (j && (j.err === `cle` || j.err === `lecture`) ? j.err : `x`);
+        if (!j.deb || typeof j.deb !== `object`) throw `vieux`;
+        let all = true, n = { s: 0, e: 0, v: 0 };
+        sent.forEach(({ p, u }) => {
+          const g = j.deb[p.r.id];
+          if (g && g.u >= u) { p.r.sent = u; p.r.chk = { s: g.s, e: g.e, v: g.v, at: Date.now() }; } else all = false;
+        });
+        const cur = activeRun() || day.runs[day.runs.length - 1];
+        if (cur && cur.chk) n = cur.chk;
+        storeSet(`im60_day`, day);
+        if (sent.some((x) => x.p.arch)) { A.forEach(daySlim); storeSet(`im60_days`, A); }
+        debRes = { st: all ? `ok` : `part`, at: Date.now(), n };
+        if (manual && all) toast(`✓ Tout est enregistré dans le tableau Google`);
+      } catch (e) {
+        debRes = { st: e === `cle` ? `cle` : e === `vieux` ? `vieux` : e === `lecture` ? `lecture` : `net`, at: Date.now(), n: null };
+        if (manual) toast(`⚠ Pas encore enregistré dans le tableau Google : nouvel essai dans 1 min`);
+      }
+      debBusy = false;
+      renderFm();
+      if (debPending().out.length && debRes.st !== `vieux` && debRes.st !== `cle`) debPlan(60000);
+    }
+    setInterval(() => {
+      if (role !== `remote`) return;
+      /* simulation en cours : copie de sécurité toutes les minutes */
+      if (sim.running && sim.sessionId && sim.startedAt) { try { archiveSession(); } catch (_) {} }
+      if (debPending().out.length) debSync(false);
+    }, 60000);
+    window.addEventListener(`online`, () => debPlan(1000));
+    document.addEventListener(`visibilitychange`, () => { if (document.visibilityState === `visible`) debPlan(1500); });
+
+    function fmStatus() {
+      const pend = debPending().out.length, h = (t) => hhmm(t || Date.now());
+      if (debBusy) return [``, `⟳ Envoi au tableau Google…`];
+      if (debRes.st === `lien`) return [`ko`, `⚠ Ce téléphone n'est pas relié au tableau Google : ouvrez une fois sur ce téléphone le lien « Copier le lien pour un autre formateur » de l'espace formateur. Rien n'est perdu : tout est gardé ici et partira dès qu'il sera relié.`];
+      if (debRes.st === `vieux`) return [`ko`, `⚠ Le programme du tableau Google doit être mis à jour (version 7, « Débriefings du simulateur »). Rien n'est perdu : tout partira dès qu'il sera à jour.`];
+      if (debRes.st === `cle`) return [`ko`, `⚠ Tableau Google : clé refusée. Reliez ce téléphone dans l'espace formateur (Sauvegarde › Liste commune).`];
+      if (pend && (debRes.st === `net` || debRes.st === `lecture` || debRes.st === `part`)) return [`ko`, `⚠ ${pend} formation${pend > 1 ? `s` : ``} pas encore dans le tableau Google (dernier essai à ${h(debRes.at)}, internet ?). Nouvel essai toutes les minutes. Ne videz pas ce téléphone.`];
+      if (pend) return [``, `⟳ Changements à envoyer au tableau Google (dans quelques secondes)…`];
+      const r = activeRun() || day.runs[day.runs.length - 1];
+      if (r && r.chk) return [`ok`, `✓ Tout est dans le tableau Google · vérifié à ${h(r.chk.at)} : ${r.chk.s} simulation${r.chk.s > 1 ? `s` : ``}, ${r.chk.e} ligne${r.chk.e > 1 ? `s` : ``} de chronologie, ${r.chk.v} note${r.chk.v > 1 ? `s` : ``} vocale${r.chk.v > 1 ? `s` : ``}.`];
+      return [``, `Rien à envoyer pour l'instant.`];
+    }
+    function renderFm() {
+      const boxes = document.querySelectorAll(`.fm-box`); if (!boxes.length || role !== `remote`) return;
+      const r = activeRun(), last = r || day.runs[day.runs.length - 1], [cls, txt] = fmStatus();
+      const S = (x) => day.sessions.filter((s) => s.run === x.id), nV = (x) => S(x).reduce((n, s) => n + (s.ev || []).filter((e) => e.v).length, 0);
+      const st = `<div class="fm-st ${cls}">${esc(txt)}</div>`;
+      const sync = `<button type="button" class="btn sm" onclick="debSync(true)"${debBusy ? ` disabled` : ``}>⟳ Envoyer maintenant au tableau Google</button>`;
+      let html;
+      if (r) {
+        html = `<h2><span class="fm-run"></span>Formation module ${r.mod} en cours</h2>
+          <div class="muted">Commencée à ${hhmm(r.start)}${r.title ? ` · ${esc(r.title)}` : ``} · ${S(r).length} simulation${S(r).length > 1 ? `s` : ``} · ${nV(r)} note${nV(r) > 1 ? `s` : ``} vocale${nV(r) > 1 ? `s` : ``}</div>
+          ${st}
+          <button type="button" class="btn big red" onclick="endFormation(this)">${fmArm === `e` ? `Toucher encore pour terminer le module ${r.mod}` : `■ Terminer la formation · module ${r.mod}`}</button>${sync}`;
+      } else {
+        const fm = +day.fmod || 0;
+        html = `<h2>Formation</h2>
+          ${last ? `<div class="muted">Dernière : module ${last.mod}, de ${hhmm(last.start)} à ${last.end ? hhmm(last.end) : `—`} · ${S(last).length} simulation${S(last).length > 1 ? `s` : ``} · ${nV(last)} note${nV(last) > 1 ? `s` : ``} vocale${nV(last) > 1 ? `s` : ``}</div>${st}` : ``}
+          <div class="lbl">Commencer la formation${fm ? ` (formation du jour : module ${fm})` : ``}</div>
+          <div class="fm-mods">${[1, 2].map((m) => `<button type="button" class="btn ${fm === m ? `pri` : ``}" onclick="startFormation(${m}, this)">${fmArm === `s${m}` ? `Toucher encore : module ${m}` : `▶ Module ${m}`}</button>`).join(``)}</div>
+          <div class="muted">Toutes les simulations jouées jusqu'à « Terminer », avec la chronologie, vos notes vocales et écrites et le débriefing, partent dans le tableau Google (onglets « Simulateur · Séances » et « Simulateur · Chronologie »).</div>
+          ${last && debPending().out.length ? sync : ``}`;
+      }
+      boxes.forEach((b) => { b.innerHTML = html; });
     }
 
     function renderDebrief() {
@@ -6427,9 +6615,9 @@
       const box = $(`db-day`); if (!box) return;
       const D = dayStats(), P = D.people;
       const nI = P.filter((p) => p.pro === `IDE`).length, nA = P.filter((p) => p.pro === `AS`).length;
-      box.innerHTML = `<div class="card"><h2>Journée du ${esc(day.date ? new Date(day.date + `T12:00`).toLocaleDateString(`fr-FR`) : `—`)}${day.title ? ` · ${esc(day.title)}` : ``}</h2>
+      box.innerHTML = `<div class="card fm-box"></div><div class="card"><h2>Journée du ${esc(day.date ? new Date(day.date + `T12:00`).toLocaleDateString(`fr-FR`) : `—`)}${day.title ? ` · ${esc(day.title)}` : ``}</h2>
           <div class="stats"><div class="stat"><b>${D.S.length}</b><span>Simulations</span></div><div class="stat"><b>${P.length}</b><span>Apprenants</span></div><div class="stat"><b>${nI} / ${nA}</b><span>IDE / AS</span></div></div></div>
-        <div class="card"><h2>Topo par situation</h2>${D.S.length ? D.S.map((r) => `<details class="fold"><summary>${hhmm(r.at)} · ${esc(r.short)} <span class="muted">${fmtDur(r.dur)} · attendus ${r.done}/${r.total}</span></summary><div>
+        <div class="card"><h2>Topo par situation</h2>${D.S.length ? D.S.map((r) => `<details class="fold"${(r.ev || []).some((e) => e.v) ? ` open` : ``}><summary>${hhmm(r.at)} · ${esc(r.short)} <span class="muted">${fmtDur(r.dur)} · attendus ${r.done}/${r.total}</span></summary><div>
             <div class="muted">${r.learners.map((l) => esc(`${l.name}${l.pro ? ` (${l.pro})` : ``}${l.role ? ` — ${l.role}` : ``}`)).join(` · `) || `Apprenants non renseignés`}</div>
             ${r.guide && r.guide.syn ? `<div><b>Synthèse :</b> ${esc(r.guide.syn)}</div>` : ``}
             ${r.guide && r.guide.ana ? `<div><b>Analyse :</b> ${esc(r.guide.ana)}</div>` : ``}
@@ -6438,6 +6626,7 @@
             <div><b>Monitorage :</b> ${r.monit.map((m) => `${esc(m[0])} ${m[1] ? `T+${m[1]}` : `—`}`).join(` · `)}</div>
             ${r.miss.length ? `<div><b>Non observés :</b> ${r.miss.map(esc).join(` · `)}</div>` : ``}
             ${r.guide && r.guide.msg ? `<div><b>À retenir :</b> ${esc(r.guide.msg)}</div>` : ``}
+            ${dayChrono(r)}
             ${r.evo || (r.guide && r.guide.evo) ? `<div class="info"><b>📝 Évolutions futures :</b> ${[r.evo, r.guide && r.guide.evo].filter(Boolean).map(esc).join(`<br>`)}</div>` : ``}
             <button type="button" class="btn sm" onclick="delDaySession('${esc(r.sid)}', this)">Retirer de la journée</button></div></details>`).join(``) : `<div class="muted">Aucune simulation terminée aujourd'hui. Chaque simulation s'ajoute ici quand vous la terminez.</div>`}</div>
         <div class="card"><h2>Participation</h2>${P.length ? `<table class="ptable"><tr><th>Apprenant</th><th>Joué</th></tr>${P.map((p) => `<tr><td>${esc(p.name)}${p.pro ? ` <small>${p.pro}</small>` : ``}</td><td>${p.played.length ? p.played.map(esc).join(`<br>`) : `<span class="muted">observateur</span>`}</td></tr>`).join(``)}</table>` : `<div class="muted">Liste du jour vide (Préparation › Journée de formation).</div>`}</div>
@@ -6448,6 +6637,18 @@
         <div class="card"><h2>Topo global de la journée</h2><textarea id="day-notes" placeholder="Points forts du groupe, axes de travail, messages pour la prochaine fois…" oninput="day.notes=this.value;daySave()">${esc(day.notes || ``)}</textarea>
           <div class="g2"><button type="button" class="btn pri" onclick="exportDay()">Topo de la journée (HTML imprimable)</button><button type="button" class="btn" onclick="mailDay()">✉ Envoyer le topo</button></div>
           <button type="button" class="btn red" onclick="newDay(this)">Nouvelle journée</button></div>`;
+      renderFm();
+    }
+    /* chronologie gardée avec la séance : les notes vocales d'abord (elles clignotent), puis toute la chronologie */
+    function dayEvRow(e, at) {
+      const cls = `${e.c === `alarm` ? `alarm-${e.p || `med`}` : e.c === `sensor` ? `action` : e.c}${e.v ? ` voice` : ``}`;
+      return `<div class="tl-it ${cls}"><span class="t">${esc(e.tp || (e.t && at ? fmtDur(e.t - at) : e.hh || ``))}</span><span class="ic">${e.v ? `🎙` : CAT_ICON[e.c] || `•`}</span><div>${e.v ? `<b>Note vocale · </b>` : ``}${esc(e.x)}${e.d ? `<div class="muted" style="font-size:12px">${esc(e.d)}</div>` : ``}</div><span></span></div>`;
+    }
+    function dayChrono(r) {
+      const E = r.ev || []; if (!E.length) return ``;
+      const V = E.filter((e) => e.v);
+      return `${V.length ? `<div><b>🎙 Notes vocales (${V.length}) :</b></div><div class="voice-l">${V.map((e) => dayEvRow(e, r.at)).join(``)}</div>` : ``}
+        <details class="fold"><summary>Chronologie complète (${E.length})</summary><div class="tl">${E.map((e) => dayEvRow(e, r.at)).join(``)}</div></details>`;
     }
     function dayEvoList() {
       const out = [], seen = new Set();
@@ -8089,7 +8290,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       }
       const um = +params.get(`m`); if (um === 1 || um === 2) urlMod = urlModKeep = um;
       role = urlRole === `remote` ? `remote` : `monitor`;
-      if (role === `monitor`) loadMonitor(); else loadRemote();
+      if (role === `monitor`) loadMonitor(); else { loadRemote(); if (role === `remote`) setTimeout(() => debPlan(2500), 0); }
       if (urlPin && /^\d{4}$/.test(urlPin)) appState.pin = urlPin;
       initSyncChannels();
       switchRole(role);
