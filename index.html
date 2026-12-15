@@ -6397,7 +6397,12 @@
       if (day.date !== todayIso() && (day.sessions.length || day.runs.length)) { dayArchive(day); const L = day.learners; day = deep(DAY_DEFAULT); day.date = todayIso(); day.learners = L; }
       const now = Date.now();
       const r = { id: `f` + now.toString(36), mod: m === 1 || m === 2 ? m : +prep.module || 0, fid: day.fid || ``, title: day.title || ``, fo: day.fo || ``, start: now, end: 0, u: now, sent: 0 };
-      day.runs.push(r); daySave(); debPlan(800);
+      day.runs.push(r);
+      /* simulations du jour jouées avant « Commencer » (ou avant la v14) : rattachées à cette formation */
+      day.sessions.forEach((x) => { if (!x.run) x.run = r.id; });
+      if (sim.sessionId && !sim.runId && day.sessions.some((x) => x.sid === sim.sessionId)) sim.runId = r.id;
+      daySave(); debPlan(800);
+      if (sim.stage === `end` && sim.sessionId) { try { archiveSession(); } catch (_) {} }
       return r;
     }
     function ensureRun() {
