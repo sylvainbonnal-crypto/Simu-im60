@@ -5068,7 +5068,7 @@
     function trainerHtml() {
       const sc = scenarioById(sim.scenarioId), tr = sc.trainer || {};
       return `<div class="stg-syn">
-        <div class="stg-h"><span>Briefing formateurs · ${esc(sc.short)}</span><small>Ne pas montrer aux apprenants</small></div>
+        <div class="stg-h"><span>Briefing formateurs · ${esc(sc.short)}</span><small>Ne pas montrer aux apprenants · ${APP_VER}</small></div>
         <div class="stg-kv">
           <div><span>Patient</span><b>${esc(sc.patient)} · ${esc(sim.patient.bed || ``)}</b></div>
           <div><span>Heure de départ</span><b>${esc(sim.clockStart ? sim.clockStart.replace(`:`, ` h `) : `—`)}</b></div>
@@ -5123,6 +5123,14 @@
       monBriefPend = { idx: i, at: Date.now() }; monBriefSend();
     }
     function monToLearners() { sim.brief = `learn`; sim.briefIdx = 0; stageKey = ``; renderStage(); monBriefPend = { idx: 0, at: Date.now() }; monBriefSend(); }
+    /* v21 : depuis la tablette, quitter le débriefing (la télécommande repasse en préparation) */
+    let monNextArm = 0;
+    function monNextSim(btn) {
+      if (Date.now() - monNextArm > 3500) { monNextArm = Date.now(); btn.textContent = `Toucher encore pour quitter le débriefing`; return; }
+      monNextArm = 0; btn.disabled = true; btn.textContent = `Retour à la préparation…`;
+      publishSyncMessage({ type: `MON_NEXT`, sid: sim.sessionId || `` });
+      setTimeout(() => { if (sim.stage === `end`) { btn.disabled = false; btn.textContent = `La télécommande ne répond pas : touchez Préparation sur la télécommande`; } }, 5000);
+    }
     let monLaunchArm = 0;
     function monLaunch(btn) {
       if (Date.now() - monLaunchArm > 3500) { monLaunchArm = Date.now(); btn.textContent = `Toucher encore pour lancer`; return; }
@@ -5604,7 +5612,7 @@
       const items = [
         [on, on ? `Tablette connectée (PIN ${appState.pin}) : elle affiche la synthèse` : `Tablette non connectée : scannez son QR code (PIN ${appState.pin})`],
         [dOn(`phone`), dOn(`phone`) ? `Téléphone d'appel connecté${devTest.ok ? ` · appel testé ✓` : ` · pensez à « 📞 Tester l'appel »`}` : `Téléphone d'appel non connecté : touchez ici pour son QR code`, dOn(`phone`) ? `` : `showQrSheet('phone')`],
-        [true, `Scénario : ${sc.short}`],
+        [true, `Scénario : ${sc.short} · version ${APP_VER}`],
         [!!prep.clock, prep.clock ? `Heure de départ : ${prep.clock.replace(`:`, ` h `)}` : `Heure de départ à saisir`],
         [true, `PNI ${NIBP_START[prep.nibp][2].toLowerCase()} · aucun dispositif posé au départ`],
         [prep.dsaOk === sim.scenarioId, prep.dsaOk === sim.scenarioId ? `DSA de formation réglé` : `DSA de formation à régler : touchez ici`, prep.dsaOk === sim.scenarioId ? `` : `openDsaSheet()`]
@@ -6566,7 +6574,7 @@
       else if (show === `crm`) body = `<h3>4. CRM</h3>${L(d.qs.crm)}<div class="db-crm">${d.crm.map((r) => `<div><b>${esc(r[0])}</b><small>✓ ${esc(r[1])}</small>${r[2] ? `<small class="ko">✗ ${esc(r[2])}</small>` : ``}</div>`).join(``)}</div>
         ${d.crmc.length ? `<h3>Attendus CRM</h3><div class="db-att">${d.crmc.map((r) => `<div class="${r[1] ? `ok` : ``}"><span>${r[1] ? `✓` : `○`}</span>${esc(r[0])}${r[1] ? `<time>${esc(r[1])}</time>` : ``}</div>`).join(``)}</div>` : ``}`;
       else if (show === `msg`) body = `<h3>Messages à retenir</h3>${L(d.qs.msg)}${d.mine ? `<div class="db-mine">${esc(d.mine)}</div>` : ``}${d.msgs.length ? `<div class="db-msgs">${d.msgs.map((m) => `<div>★ ${esc(m)}</div>`).join(``)}</div>` : ``}`;
-      return `<div class="stg-syn stg-db"><div class="stg-h"><span>Débriefing · ${esc(d.title)}</span><small>Durée ${esc(d.dur)}</small></div><div class="db-tabs">${tabs}</div><div class="db-body">${body}</div></div>`;
+      return `<div class="stg-syn stg-db"><div class="stg-h"><span>Débriefing · ${esc(d.title)}</span><small>Durée ${esc(d.dur)}</small></div><div class="db-tabs">${tabs}</div><div class="db-body">${body}</div><div class="sl-nav" style="margin-top:14px"><button type="button" class="m-btn" onclick="event.stopPropagation();monNextSim(this)">Débriefing terminé : simulation suivante ▶</button></div></div>`;
     }
 
     /* ---------- v11 : archive de la séance dans la journée (topo par situation + topo de la journée) ---------- */
@@ -6765,7 +6773,7 @@
       $(`db-end`).classList.toggle(`hidden`, !sim.running);
       const s = computeStats();
       const tab = $(`db-tablet`);
-      if (tab) tab.innerHTML = sim.stage === `end` ? `<h2>📺 Écran de la tablette</h2><div class="muted">La tablette affiche le débriefing (données observées et vos notes ; les notes vocales clignotent). Choisissez la partie à montrer :</div>${dbShowSeg()}` : ``;
+      if (tab) tab.innerHTML = sim.stage === `end` ? `<button type="button" class="btn pri big" onclick="nextSimPrep()">▶ Débriefing terminé : préparer la simulation suivante</button><div class="muted" style="margin:4px 0 10px">La tablette quitte le débriefing et affiche le briefing formateurs.</div><h2>📺 Écran de la tablette</h2><div class="muted">La tablette affiche le débriefing (données observées et vos notes ; les notes vocales clignotent). Choisissez la partie à montrer :</div>${dbShowSeg()}` : ``;
       if (tab) tab.classList.toggle(`hidden`, sim.stage !== `end`);
       if (dbTab === `bilan`) {
         $(`db-summary`).innerHTML = `<div style="font-weight:700">${esc(s.sc.title)}</div>
@@ -7049,6 +7057,8 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
+    const APP_VER = `v21`;
+    function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
       if (t === `prep` && role === `remote`) toPrepStage();
@@ -8519,6 +8529,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
           const n = learnSlides(scenarioById(sim.scenarioId)).length;
           sim.briefIdx = Math.max(0, Math.min(n - 1, msg.idx || 0)); pushSim(); renderBriefCtl();
         }
+        else if (msg.type === `MON_NEXT`) { if (toPrepStage()) { showTab(`prep`); toast(`Débriefing quitté depuis la tablette`); } }
         else if (msg.type === `MON_LAUNCH`) {
           if (sim.stage !== `prep`) return;
           toast(`▶ Simulation lancée depuis la tablette`); buzz();
