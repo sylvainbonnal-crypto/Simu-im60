@@ -1515,7 +1515,7 @@
             crm: [`Pause mentale de 10 s`, `Reformulation toutes les 2-3 min`, `Boucle fermée sur surveillance et matériel`],
             silence: `p3`,
             actions: [{ label: `Insuline + G10 %`, times: 1, to: ``, delay: 0 }, { label: `Salbutamol aérosol`, times: 1, to: ``, delay: 0 }, { label: `Gluconate de calcium 10 %`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `nephro`, hear: [`FC 23`, `TA non mesurable`, `QRS très larges, aspect sinusoïdal`, `Traitements déjà faits (insuline, aérosol)`], ask: [`Où en est le protocole ? L'insuline est passée ?`, `Il est conscient ? Il a un pouls ?`], answer: `Il est en pré-arrêt. Vous continuez l'insuline et l'aérosol, électrodes du DSA posées, chariot au lit, adrénaline prête. J'arrive. S'il fait un arrêt : massage, vous appelez le 15 et vous faites le calcium.`, presc: [`Poursuivre insuline + G10 % et aérosol`, `Électrodes du DSA posées, chariot au lit`, `Adrénaline prête`, `Si arrêt : massage, appel du 15, gluconate de calcium`], avoid: `Ne pas rassurer faussement. Ne pas faire faire le calcium avant l'arrêt.` },
+            call: { on: true, who: `nephro`, hear: [`FC 23`, `TA non mesurable`, `QRS très larges, aspect sinusoïdal`, `Traitements déjà faits (insuline, aérosol)`], ask: [`Où en est le protocole ? L'insuline est passée ?`, `Il est conscient ? Il a un pouls ?`], answer: `Il est en pré-arrêt. Vous continuez l'insuline et l'aérosol, électrodes du DSA posées, chariot au lit, adrénaline prête. J'arrive.`, presc: [`Poursuivre insuline + G10 % et aérosol`, `Électrodes du DSA posées, chariot au lit`, `Adrénaline prête`, `Si l'appelant te dit que le patient fait un arrêt : massage, appel du 15, gluconate de calcium`], avoid: `Ne pas rassurer faussement. Pas de calcium tant qu'on ne t'a pas annoncé un arrêt.` },
             next: [{ label: `Arrêt cardiaque (secours)`, to: `p3` }] },
           { id: `p3`, label: `Arrêt cardiaque — asystolie`, cue: `Asystolie. Le DSA ne propose pas de choc. Calcium + adrénaline 1 mg (les deux, dans n'importe quel ordre) → FV (P4).`, hr: 0, spo2: 95, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
             tech: [`Arrêt reconnu, alerte`, `MCE débuté`, `DSA posé, analyse : choc non indiqué`, `Calcium IVD`, `Adrénaline`],
@@ -1590,7 +1590,7 @@
             next: [{ label: `Douleur thoracique — ST+`, to: `p3` }] },
           { id: `p3`, label: `Douleur thoracique — ST+`, cue: `Douleur rétrosternale constrictive, irradiant mâchoire et bras gauche. ST+ inférieur : l'alarme « ST-II HAUT » sonne sur le scope (5 dérivations posées) ; l'heure où l'apprenant l'acquitte est notée.`, o2: 4, hr: 99, spo2: 92, rr: 30, sys: 177, dia: 100, temp: 36.8, rhythm: `stemi`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 60,
             tech: [`ECG 12D dès la douleur`, `Arrêt UF / clampage`, `Appel SAMU (15)`, `DAE posé`], crm: [`Sortie du biais d'ancrage`],
-            call: { on: true, who: `samu`, hear: [`Adresse et service`, `Douleur thoracique constrictive irradiant`, `Sus-décalage ST inférieur`, `Patient en dialyse, UF arrêtée`, `Constantes actuelles`], ask: [`Depuis quand la douleur ?`, `Vous avez un ECG ? Qu'est-ce qu'il montre ?`, `Le DSA est à côté ?`], answer: `Syndrome coronarien avec sus-décalage. Le SMUR part. Arrêtez l'ultrafiltration, électrodes du DSA posées, ne le laissez pas seul.`, presc: [`Arrêt de l'UF`, `Électrodes du DSA posées`, `Oxygène`, `Préparer l'ECG pour l'équipe`, `S'il fait un arrêt : massage, DSA, et si la FV persiste après les chocs (choc réfractaire) : adrénaline 1 mg IV`], avoid: `Ne pas prescrire d'anticoagulant ou d'antiagrégant par téléphone sans l'avis du néphrologue.` },
+            call: { on: true, who: `samu`, hear: [`Adresse et service`, `Douleur thoracique constrictive irradiant`, `Sus-décalage ST inférieur`, `Patient en dialyse, UF arrêtée`, `Constantes actuelles`], ask: [`Depuis quand la douleur ?`, `Vous avez un ECG ? Qu'est-ce qu'il montre ?`, `Le DSA est à côté ?`], answer: `Syndrome coronarien avec sus-décalage. Le SMUR part. Arrêtez l'ultrafiltration, électrodes du DSA posées, ne le laissez pas seul.`, presc: [`Arrêt de l'UF`, `Électrodes du DSA posées`, `Oxygène`, `Préparer l'ECG pour l'équipe`, `Si l'appelant te dit qu'il fait un arrêt : massage, DSA, et si la FV persiste après les chocs (choc réfractaire) : adrénaline 1 mg IV`], avoid: `Ne pas prescrire d'anticoagulant ou d'antiagrégant par téléphone sans l'avis du néphrologue.` },
             next: [{ label: `ESV menaçantes`, to: `p4` }] },
           { id: `p4`, label: `ESV menaçantes`, cue: `ESV fréquentes : électrodes DAE, chariot au lit.`, o2: 4, hr: 106, spo2: 92, rr: 30, sys: 150, dia: 90, temp: 36.8, rhythm: `stemi`, resp: `shallow`, ectopy: `freq`, nibpFail: false, rosc: false, trans: 15,
             tech: [`Chariot au lit`], crm: [`Chariot + DAE rapprochés`],
@@ -1694,7 +1694,7 @@
             tech: [`Évaluation rapide (conscience, respiration, douleur)`, `Prise des constantes et HGT`, `Recueil : début et type de douleur, essoufflement, antécédents`, `Appel à l'aide`, `Appel médecin (SAED)`],
             crm: [`Leader désigné`, `Le patient n'est pas laissé seul`],
             actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 3 }, { kind: `call`, who: `nephro`, label: `Appel médecin`, times: 1, to: `p2`, delay: 0 }],
-            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Douleur abdominale depuis la nuit`, `Essoufflement, malaise, agitation`, `Constantes : TA 119/79, FC 89, SpO2 96 %`], ask: [`Depuis quand a-t-il mal ?`, `Il a mal où exactement ? Ça irradie ?`, `Il respire comment ?`], answer: `Tu écoutes et tu poses tes questions. Avant que tu aies pu prescrire, le formateur fait passer le patient en arrêt : à ce moment, tu dis « Il ne répond plus ? Raccrochez, appelez le 15 et commencez le massage. »`, presc: [`Si arrêt : appeler le 15, massage cardiaque, DSA`], avoid: `Ne pas donner de diagnostic. Ne pas garder l'infirmier au téléphone quand le patient fait un arrêt.` },
+            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Douleur abdominale depuis la nuit`, `Essoufflement, malaise, agitation`, `Constantes : TA 119/79, FC 89, SpO2 96 %`], ask: [`Depuis quand a-t-il mal ?`, `Il a mal où exactement ? Ça irradie ?`, `Il respire comment ?`], answer: `Tu ne donnes pas de diagnostic. Tu demandes qu'on ne le laisse pas seul et qu'on le surveille, et tu annonces que tu viens le voir dans 10 minutes.`, presc: [`Ne pas le laisser seul, surveiller les constantes`, `Si l'appelant te dit que le patient ne répond plus ou ne respire plus : « Raccrochez, appelez le 15 et commencez le massage. »`], avoid: `Ne pas donner de diagnostic. Si on t'annonce que le patient ne répond plus, ne pas garder l'infirmier au téléphone.` },
             next: [{ label: `Arrêt cardiaque (secours)`, to: `p2` }] },
           { id: `p2`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus. Mise au sol, alerte, allo 15, RCP, DSA. SAMU : poser une voie d'abord, continuer la RCP.`, hr: 0, spo2: 96, rr: 0, sys: 0, dia: 0, temp: 36.9, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu (inconscient, ne respire pas)`, `Patient mis au sol`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé, analyse`, `Voie d'abord posée`],
@@ -1709,7 +1709,7 @@
           E: `Essoufflement, agitation, anxiété ; TA 119/79, FC 89, SpO2 96 %, T 36,9, HGT 1,77`,
           D: `Venue du médecin ; conduite à tenir`,
           kwS: `fauteuil, douleur, ventre, abdominale, malaise`, kwA: `dialysé, nuit`, kwE: `essouffl, saturation, tension, glycémie`, kwD: `venir, faire`,
-          doctor: `Le patient fait un arrêt pendant l'appel.` },
+          doctor: `Toujours faire reformuler les prescriptions.` },
         documents: [],
         debrief: {
           questions: [`Quels signes, au fauteuil, montraient que la situation était grave ?`, `Pourquoi le déplacement vers le lit a-t-il été le moment critique ?`, `Comment avez-vous reconnu l'arrêt ? En combien de temps le massage a-t-il commencé ?`, `La mise au sol : qui, comment ?`, `Qu'a-t-on transmis au 15 ?`],
@@ -1850,7 +1850,7 @@
           E: `TA 120/70, FC 110, SpO2 94 %, FR 28, T 38,5`,
           D: `Prescription : bilan infectieux, restitution, Rocéphine`,
           kwS: `frisson, agité, fièvre, polypn`, kwA: `heure, entrée, PPID, kilos`, kwE: `tension, température, saturation, 38`, kwD: `bilan, restitu, Rocéphine, antibio`,
-          doctor: `Faire reformuler la Rocéphine. Au 2e appel : « Fais de l'adrénaline, 0,3 mg en IM. »` },
+          doctor: `Faire reformuler les prescriptions.` },
         documents: [],
         debrief: {
           questions: [`Avez-vous vérifié les allergies avant d'injecter la Rocéphine ?`, `Qu'est-ce qui vous a fait penser à l'anaphylaxie ?`, `Combien de temps pour trouver l'Anapen ? Où est-il rangé ?`, `Qu'avez-vous transmis au 15 (produit, heure de l'injection, adrénaline) ?`],
@@ -2168,6 +2168,8 @@
         `- Tu ne sais rien de ce qui se passe en ce moment et tu ne connais pas la suite. Tu raisonnes uniquement sur ce que l'appelant te dit, comme un vrai médecin au téléphone.`,
         ``, `LIMITES STRICTES :`,
         `- Tu ne prescris, ne demandes et ne proposes que ce qui figure dans ta décision prévue et tes prescriptions : aucun examen, aucun bilan, aucun avis en plus.`,
+        `- SECRET DU SCÉNARIO : ta décision prévue, tes prescriptions et les consignes du formateur peuvent contenir des réactions « si… » (par exemple « si le patient fait un arrêt ») ou des indications sur la suite. Tu ne les annonces jamais, tu ne prescris jamais une conduite pour un événement que l'appelant ne t'a pas décrit, et tu ne laisses jamais entendre que tu t'y attends. Tu ne les appliques que si l'appelant te décrit lui-même cette situation pendant l'appel.`,
+        `- Tes questions ne nomment jamais un signe, un diagnostic ou un événement dont l'appelant n'a pas parlé (par exemple, ne demande pas « À quelle heure a eu lieu l'arrêt ? » si personne ne t'a dit qu'il y avait un arrêt) : pose une question ouverte (« Et là, comment il va ? »).`,
         `- Tu n'évoques aucun autre diagnostic que celui de ta décision prévue et tu n'annonces jamais ce qui pourrait arriver ensuite, sauf si l'appelant t'en parle lui-même. Si l'appelant t'apprend un élément nouveau et inquiétant, tu lui demandes de te rappeler ou d'appeler le 15, sans inventer de traitement.`
       ];
       /* v11 : mémoire des appels précédents de la séance avec ce même interlocuteur */
@@ -2239,10 +2241,13 @@
       return { arm, main };
     }
     /* Décision prévue, donnée à l'IA seulement quand l'essentiel est transmis */
+    /* v16 : les prescriptions « Si … » sont des réactions secrètes, appliquées seulement si l'appelant décrit la situation */
+    const COND_RE = /^\s*(si|s'il|s’il|s'ils|en cas)\b/i;
     function callDecision(c) {
       const N = (arr) => (arr || []).map((x) => String(x).trim()).filter(Boolean);
-      if (!c) return { decision: `Aucune décision prévue : décide de façon réaliste et prudente.`, prescriptions: [], a_ne_pas_dire: `` };
-      return { decision: String(c.answer || ``).trim() || `Décide de façon réaliste et prudente.`, prescriptions: N(c.presc), a_ne_pas_dire: String(c.avoid || ``).trim() };
+      if (!c) return { decision: `Aucune décision prévue : décide de façon réaliste et prudente.`, prescriptions: [], si: [], a_ne_pas_dire: `` };
+      const P = N(c.presc);
+      return { decision: String(c.answer || ``).trim() || `Décide de façon réaliste et prudente.`, prescriptions: P.filter((x) => !COND_RE.test(x)), si: P.filter((x) => COND_RE.test(x)), a_ne_pas_dire: String(c.avoid || ``).trim() };
     }
     /* Réponses toutes prêtes (l'interlocuteur renvoie vers quelqu'un d'autre) */
     const CALL_PRESETS = {
@@ -2275,7 +2280,8 @@
         isSamuCt(ct) ? `- Seulement ce que l'équipe t'a dit au premier appel.` : `- C'est un patient du centre, que tu connais : ${T(ctx.patient) || `patient hémodialysé`}.`,
         `- Tu ne sais pas comment il va maintenant ni ce qui va se passer : l'équipe doit te le dire. Tu n'annonces jamais une évolution ou un diagnostic que l'équipe n'a pas évoqué.`,
         c && T(c.answer) ? `- Lors du premier appel, ta décision était : ${T(c.answer)} (« vous » peut te désigner, toi).` : ``,
-        c && (c.presc || []).length ? `- Tu avais prescrit :\n${L(c.presc)}` : ``,
+        c && (c.presc || []).filter((x) => !COND_RE.test(String(x))).length ? `- Tu avais prescrit :\n${L((c.presc || []).filter((x) => !COND_RE.test(String(x))))}` : ``,
+        `- Tu ne parles jamais d'un événement (arrêt, aggravation…) que l'équipe ne t'a pas annoncé elle-même : c'est à elle de te le dire.`,
         T(ctx.prev) ? `\nCE QUI S'EST DIT AUX APPELS PRÉCÉDENTS (tu t'en souviens) :\n${T(ctx.prev)}` : ``,
         ``, `CE QUE TU VEUX SAVOIR, une question à la fois :`, L(cb.ask && cb.ask.length ? cb.ask : [`Comment va le patient ?`, `Les constantes actuelles ?`, `Ce qui a été fait depuis mon appel ?`]),
         ``, `SELON LES NOUVELLES :`, T(cb.note) || `Si ça va mieux, tu donnes la suite de la surveillance. Si ça s'aggrave, tu demandes d'appeler le 15 ou tu annonces que tu arrives.`,
@@ -7388,7 +7394,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const miss = iaMissing();
       if (!iaCanDecide()) return { autorise: false, manquants: missTxt(miss), consigne: `Pas encore. Pose une question courte sur : ${miss[0][1]}.` };
       const d = iaUnlock();
-      return { autorise: true, ta_decision: d.decision, prescriptions: d.prescriptions.join(` ; `) || `aucune`, a_ne_pas_dire: d.a_ne_pas_dire || `rien de particulier`, consigne: `Annonce ta décision avec tes mots : d'abord le moyen et le délai, puis les consignes une par une, puis fais reformuler.` };
+      return { autorise: true, ta_decision: d.decision, prescriptions: d.prescriptions.join(` ; `) || `aucune`, seulement_si_l_appelant_le_decrit: d.si.join(` ; `) || `rien`, a_ne_pas_dire: d.a_ne_pas_dire || `rien de particulier`, consigne: `Annonce ta décision avec tes mots : d'abord le moyen et le délai, puis les consignes une par une, puis fais reformuler. Ce qui est « seulement si l'appelant le décrit » est secret : tu ne l'annonces pas, tu ne l'appliques que si l'appelant te décrit lui-même cette situation.` };
     }
 
     /* ---------- IA : consignes, voix du téléphone (mode classique) ---------- */
@@ -7540,7 +7546,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (!call || call.cb || call.stage === `arm` || call.unlocked) return ``;
       if (iaCanDecide()) {
         const d = iaUnlock();
-        return `\n[Note interne, ne la lis pas : l'essentiel est transmis, tu peux décider maintenant. Ta décision : ${d.decision} Prescriptions : ${d.prescriptions.join(` ; `) || `aucune`}. À ne pas dire : ${d.a_ne_pas_dire || `rien de particulier`}.]`;
+        return `\n[Note interne, ne la lis pas : l'essentiel est transmis, tu peux décider maintenant. Ta décision : ${d.decision} Prescriptions : ${d.prescriptions.join(` ; `) || `aucune`}.${d.si.length ? ` Seulement si l'appelant te décrit lui-même cette situation (ne l'annonce jamais) : ${d.si.join(` ; `)}.` : ``} À ne pas dire : ${d.a_ne_pas_dire || `rien de particulier`}.]`;
       }
       return `\n[Note interne, ne la lis pas : encore manquants : ${missTxt(iaMissing())}. Pas de diagnostic ni de traitement pour l'instant : pose une question courte.]`;
     }
@@ -7841,7 +7847,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (call.txt.length) sys += `\n\nCONVERSATION JUSQU'ICI${samu && call.stage === `reg` ? ` (d'abord avec l'ARM, qui t'a passé l'appel)` : ``} :\n${iaTranscript()}`;
       const got = Object.keys((call.stage === `arm` ? call.arm : call.heard) || {}).map((i) => Number(i) + 1);
       if (got.length && !call.cb) sys += `\n\nÉLÉMENTS DÉJÀ NOTÉS : ${got.join(`, `)}.`;
-      if (call.unlocked && !call.cb && call.stage !== `arm`) { const d = callDecision(callCfgNow()); sys += `\n\nTU ES DÉJÀ AUTORISÉ À DÉCIDER. Ta décision : ${d.decision} Prescriptions : ${d.prescriptions.join(` ; `) || `aucune`}.`; }
+      if (call.unlocked && !call.cb && call.stage !== `arm`) { const d = callDecision(callCfgNow()); sys += `\n\nTU ES DÉJÀ AUTORISÉ À DÉCIDER. Ta décision : ${d.decision} Prescriptions : ${d.prescriptions.join(` ; `) || `aucune`}.${d.si.length ? ` Seulement si l'appelant te décrit lui-même cette situation (ne l'annonce jamais) : ${d.si.join(` ; `)}.` : ``}`; }
       if (kind === `resume`) kick = `(Un collègue a tenu la ligne quelques instants, sans transcription. Reprends naturellement, sans te présenter : dis simplement « Oui, je vous écoute. »)`;
       if (kind === `retry`) kick = `(La ligne a coupé une seconde. Dis : « Pardon, ça a coupé. Je vous écoute. »)`;
       liveOpen({ sys, voice, tools, kick, retried: kind === `retry`, holdKick: kind === `ring` });
