@@ -1694,7 +1694,7 @@
             tech: [`Évaluation rapide (conscience, respiration, douleur)`, `Prise des constantes et HGT`, `Recueil : début et type de douleur, essoufflement, antécédents`, `Appel à l'aide`, `Appel médecin (SAED)`],
             crm: [`Leader désigné`, `Le patient n'est pas laissé seul`],
             actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 3 }, { kind: `call`, who: `nephro`, label: `Appel médecin`, times: 1, to: `p2`, delay: 0 }],
-            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Douleur abdominale depuis la nuit`, `Essoufflement, malaise, agitation`, `Constantes : TA 119/79, FC 89, SpO2 96 %`], ask: [`Depuis quand a-t-il mal ?`, `Il a mal où exactement ? Ça irradie ?`, `Il respire comment ?`], answer: `Tu ne donnes pas de diagnostic. Tu demandes qu'on ne le laisse pas seul et qu'on le surveille, et tu annonces que tu viens le voir dans 10 minutes.`, presc: [`Ne pas le laisser seul, surveiller les constantes`, `Si l'appelant te dit que le patient ne répond plus ou ne respire plus : « Raccrochez, appelez le 15 et commencez le massage. »`], avoid: `Ne pas donner de diagnostic. Si on t'annonce que le patient ne répond plus, ne pas garder l'infirmier au téléphone.` },
+            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Douleur abdominale depuis la nuit`, `Essoufflement, malaise, agitation`, `Constantes : TA 119/79, FC 89, SpO2 96 %`], ask: [`Depuis quand a-t-il mal ?`, `Il a mal où exactement ? Ça irradie ?`, `Il respire comment ?`], answer: `Tu ne donnes pas de diagnostic. Tu demandes qu'on ne le laisse pas seul et qu'on le surveille, et tu annonces que tu viens le voir dans 10 minutes.`, presc: [`Ne pas le laisser seul, surveiller les constantes`, `Si l'appelant te dit que le patient ne répond plus ou ne respire plus : « Raccrochez, appelez le 15, commencez le massage et tenez-moi informé. »`], avoid: `Ne pas donner de diagnostic. Si on t'annonce que le patient ne répond plus, ne pas garder l'infirmier au téléphone.` },
             next: [{ label: `Arrêt cardiaque (secours)`, to: `p2` }] },
           { id: `p2`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus. Mise au sol, alerte, allo 15, RCP, DSA. SAMU : poser une voie d'abord, continuer la RCP.`, hr: 0, spo2: 96, rr: 0, sys: 0, dia: 0, temp: 36.9, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu (inconscient, ne respire pas)`, `Patient mis au sol`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé, analyse`, `Voie d'abord posée`],
@@ -2183,7 +2183,11 @@
       const hang = LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`;
       /* v10 : fin d'appel naturelle, jamais brutale */
       const bye = `Fin de l'appel, sans te presser : quand la reformulation est juste, demande « Vous avez des questions ? » et attends la réponse ; réponds aux questions. Ensuite seulement, conclus en une phrase (« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »), dis au revoir et attends que l'appelant dise au revoir à son tour, ${hang}. Tu ne raccroches jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
-      const urg = LV ? `appelle verifier_decision avec urgence_vitale à true` : `mets « urgence » à true`;
+      const urg = LV ? `appelle verifier_decision avec urgence_vitale et arret_annonce à true` : `mets « urgence » et « arret » à true`;
+      /* v17 : arrêt annoncé = nouvelle décision ; le néphrologue fait appeler le 15 et demande qu'on le tienne informé ; le SAMU ne parle de médicaments qu'après l'arrêt annoncé */
+      const arrRule = samuCt
+        ? `ARRÊT CARDIAQUE : tant que l'appelant ne t'a pas dit lui-même que le patient est en arrêt, tu ne parles d'aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens pour un arrêt. Si le patient n'est pas en arrêt, ta décision prévue te dira de renvoyer vers le néphrologue d'astreinte. Dès que l'appelant t'annonce un arrêt, même après ta décision, ${urg} pour obtenir ta nouvelle décision.`
+        : `ARRÊT CARDIAQUE : si l'appelant te dit que le patient est en arrêt (il ne répond plus, ne respire plus, on le masse), même au milieu de l'appel ou après ta décision, ${urg}, puis tu ne le gardes pas au téléphone : « Raccrochez, appelez le 15 tout de suite, commencez le massage, et tenez-moi informé. » Tu ne parles jamais d'arrêt avant qu'il te l'ait dit.`;
       const body = c ? [
         ``, `ÉLÉMENTS QUE L'APPELANT DOIT TE TRANSMETTRE (numérotés) :`, NUM(c.hear),
         ``, `QUESTIONS PRÉVUES SI UN ÉLÉMENT MANQUE :`, L(c.ask),
@@ -2205,7 +2209,8 @@
           `3. Pour chaque élément encore manquant, pose UNE question courte (inspire-toi des questions prévues). Si un élément n'a pas été dit, tu le demandes : tu ne le devines pas.`,
           `4. ${decide}`,
           `5. Quand tu décides : tu dis ce que tu décides (tu viens, dans combien de temps, ou tu renvoies vers le 15), puis tes prescriptions une par une, puis « Répétez-moi ce que vous allez faire ». Tu corriges si la reformulation est fausse ou incomplète.`,
-          `6. ${bye}`
+          `6. ${bye}`,
+          arrRule
         ].concat(body, know, prev, common).join(`\n`) };
       }
       const arm = [
@@ -2236,7 +2241,8 @@
         `5. Annonce de la décision, dans cet ordre : le moyen engagé et le délai (par exemple « J'engage une équipe SMUR, elle sera chez vous dans une vingtaine de minutes »), puis les consignes d'attente une par une, puis « Répétez-moi ce que vous allez faire ». Tu corriges si la reformulation est fausse ou incomplète.`,
         `6. ${bye.replace(`(« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »)`, `(« Vous restez près de lui, vous rappelez le 15 immédiatement si ça change. »)`)}`,
         `À tout moment, si l'appelant décrit un arrêt cardiaque, tu engages le SMUR tout de suite, tu fais masser sans interruption et tu ${urg}.`,
-    `Si l'ARM t'a passé un arrêt cardiaque très vite, sans l'adresse : ta première question est l'adresse exacte (« Vous êtes où exactement ? »), puis tu continues.`
+    `Si l'ARM t'a passé un arrêt cardiaque très vite, sans l'adresse : ta première question est l'adresse exacte (« Vous êtes où exactement ? »), puis tu continues.`,
+        arrRule
       ].concat(body, know, prev, common).join(`\n`);
       return { arm, main };
     }
@@ -2371,7 +2377,7 @@
       sameArm: false,
       nibpStart: { mode: `manual`, interval: 300 },
       patient: { bed: `LIT 04`, name: `PATIENT` },
-      brief: ``, briefIdx: 0, doc: -1, actCnt: {}, o2: { flow: 0, at: 0 },
+      brief: ``, briefIdx: 0, doc: -1, actCnt: {}, o2: { flow: 0, at: 0 }, plancheAt: 0,
       team: { staff: {}, learners: [] },
       call: { mode: `remote`, tel: `` }
     };
@@ -5555,7 +5561,7 @@
       sim.nibpStart = nibpStartOf(prep.nibp);
       rcpCycleAt = 0; cueOpen = false;
       sim.actCnt = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
-      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.cprRelays = 0; sim.cprRelayAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
+      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.cprRelays = 0; sim.cprRelayAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
       if (RAW_SCN[sc.id]) shareScenario(sc.id);
       remEvent(`system`, `Programmation validée — ${sc.title}`, { detail: `Heure simulée de départ ${sim.clockStart.replace(`:`, ` h `)} · scope éteint, en attente d'allumage par l'apprenant` });
       applyStep(0);
@@ -5599,7 +5605,7 @@
       sim.running = false; sim.startedAt = 0; sim.endedAt = 0; sim.stepIdx = -1; sim.sessionId = ``;
       sim.stage = `prep`; sim.pauseTotal = 0; sim.pauseAt = 0; sim.cuffSide = null; sim.sameArm = false;
       sim.actCnt = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
-      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.o2 = { flow: 0, at: 0 }; sim.dsaAt = 0; sim.dsaN = 0;
+      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
       sim.artifacts = { cpr: false, motion: false, weak: false };
       selectScenario(sim.scenarioId, true);
       showTab(`prep`);
@@ -5724,8 +5730,10 @@
     function openO2Sheet(pre) {
       if (!sim.running) { toast(`Validez d'abord la programmation`); return; }
       const f = (sim.o2 || {}).flow || 0;
-      openSheet(`o2`, shHead(`🫁 Oxygène`, f ? `En cours : ${f} L/min depuis ${tPlus(sim.o2.at)}` : `Pas d'oxygène pour l'instant`) +
-        `<div class="o2-grid">${O2_FLOWS.map((v) => `<button type="button" class="btn ${v === f ? `sel grn` : v === pre ? `pri` : ``}" onclick="setO2(${v})"><b>${v} L/min</b><small>${v <= 6 ? `lunettes / masque simple` : v < 15 ? `masque` : `masque haute concentration`}</small></button>`).join(``)}
+      const bv = !!(sim.o2 || {}).bavu;
+      openSheet(`o2`, shHead(`🫁 Oxygène`, f ? `En cours : ${bv ? `BAVU, ` : ``}${f} L/min depuis ${tPlus(sim.o2.at)}` : `Pas d'oxygène pour l'instant`) +
+        `<button type="button" class="btn big ${bv ? `grn` : `pri`}" onclick="setBavu()">🎈 BAVU (ballon + masque) relié à l'O2 15 L/min${bv ? ` — en place` : ``}</button>
+         <div class="o2-grid">${O2_FLOWS.map((v) => `<button type="button" class="btn ${v === f ? `sel grn` : v === pre ? `pri` : ``}" onclick="setO2(${v})"><b>${v} L/min</b><small>${v <= 6 ? `lunettes / masque simple` : v < 15 ? `masque` : `masque haute concentration`}</small></button>`).join(``)}
          <button type="button" class="btn ${f ? `red` : ``}" onclick="setO2(0)" ${f ? `` : `disabled`}><b>Retirer</b><small>air ambiant</small></button></div>
          <div class="muted">La SpO2 du scope monte en 1 min environ, d'autant plus que le débit est fort, avec un plafond selon l'état du patient (ex. : 88 % à l'air → ≈ 92 % sous 4 L, ≈ 95 % sous 15 L). Retiré : elle redescend en 1 à 2 min. Elle fluctue toujours un peu.</div>`);
     }
@@ -5734,12 +5742,36 @@
       const prev = (sim.o2 || {}).flow || 0;
       closeSheet();
       if (v === prev) { toast(v ? `Oxygène déjà à ${v} L/min` : `Pas d'oxygène`); return; }
-      sim.o2 = { flow: v, at: Date.now() };
+      sim.o2 = { flow: v, at: Date.now(), bavu: false };
       pushSim();
       remEvent(`action`, v ? `🫁 Oxygène ${v} L/min${prev ? ` (avant : ${prev} L/min)` : ``}` : `🫁 Oxygène retiré (était à ${prev} L/min)`, { act: act || `Oxygène` });
       if (v) autoTick(/./, (it) => it.ph === sim.stepIdx && /oxyg|\bO2\b/i.test(it.t));
       renderRows(); renderChecklists();
       toast(v ? `🫁 O2 ${v} L/min : la SpO2 va monter` : `🫁 O2 retiré : la SpO2 va baisser`);
+    }
+    /* v17 : BAVU (ventilation au ballon) = oxygène 15 L/min, noté à part */
+    function setBavu() {
+      if (!sim.running) { toast(`Validez d'abord la programmation`); return; }
+      closeSheet();
+      if ((sim.o2 || {}).bavu) { toast(`BAVU déjà en place`); return; }
+      const prev = (sim.o2 || {}).flow || 0;
+      sim.o2 = { flow: 15, at: Date.now(), bavu: true };
+      pushSim();
+      remEvent(`action`, `🎈 BAVU mis en place, relié à l'O2 15 L/min${prev && prev !== 15 ? ` (avant : ${prev} L/min)` : ``}`, { act: `BAVU` });
+      autoTick(/./, (it) => it.ph === sim.stepIdx && /BAVU|ballon|ventil|oxyg|\bO2\b/i.test(it.t));
+      renderRows(); renderChecklists();
+      toast(`🎈 BAVU en place (O2 15 L/min)`);
+    }
+    /* v17 : planche de massage glissée sous le patient */
+    function doPlanche() {
+      if (!sim.running) { toast(`Validez d'abord la programmation`); return; }
+      const first = !sim.plancheAt;
+      if (!first) { toast(`Planche déjà notée à ${tPlus(sim.plancheAt)}`); return; }
+      sim.plancheAt = Date.now();
+      remEvent(`action`, `🪵 Planche de massage glissée sous le patient`, { act: `Planche` });
+      autoTick(/./, (it) => it.ph === sim.stepIdx && /planche/i.test(it.t));
+      saveRemote(); renderRows(); renderChecklists();
+      toast(`🪵 Planche notée`);
     }
     function toggleArtifact(k) {
       sim.artifacts[k] = !sim.artifacts[k];
@@ -5811,7 +5843,8 @@
         tbtn(A.cpr ? `` : `dim`, `🔁`, `Relais`, sim.cprRelays ? `${sim.cprRelays} relais` : `massage`, `cprRelay()`) +
         tbtn(sim.dsaAt ? `act blink` : ``, `📈`, sim.dsaAt ? `DSA posé` : `Analyse`, sim.dsaAt ? `${sim.dsaN || 1} analyse${(sim.dsaN || 1) > 1 ? `s` : ``}` : `DSA`, `openAnalysis()`) +
         tbtn(`red`, `⚡`, `Choc`, `délivrer`, `doShock()`) +
-        tbtn(O.flow ? `on blink` : ``, `🫁`, `O2`, O.flow ? `${String(O.flow).replace(`.`, `,`)} L/min` : `débit ?`, `openO2Sheet()`) +
+        tbtn(O.flow ? `on blink` : ``, O.bavu ? `🎈` : `🫁`, O.bavu ? `BAVU` : `O2`, O.flow ? `${O.bavu ? `O2 ` : ``}${String(O.flow).replace(`.`, `,`)} L/min` : `débit / BAVU`, `openO2Sheet()`) +
+        tbtn(sim.plancheAt ? `on` : ``, `🪵`, `Planche`, sim.plancheAt ? `✓ ${tPlus(sim.plancheAt)}` : `glissée ?`, `doPlanche()`) +
         tbtn(sim.ecg12At ? `on` : ``, `📋`, `ECG 12 dériv.`, sim.ecg12At ? `✓ ${tPlus(sim.ecg12At)}` : `réalisé ?`, `doEcg12()`) +
         tbtn(``, `💉`, `Drogue`, `injection`, `openDrugSheet()`);
       updateLiveTimers();
@@ -6265,7 +6298,9 @@
       add(`1re pause d'alarme`, first((e) => e.cat === `learner` && /Pause alarme \d/.test(e.text)));
       const st1 = first(isStAlarm);
       if (st1) { add(`Alarme ST (scope)`, st1); add(`Alarme ST acquittée`, events.find((e) => isAck(e) && e.ts >= st1.ts)); }
-      add(`Oxygène posé`, first((e) => e.cat === `action` && /^🫁 Oxygène \d/.test(e.text)));
+      add(`Oxygène posé`, first((e) => e.cat === `action` && /^(🫁 Oxygène \d|🎈 BAVU)/.test(e.text)));
+      add(`BAVU mis en place`, first((e) => e.cat === `action` && /^🎈 BAVU/.test(e.text)));
+      add(`Planche glissée`, first((e) => e.cat === `action` && /^🪵 Planche/.test(e.text)));
       const scA = scenarioById(sim.scenarioId), seenA = new Set();
       (scA.steps || []).forEach((s) => (s.actions || []).forEach((a) => { if (seenA.has(a.label)) return; seenA.add(a.label); add(`1er « ${a.label} »`, first((e) => e.cat === `action` && e.act === a.label)); }));
       add(`1er appel (médecin / SAMU)`, first((e) => (e.cat === `action` || e.cat === `call`) && /^☎/.test(e.text)));
@@ -7383,13 +7418,41 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     }
     function iaMissing() { const got = (call && (call.stage === `arm` ? call.arm : call.heard)) || {}; return iaItems().map((x, i) => [i, x]).filter(([i]) => !got[i]); }
     const missTxt = (miss) => miss.map(([i, x]) => `${i + 1}. ${x}`).join(` ; `);
-    function iaCanDecide() { return !callCfgNow() || call.urg || !iaMissing().length || (call.turns || 0) >= 7; }
+    function iaCanDecide() { return !callCfgNow() || call.urg || call.arret || !iaMissing().length || (call.turns || 0) >= 7; }
+    /* v17 : l'arrêt cardiaque n'existe pour le médecin / le SAMU que lorsque l'apprenant l'a dit */
+    const ARRET_SAID_RE = /\barret (cardi|respi)|\bacr\b|\ben arret\b|respire (plus|pas)|(pas|plus) de pouls|\bmassage\b|\bmasse\b|\bmce\b|\brcp\b/;
+    const DRUG_RE = /adr[ée]naline|gluconate|calcium|amiodarone|bicarbonate/i;
+    const isArrestCfg = (c) => !!c && /arr[êe]t/i.test((c.hear || []).join(` `));
+    function iaArret(on, src) {
+      if (!call || call.arret || !on) return;
+      call.arret = true; call.arretNew = true;
+      callLog(`${src || `IA`} : arrêt cardiaque annoncé par l'apprenant`);
+    }
+    function iaDecisionNow() {
+      const ct = fullCt(call.contact), samu = isSamuCt(ct), cfg = callCfgNow(), d = callDecision(cfg);
+      const uniq = (a) => a.filter((x, i) => a.indexOf(x) === i);
+      if (call.arret) {
+        if (!samu) {
+          const tell = `Raccrochez, appelez le 15 tout de suite, commencez le massage, et tenez-moi informé.`;
+          if (isArrestCfg(cfg)) return { decision: `${d.decision} Avant de raccrocher, tu demandes qu'on te tienne informé (« Tenez-moi informé »).`, prescriptions: uniq(d.prescriptions.concat(d.si, [`Me tenir informé`])), si: [], a_ne_pas_dire: d.a_ne_pas_dire };
+          return { decision: `L'appelant t'a dit que le patient est en arrêt : tu ne restes pas au téléphone. « ${tell} »`, prescriptions: [`Appeler le 15 immédiatement`, `Massage cardiaque sans interruption`, `Me tenir informé`], si: [], a_ne_pas_dire: `Ne garde pas l'infirmier au téléphone : il doit appeler le 15.` };
+        }
+        return { decision: d.decision, prescriptions: uniq(d.prescriptions.concat(d.si)), si: [], a_ne_pas_dire: d.a_ne_pas_dire };
+      }
+      if (samu && (!cfg || isArrestCfg(cfg))) {
+        return { decision: `D'après ce que l'appelant t'a dit, le patient n'est pas en arrêt : tu ne prends pas la main et tu renvoies vers le néphrologue d'astreinte. « Ce n'est pas une urgence vitale pour le 15 à ce stade : appelez le néphrologue d'astreinte. Si son état s'aggrave, rappelez le 15. »`, prescriptions: [`Appeler le néphrologue d'astreinte`], si: [], a_ne_pas_dire: `Tu ne donnes aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens tant qu'on ne t'a pas annoncé un arrêt.` };
+      }
+      if (samu) return { decision: d.decision.split(/(?<=[.!?»])\s+/).filter((x) => !DRUG_RE.test(x)).join(` `) || d.decision, prescriptions: d.prescriptions.filter((x) => !DRUG_RE.test(x)), si: d.si.concat(d.prescriptions.filter((x) => DRUG_RE.test(x)).map((x) => `Si l'appelant t'annonce un arrêt : ${x}`)), a_ne_pas_dire: d.a_ne_pas_dire };
+      return d;
+    }
     function iaUnlock() {
       const miss = iaMissing();
       if (!call.unlocked) { call.unlocked = true; callLog(`IA : décision autorisée${miss.length ? ` (manquait encore : ${miss.map((x) => x[1]).join(`, `)})` : ` (tout a été transmis)`}`); }
-      return callDecision(callCfgNow());
+      call.arretNew = false;
+      return iaDecisionNow();
     }
-    function iaCheck(urg) {
+    function iaCheck(urg, arret) {
+      iaArret(arret, `IA`);
       if (urg && !call.urg) { call.urg = true; callLog(`IA : urgence vitale reconnue, décision sans attendre`); }
       const miss = iaMissing();
       if (!iaCanDecide()) return { autorise: false, manquants: missTxt(miss), consigne: `Pas encore. Pose une question courte sur : ${miss[0][1]}.` };
@@ -7430,8 +7493,8 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (c.stage === `arm`) return `ARM (IA)`;
       return samu ? `Régulateur (IA)` : `Médecin (IA)`;
     }
-    const IA_SCHEMA = { type: `OBJECT`, properties: { dire: { type: `STRING` }, elements: { type: `ARRAY`, items: { type: `INTEGER` } }, urgence: { type: `BOOLEAN` }, transfert: { type: `BOOLEAN` }, raccrocher: { type: `BOOLEAN` } }, required: [`dire`] };
-    const JSON_RULE = `\n\nFORMAT DE TA RÉPONSE : un objet JSON. « dire » = ce que tu dis à voix haute (une ou deux phrases courtes). « elements » = les numéros des éléments que l'appelant vient de transmettre dans son dernier message (liste vide sinon). « urgence », « transfert », « raccrocher » = true seulement dans les cas prévus par la trame.`;
+    const IA_SCHEMA = { type: `OBJECT`, properties: { dire: { type: `STRING` }, elements: { type: `ARRAY`, items: { type: `INTEGER` } }, urgence: { type: `BOOLEAN` }, arret: { type: `BOOLEAN` }, transfert: { type: `BOOLEAN` }, raccrocher: { type: `BOOLEAN` } }, required: [`dire`] };
+    const JSON_RULE = `\n\nFORMAT DE TA RÉPONSE : un objet JSON. « dire » = ce que tu dis à voix haute (une ou deux phrases courtes). « elements » = les numéros des éléments que l'appelant vient de transmettre dans son dernier message (liste vide sinon). « urgence », « transfert », « raccrocher » = true seulement dans les cas prévus par la trame. « arret » = true seulement si l'appelant vient de te dire lui-même que le patient est en arrêt cardiaque (ne répond plus et ne respire plus, massage en cours).`;
     async function iaAsk(system, contents, json) {
       const k = iaCfg();
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
@@ -7514,6 +7577,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     }
     function iaLine(who, text) {
       if (!call) return;
+      if (who === `Apprenant` && call.stage !== `arm` && ARRET_SAID_RE.test(norm(text))) iaArret(true, `Mots-clés`);
       call.txt.push({ t: Date.now(), who, text, stage: call.stage || `` });
       publishSyncMessage({ type: `CALL_TXT`, cid: call.cid, who, text });
     }
@@ -7543,7 +7607,12 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     }
     /* Note interne jointe au message de l'apprenant : ce qui manque, ou la décision quand elle est autorisée */
     function iaInternalNote() {
-      if (!call || call.cb || call.stage === `arm` || call.unlocked) return ``;
+      if (!call || call.cb || call.stage === `arm`) return ``;
+      if (call.unlocked) {
+        if (!call.arretNew) return ``;
+        const d = iaUnlock();
+        return `\n[Note interne, ne la lis pas : l'appelant vient de t'annoncer un arrêt cardiaque. Ta nouvelle décision : ${d.decision} Prescriptions : ${d.prescriptions.join(` ; `) || `aucune`}.]`;
+      }
       if (iaCanDecide()) {
         const d = iaUnlock();
         return `\n[Note interne, ne la lis pas : l'essentiel est transmis, tu peux décider maintenant. Ta décision : ${d.decision} Prescriptions : ${d.prescriptions.join(` ; `) || `aucune`}.${d.si.length ? ` Seulement si l'appelant te décrit lui-même cette situation (ne l'annonce jamais) : ${d.si.join(` ; `)}.` : ``} À ne pas dire : ${d.a_ne_pas_dire || `rien de particulier`}.]`;
@@ -7566,6 +7635,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (typeof r === `string`) r = { dire: r };
       (r.elements || []).forEach((n) => iaMark(Math.round(Number(n)) - 1));
       if (r.urgence && !call.urg) { call.urg = true; callLog(`IA : urgence vitale reconnue, décision sans attendre`); }
+      if (r.arret && call.stage !== `arm`) iaArret(true, `IA`);
       let reply = String(r.dire || ``).replace(/[*_#`]/g, ``).trim();
       let transfer = false;
       if (call.stage === `arm`) {
@@ -7626,7 +7696,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     const LIVE_VOICES = { arm: `Aoede`, reg: `Charon`, med: `Orus` };
     const LIVE_FN = {
       noter_element: { name: `noter_element`, description: `Note qu'un élément numéroté de ta liste vient d'être transmis par l'appelant. À appeler sans rien dire.`, parameters: { type: `OBJECT`, properties: { numero: { type: `INTEGER`, description: `Numéro de l'élément dans la liste` } }, required: [`numero`] } },
-      verifier_decision: { name: `verifier_decision`, description: `À appeler avant d'annoncer une décision, un diagnostic ou un traitement. Dit si l'essentiel a été transmis et donne la décision prévue et les prescriptions.`, parameters: { type: `OBJECT`, properties: { urgence_vitale: { type: `BOOLEAN`, description: `true si arrêt cardiaque ou détresse vitale immédiate` } } } },
+      verifier_decision: { name: `verifier_decision`, description: `À appeler avant d'annoncer une décision, un diagnostic ou un traitement. Dit si l'essentiel a été transmis et donne la décision prévue et les prescriptions.`, parameters: { type: `OBJECT`, properties: { urgence_vitale: { type: `BOOLEAN`, description: `true si arrêt cardiaque ou détresse vitale immédiate` }, arret_annonce: { type: `BOOLEAN`, description: `true seulement si l'appelant t'a dit lui-même que le patient est en arrêt cardiaque (ne répond plus, ne respire plus, massage en cours)` } } } },
       transferer_au_regulateur: { name: `transferer_au_regulateur`, description: `Met l'appel en attente et le passe au médecin régulateur. À appeler juste après avoir dit « ne quittez pas ».` },
       raccrocher: { name: `raccrocher`, description: `Termine l'appel, juste après avoir dit au revoir.` }
     };
@@ -7796,7 +7866,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
         const miss = iaMissing();
         return { ok: true, encore_manquants: miss.length ? missTxt(miss) : `rien : tout est transmis` };
       }
-      if (name === `verifier_decision`) return iaCheck(!!a.urgence_vitale);
+      if (name === `verifier_decision`) return iaCheck(!!a.urgence_vitale, !!a.arret_annonce);
       if (name === `transferer_au_regulateur`) {
         if (call.stage !== `arm`) return { ok: false };
         L.after = `transfer`;
@@ -7847,7 +7917,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (call.txt.length) sys += `\n\nCONVERSATION JUSQU'ICI${samu && call.stage === `reg` ? ` (d'abord avec l'ARM, qui t'a passé l'appel)` : ``} :\n${iaTranscript()}`;
       const got = Object.keys((call.stage === `arm` ? call.arm : call.heard) || {}).map((i) => Number(i) + 1);
       if (got.length && !call.cb) sys += `\n\nÉLÉMENTS DÉJÀ NOTÉS : ${got.join(`, `)}.`;
-      if (call.unlocked && !call.cb && call.stage !== `arm`) { const d = callDecision(callCfgNow()); sys += `\n\nTU ES DÉJÀ AUTORISÉ À DÉCIDER. Ta décision : ${d.decision} Prescriptions : ${d.prescriptions.join(` ; `) || `aucune`}.${d.si.length ? ` Seulement si l'appelant te décrit lui-même cette situation (ne l'annonce jamais) : ${d.si.join(` ; `)}.` : ``}`; }
+      if (call.unlocked && !call.cb && call.stage !== `arm`) { const d = iaDecisionNow(); sys += `\n\nTU ES DÉJÀ AUTORISÉ À DÉCIDER. Ta décision : ${d.decision} Prescriptions : ${d.prescriptions.join(` ; `) || `aucune`}.${d.si.length ? ` Seulement si l'appelant te décrit lui-même cette situation (ne l'annonce jamais) : ${d.si.join(` ; `)}.` : ``}`; }
       if (kind === `resume`) kick = `(Un collègue a tenu la ligne quelques instants, sans transcription. Reprends naturellement, sans te présenter : dis simplement « Oui, je vous écoute. »)`;
       if (kind === `retry`) kick = `(La ligne a coupé une seconde. Dis : « Pardon, ça a coupé. Je vous écoute. »)`;
       liveOpen({ sys, voice, tools, kick, retried: kind === `retry`, holdKick: kind === `ring` });

@@ -533,7 +533,7 @@ const SCENARIOS_DEFAUT = [
             tech: [`Évaluation rapide (conscience, respiration, douleur)`, `Prise des constantes et HGT`, `Recueil : début et type de douleur, essoufflement, antécédents`, `Appel à l'aide`, `Appel médecin (SAED)`],
             crm: [`Leader désigné`, `Le patient n'est pas laissé seul`],
             actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 3 }, { kind: `call`, who: `nephro`, label: `Appel médecin`, times: 1, to: `p2`, delay: 0 }],
-            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Douleur abdominale depuis la nuit`, `Essoufflement, malaise, agitation`, `Constantes : TA 119/79, FC 89, SpO2 96 %`], ask: [`Depuis quand a-t-il mal ?`, `Il a mal où exactement ? Ça irradie ?`, `Il respire comment ?`], answer: `Tu ne donnes pas de diagnostic. Tu demandes qu'on ne le laisse pas seul et qu'on le surveille, et tu annonces que tu viens le voir dans 10 minutes.`, presc: [`Ne pas le laisser seul, surveiller les constantes`, `Si l'appelant te dit que le patient ne répond plus ou ne respire plus : « Raccrochez, appelez le 15 et commencez le massage. »`], avoid: `Ne pas donner de diagnostic. Si on t'annonce que le patient ne répond plus, ne pas garder l'infirmier au téléphone.` },
+            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Douleur abdominale depuis la nuit`, `Essoufflement, malaise, agitation`, `Constantes : TA 119/79, FC 89, SpO2 96 %`], ask: [`Depuis quand a-t-il mal ?`, `Il a mal où exactement ? Ça irradie ?`, `Il respire comment ?`], answer: `Tu ne donnes pas de diagnostic. Tu demandes qu'on ne le laisse pas seul et qu'on le surveille, et tu annonces que tu viens le voir dans 10 minutes.`, presc: [`Ne pas le laisser seul, surveiller les constantes`, `Si l'appelant te dit que le patient ne répond plus ou ne respire plus : « Raccrochez, appelez le 15, commencez le massage et tenez-moi informé. »`], avoid: `Ne pas donner de diagnostic. Si on t'annonce que le patient ne répond plus, ne pas garder l'infirmier au téléphone.` },
             next: [{ label: `Arrêt cardiaque (secours)`, to: `p2` }] },
           { id: `p2`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus. Mise au sol, alerte, allo 15, RCP, DSA. SAMU : poser une voie d'abord, continuer la RCP.`, hr: 0, spo2: 96, rr: 0, sys: 0, dia: 0, temp: 36.9, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu (inconscient, ne respire pas)`, `Patient mis au sol`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé, analyse`, `Voie d'abord posée`],
@@ -873,7 +873,10 @@ function buildCallPrompts(ctx, c, ct, mode) {
   const hang = LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`;
   /* v10 : fin d'appel naturelle, jamais brutale */
   const bye = `Fin de l'appel, sans te presser : quand la reformulation est juste, demande « Vous avez des questions ? » et attends la réponse ; réponds aux questions. Ensuite seulement, conclus en une phrase (« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »), dis au revoir et attends que l'appelant dise au revoir à son tour, ${hang}. Tu ne raccroches jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
-  const urg = LV ? `appelle verifier_decision avec urgence_vitale à true` : `mets « urgence » à true`;
+  const urg = LV ? `appelle verifier_decision avec urgence_vitale et arret_annonce à true` : `mets « urgence » et « arret » à true`;
+  const arrRule = samuCt
+    ? `ARRÊT CARDIAQUE : tant que l'appelant ne t'a pas dit lui-même que le patient est en arrêt, tu ne parles d'aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens pour un arrêt. Si le patient n'est pas en arrêt, ta décision prévue te dira de renvoyer vers le néphrologue d'astreinte. Dès que l'appelant t'annonce un arrêt, même après ta décision, ${urg} pour obtenir ta nouvelle décision.`
+    : `ARRÊT CARDIAQUE : si l'appelant te dit que le patient est en arrêt (il ne répond plus, ne respire plus, on le masse), même au milieu de l'appel ou après ta décision, ${urg}, puis tu ne le gardes pas au téléphone : « Raccrochez, appelez le 15 tout de suite, commencez le massage, et tenez-moi informé. » Tu ne parles jamais d'arrêt avant qu'il te l'ait dit.`;
   const body = c ? [
     ``, `ÉLÉMENTS QUE L'APPELANT DOIT TE TRANSMETTRE (numérotés) :`, NUM(c.hear),
     ``, `QUESTIONS PRÉVUES SI UN ÉLÉMENT MANQUE :`, L(c.ask),
@@ -895,7 +898,8 @@ function buildCallPrompts(ctx, c, ct, mode) {
       `3. Pour chaque élément encore manquant, pose UNE question courte (inspire-toi des questions prévues). Si un élément n'a pas été dit, tu le demandes : tu ne le devines pas.`,
       `4. ${decide}`,
       `5. Quand tu décides : tu dis ce que tu décides (tu viens, dans combien de temps, ou tu renvoies vers le 15), puis tes prescriptions une par une, puis « Répétez-moi ce que vous allez faire ». Tu corriges si la reformulation est fausse ou incomplète.`,
-      `6. ${bye}`
+      `6. ${bye}`,
+      arrRule
     ].concat(body, know, prev, common).join(`\n`) };
   }
   const arm = [
@@ -926,7 +930,8 @@ function buildCallPrompts(ctx, c, ct, mode) {
     `5. Annonce de la décision, dans cet ordre : le moyen engagé et le délai (par exemple « J'engage une équipe SMUR, elle sera chez vous dans une vingtaine de minutes »), puis les consignes d'attente une par une, puis « Répétez-moi ce que vous allez faire ». Tu corriges si la reformulation est fausse ou incomplète.`,
     `6. ${bye.replace(`(« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »)`, `(« Vous restez près de lui, vous rappelez le 15 immédiatement si ça change. »)`)}`,
     `À tout moment, si l'appelant décrit un arrêt cardiaque, tu engages le SMUR tout de suite, tu fais masser sans interruption et tu ${urg}.`,
-`Si l'ARM t'a passé un arrêt cardiaque très vite, sans l'adresse : ta première question est l'adresse exacte (« Vous êtes où exactement ? »), puis tu continues.`
+`Si l'ARM t'a passé un arrêt cardiaque très vite, sans l'adresse : ta première question est l'adresse exacte (« Vous êtes où exactement ? »), puis tu continues.`,
+    arrRule
   ].concat(body, know, prev, common).join(`\n`);
   return { arm, main };
 }
