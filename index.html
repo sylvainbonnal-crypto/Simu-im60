@@ -4340,6 +4340,8 @@
       else if (st === `run` && !mon.power && /^(syn|learn|sleep)\|/.test(stageKey)) mode = `sleep`;
       else if (st === `pause`) mode = `pause`;
       else if (st === `end`) mode = mon.dbv && mon.dbv.sid === sim.sessionId && (mon.dbv.show || `syn`) !== `off` ? `debrief` : `end`;
+      /* v23.3 : télécommande absente (page rechargée, PIN différent…) → le QR de connexion revient aussi après une séance ou en pause */
+      if ((mode === `end` || mode === `pause`) && Date.now() - mon.remoteAt >= 12000) mode = `qr`;
       const key = `${mode}|${mode === `syn` || mode === `flow` ? `${sim.rev}.${devKey()}.${briefQr}` : mode === `learn` ? `${sim.scenarioId}.${sim.briefIdx}.${sim.patient.bed}` : mode === `qr` ? maintQr : mode === `debrief` ? `${mon.dbv.k}.${dbvLocal}.${devKey()}.${briefQr}` : ``}|${appState.pin}`;
       if (key === stageKey) return;
       if (mode !== `syn` && mode !== `debrief`) briefQr = ``;
@@ -4357,6 +4359,7 @@
           <div class="stg-txt"><div class="stg-logo">EDAN iM60</div><b>${Q[0]}</b>
             <span>${maintQr === `remote` ? `Scannez ce QR code avec l'appareil photo du smartphone du formateur.` : Q[1]}</span>
             <span class="pin">PIN <b>${appState.pin}</b></span>
+            ${st !== `prep` ? `<small>Télécommande non connectée : scannez ce QR code avec le téléphone du formateur. La séance reprend où elle en était.</small>` : ``}
             ${EMBED ? `` : `<button type="button" class="m-btn ghost" onclick="event.stopPropagation();openSplit()">Mode test double écran</button>`}
             <button type="button" class="m-btn ghost" onclick="event.stopPropagation();openEditor()">✎ Éditeur de scénarios</button>
             <small>Touchez l'écran pour passer en plein écran.</small></div></div></div>`;
@@ -7111,7 +7114,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v23.2`;
+    const APP_VER = `v23.3`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
