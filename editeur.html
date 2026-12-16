@@ -992,10 +992,14 @@ let tab = `id`;
 function load() {
   try { const raw = localStorage.getItem(STORE); if (raw) { const d = JSON.parse(raw); if (Array.isArray(d.lib) && d.lib.length) { lib = d.lib; curId = d.curId; } } } catch (_) {}
   if (!lib.length) lib = deep(SCENARIOS_DEFAUT);
-  /* scénarios du module 1 ajoutés après coup : proposés une fois dans une bibliothèque existante */
-  try { const vus = JSON.parse(localStorage.getItem(STORE + `_m1vus`) || `[]`); SCENARIOS_DEFAUT.filter((s) => /^m1/.test(s.id) && !vus.includes(s.id) && !lib.some((x) => x.id === s.id)).forEach((s) => lib.push(deep(s))); localStorage.setItem(STORE + `_m1vus`, JSON.stringify(SCENARIOS_DEFAUT.filter((s) => /^m1/.test(s.id)).map((s) => s.id))); } catch (_) {}
+  /* v14.3 : tout scénario d'origine absent de la bibliothèque y est remis (module 1 compris),
+     sauf s'il a été supprimé volontairement (liste « _suppr »). L'ancienne clé « _m1vus » est ignorée :
+     elle marquait les cas du module 1 comme vus même quand la bibliothèque n'avait pas été enregistrée. */
+  let ajout = 0;
+  try { const suppr = JSON.parse(localStorage.getItem(STORE + `_suppr`) || `[]`); SCENARIOS_DEFAUT.forEach((s) => { if (!suppr.includes(s.id) && !lib.some((x) => x.id === s.id)) { lib.push(deep(s)); ajout++; } }); } catch (_) {}
   lib.forEach(normalize);
   if (!lib.find((s) => s.id === curId)) curId = lib[0].id;
+  if (ajout) { try { localStorage.setItem(STORE, JSON.stringify({ lib, curId })); } catch (_) {} }
   try { const p = new URLSearchParams(location.search).get(`pin`) || localStorage.getItem(STORE + `_pin`); if (p) $(`pin`).value = p; } catch (_) {}
 }
 let saveT = null;
@@ -1578,7 +1582,7 @@ function openFile(input) {
 }
 function newScenario() { const s = blankScenario(); lib.push(s); curId = s.id; tab = `id`; save(); render(); }
 function duplicateScenario() { const s = deep(cur()); s.id = uid(`sc`); s.short += ` (copie)`; s.title += ` (copie)`; lib.push(s); curId = s.id; save(); render(); toast(`Copie créée`); }
-function deleteScenario() { if (lib.length < 2) return toast(`Gardez au moins un scénario.`); if (!confirm(`Supprimer « ${cur().short} » de la bibliothèque ? Pensez à enregistrer le fichier avant si besoin.`)) return; lib = lib.filter((s) => s.id !== curId); curId = lib[0].id; save(); render(); }
+function deleteScenario() { if (lib.length < 2) return toast(`Gardez au moins un scénario.`); if (!confirm(`Supprimer « ${cur().short} » de la bibliothèque ? Pensez à enregistrer le fichier avant si besoin.`)) return; if (SCENARIOS_DEFAUT.some((s) => s.id === curId)) { try { const k = STORE + `_suppr`, l = JSON.parse(localStorage.getItem(k) || `[]`); if (!l.includes(curId)) l.push(curId); localStorage.setItem(k, JSON.stringify(l)); } catch (_) {} } lib = lib.filter((s) => s.id !== curId); curId = lib[0].id; save(); render(); }
 
 /* ---------- Envoi au simulateur (même relais que la télécommande) ---------- */
 const MQTT_BROKERS = [`wss://broker.emqx.io:8084/mqtt`, `wss://broker.hivemq.com:8884/mqtt`];
