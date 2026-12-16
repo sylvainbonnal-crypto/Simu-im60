@@ -6630,7 +6630,29 @@
       if (i >= 0) day.sessions[i] = rec; else day.sessions.push(rec);
       if (JSON.stringify(rec) !== before) { const r = day.runs.find((x) => x.id === rec.run); if (r) { r.u = Date.now(); debPlan(); } }
       daySave();
+      simuRelay();
     }
+    /* v23.2 : qui a joué quelle simulation → page « Fin de formation » (relais commun du site urgence-dialyse, sujet du jour).
+       La page le relit aussi dans le tableau Google (_simu) et sur l'appareil s'il est le même. */
+    let relaisP = null, simuRelT = 0, simuRelSig = ``;
+    function relaisCharge() {
+      if (window.RELAIS) return Promise.resolve(window.RELAIS);
+      if (!relaisP) relaisP = new Promise((ok, ko) => { const x = document.createElement(`script`); x.src = `https://sylvainbonnal-crypto.github.io/urgence-dialyse/relais.js?v=3`; x.onload = () => (window.RELAIS ? ok(window.RELAIS) : ko()); x.onerror = () => { relaisP = null; ko(); }; document.head.appendChild(x); });
+      return relaisP;
+    }
+    const learnerStr = (l) => typeof l === `string` ? l : `${l.name}${l.pro || l.role ? ` (${[l.pro, l.role].filter(Boolean).join(` — `)})` : ``}`;
+    function simuRelay() {
+      if (role !== `remote`) return;
+      clearTimeout(simuRelT);
+      simuRelT = setTimeout(() => {
+        if (!day.date || !(day.sessions || []).length) return;
+        const R = {}; (day.runs || []).forEach((r) => { R[r.id] = r.fid || ``; });
+        const S = day.sessions.map((s) => ({ sid: s.sid, at: s.at, short: s.short || ``, title: s.title || ``, fid: R[s.run] || day.fid || ``, learners: (s.learners || []).filter((l) => l && (l.name || typeof l === `string`)).map(learnerStr) }));
+        const sig = JSON.stringify([day.date, S]); if (sig === simuRelSig) return;
+        relaisCharge().then((RL) => RL.envoie(`atir-dialyse-recap-z8k3-${day.date.replace(/[^0-9]/g, ``)}`, { k: `simu`, d: day.date, s: S }, `simu`)).then(() => { simuRelSig = sig; }).catch(() => {});
+      }, 2500);
+    }
+    setTimeout(() => simuRelay(), 6000);
     /* chronologie gardée avec la séance (journée, tableau Google) : forme courte */
     const evPack = (e) => ({ t: e.ts, hh: hhmmss(e.ts), tp: sim.startedAt ? fmtDur(e.ts - sim.startedAt) : ``, c: e.cat, x: String(e.text || ``).slice(0, 1500), d: String(e.detail || e.tgt || ``).slice(0, 600), v: e.voice ? 1 : 0, p: e.prio || `` });
 
@@ -7089,7 +7111,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v23.1`;
+    const APP_VER = `v23.2`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
