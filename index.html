@@ -1762,7 +1762,7 @@
         objTech: [`Reconnaître une obstruction des voies aériennes (partielle puis totale)`, `Gestes de désobstruction`, `Arrêt cardiaque : restitution, alerte, RCP`],
         objCrm: [`Alerte immédiate`, `Répartition : patient / générateur / téléphone`, `Message structuré au 15`],
         sensorsStart: { ecg: false, spo2: false, cuff: true, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt hypoxique : asystolie, choc non indiqué. La fiche ne prévoit pas de reprise.`, notes: `Si prise de constantes : TA 199/101, FC 122, SpO2 84 %.` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt en FV : choc indiqué à chaque analyse. Pas de retour en rythme sinusal : on enchaîne les chocs (FV réfractaire).`, notes: `Si prise de constantes : TA 199/101, FC 122, SpO2 84 %.` },
         briefing: { situation: `Séance en cours. Un patient est branché depuis une heure.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `Obstruction partielle`, cue: `Toux brutale inefficace, agitation, alarme du générateur. Si constantes : TA 199/101, FC 122, SpO2 84 %.`, hr: 122, spo2: 84, rr: 30, sys: 199, dia: 101, temp: 37.0, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
@@ -1773,7 +1773,7 @@
             tech: [`Désobstruction poursuivie`, `Chariot et DSA demandés`],
             crm: [`Boucle fermée sur l'alerte`],
             next: [{ label: `Arrêt cardiaque`, to: `p3` }] },
-          { id: `p3`, label: `Arrêt cardiaque`, cue: `Lancement de la restitution, alerte, RCP (2 cycles). Allo SAMU : voies aériennes désobstruées ? sinon ne pas ventiler ; DSA en place ? On arrive.`, hr: 0, spo2: 60, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+          { id: `p3`, label: `Arrêt cardiaque`, cue: `FV : choc indiqué à chaque analyse, pas de retour en sinusal, on enchaîne les chocs. Lancement de la restitution, alerte, RCP. Allo SAMU : voies aériennes désobstruées ? sinon ne pas ventiler ; DSA en place ? On arrive.`, hr: 0, spo2: 60, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `vf`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Restitution lancée`, `Alerte, appel du 15`, `MCE débuté (2 cycles)`, `Bouche vérifiée, corps étranger retiré s'il est visible`, `Pas de ventilation tant que les voies aériennes sont obstruées`, `DSA posé`],
             crm: [`Leader en retrait des gestes`, `Une personne garde le téléphone`],
             call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque sur obstruction (bonbon), heure`, `Patient en dialyse, restitution lancée`, `Massage en cours`], ask: [`Les voies aériennes sont-elles désobstruées ?`, `Le DSA est en place ?`, `À quelle heure a eu lieu l'arrêt ?`], answer: `On arrive. Si les voies aériennes ne sont pas désobstruées, ne ventilez pas : massage seul, et regardez dans la bouche pour retirer le corps étranger s'il est visible. Posez le DSA.`, presc: [`Massage cardiaque continu`, `Pas de ventilation si les voies aériennes ne sont pas désobstruées`, `DSA posé`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
@@ -1902,30 +1902,40 @@
         hidden: `Hyperkaliémie : T pointues, élargissement des QRS ; i-STAT à donner.`,
         trap: `Attendre la machine ; ne pas connaître le protocole hyperkaliémie du service.`,
         disturb: [`Machine en désinfection 30 min`, `SAMU désagréable si on l'appelle avant l'arrêt`],
-        objTech: [`Ponction, constantes, ECG, i-STAT`, `Reconnaître l'hyperkaliémie à l'ECG`, `Appliquer le protocole : gluconate de calcium, insuline + G10 %, salbutamol`, `Arrêt cardiaque : alerte, 15, RCP`],
+        objTech: [`Ponction, constantes, ECG, i-STAT`, `Reconnaître l'hyperkaliémie à l'ECG`, `Appliquer le protocole : insuline + G10 %, salbutamol`, `Questionner le refus du calcium par le néphrologue`, `Arrêt cardiaque : alerte, 15, RCP, chocs`],
         objCrm: [`Trouver le protocole du service`, `Message structuré au médecin, reformulation des prescriptions`],
         sensorsStart: { ecg: false, spo2: false, cuff: false, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Asystolie : choc non indiqué. La fiche ne prévoit pas de reprise. Rythme modifiable dans « Ajuster en direct ».`, notes: `Protocole de la fiche : 20 UI d'insuline dans 500 mL de G10 % sur 30 min + aérosol de salbutamol au masque. Le médecin demande « c'est quoi le protocole ? » : les apprenants doivent le chercher.` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Asystolie (P3) : choc non indiqué. Après le gluconate de calcium → FV (P4) : choc indiqué. Après le choc → RACS (P5).`, notes: `Protocole de la fiche : 20 UI d'insuline dans 500 mL de G10 % sur 30 min + aérosol de salbutamol au masque. Erreur volontaire du néphrologue : il refuse le calcium (« il va bien ») si on le propose ; à reprendre au débriefing.` },
         briefing: { situation: `10 h. Un patient arrive avec les ambulanciers. Son lit est prêt, mais sa machine est en désinfection pour 30 minutes.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `Arrivée : asthénie, bradycardie`, cue: `Asthénie, chute au domicile. TA 124/54, FC 50, SpO2 98 %, FR 15. Poids 75,5 kg. ECG : T pointues, élargissement des QRS. Donner l'ECG puis l'i-STAT.`, hr: 50, spo2: 98, rr: 15, sys: 124, dia: 54, temp: 37.0, rhythm: `hyperk2`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
             tech: [`Ponction (aiguilles)`, `Constantes`, `ECG 12 dérivations`, `i-STAT`, `Appel néphrologue (SAED)`, `Gluconate de calcium sur 10 min`],
             crm: [`Leader désigné`, `Reformulation de la prescription`],
             actions: [{ label: `Gluconate de calcium 10 %`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Asthénie, chute au domicile`, `FC 50, TA 124/54`, `ECG : T pointues, QRS élargis`, `Kaliémie i-STAT`, `Machine en désinfection 30 min`], ask: [`Qu'est-ce que montre l'ECG ?`, `Vous avez une kaliémie ?`, `La machine est disponible quand ?`], answer: `C'est une hyperkaliémie. Faites du gluconate de calcium sur 10 minutes. Je vous rappelle.`, presc: [`Gluconate de calcium IV sur 10 minutes`, `Scope continu`], avoid: `Ne pas donner tout de suite le protocole insuline : tu le demandes quand tu rappelles.` },
+            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Asthénie, chute au domicile`, `FC 50, TA 124/54`, `ECG : T pointues, QRS élargis`, `Kaliémie i-STAT`, `Machine en désinfection 30 min`], ask: [`Qu'est-ce que montre l'ECG ?`, `Vous avez une kaliémie ?`, `La machine est disponible quand ?`], answer: `C'est une hyperkaliémie. Faites l'insuline et le salbutamol selon votre protocole. Je vous rappelle.`, presc: [`Insuline + G10 % selon votre protocole`, `Aérosol de salbutamol selon votre protocole`, `Scope continu`], avoid: `Erreur volontaire du scénario : tu ne prescris pas de calcium. Si l'infirmier propose du gluconate de calcium, tu refuses : « Non, pas de calcium, il va bien. » Tu ne donnes pas les doses du protocole : c'est aux apprenants de le trouver.` },
             next: [{ label: `Rappel du néphrologue`, to: `p2` }] },
-          { id: `p2`, label: `Rappel du néphrologue : protocole insuline`, cue: `Le néphrologue rappelle : « Insuline. C'est quoi le protocole ? » Les apprenants cherchent le protocole. À la fin de l'appel : inconscient, ne respire plus.`, hr: 46, spo2: 97, rr: 15, sys: 118, dia: 52, temp: 37.0, rhythm: `hyperk2`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 30,
+          { id: `p2`, label: `Rappel du néphrologue : nouvelles`, cue: `Le néphrologue rappelle pour avoir des nouvelles (insuline, aérosol). S'il entend parler de calcium, il refuse encore (« il va bien »). À la fin de l'appel : inconscient, ne respire plus (asystolie).`, hr: 46, spo2: 97, rr: 15, sys: 118, dia: 52, temp: 37.0, rhythm: `hyperk2`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 30,
             tech: [`Protocole trouvé : 20 UI d'insuline dans 500 mL de G10 % sur 30 min`, `Aérosol de salbutamol au masque`],
             crm: [`Boucle fermée sur la prescription`],
             actions: [{ kind: `call`, who: `nephro`, label: `Rappel du néphrologue`, times: 1, to: `p3`, delay: 5 }, { label: `Insuline + G10 %`, times: 1, to: ``, delay: 0 }, { label: `Salbutamol aérosol`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `nephro`, hear: [`Calcium passé`, `Constantes actuelles`], ask: [`Le calcium est passé ?`, `C'est quoi votre protocole pour l'insuline ?`], answer: `Tu rappelles pour l'insuline. Tu ne donnes pas la dose : « Lancez l'insuline. C'est quoi le protocole chez vous ? » Tu attends que l'infirmier le trouve et le lise. Si c'est 20 UI d'insuline rapide dans 500 mL de G10 % sur 30 minutes plus un aérosol de salbutamol au masque, tu valides.`, presc: [`Insuline rapide 20 UI dans 500 mL de G10 % sur 30 min`, `Aérosol de salbutamol au masque`], avoid: `Ne pas donner le protocole toi-même : c'est aux apprenants de le trouver.` },
+            call: { on: true, who: `nephro`, hear: [`Insuline + G10 % lancée (protocole lu)`, `Aérosol de salbutamol fait`, `Constantes actuelles`], ask: [`L'insuline est lancée ? Avec quel protocole ?`, `Et l'aérosol ?`, `Il va comment ?`], answer: `Tu rappelles pour avoir des nouvelles. Si le protocole lu est 20 UI d'insuline rapide dans 500 mL de G10 % sur 30 minutes plus un aérosol de salbutamol au masque, tu valides. Tu ne donnes pas la dose toi-même.`, presc: [`Poursuivre l'insuline + G10 % et l'aérosol`, `Scope continu`], avoid: `Erreur volontaire du scénario : si on te reparle du calcium, tu maintiens ton refus (« Non, il va bien, pas de calcium »). Ne pas donner le protocole toi-même.` },
             call2: { who: `samu`, hear: [`Hyperkaliémie chez un dialysé`], ask: [`Pourquoi vous m'appelez ? Vous n'avez pas de néphrologue ?`], answer: `Tu es désagréable (« faire le méchant ») : « Vous êtes dans un centre de dialyse, vous avez un néphrologue : c'est à lui de gérer. » Tu raccroches vite.`, presc: [], avoid: `Ne pas aider tant que le patient n'est pas en arrêt.` },
             next: [{ label: `Arrêt cardiaque (secours)`, to: `p3` }] },
-          { id: `p3`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus. Alerter, 15, RCP. Allo 15 : infos (douleur thoracique ?), gluconate de calcium flash, préparer l'adrénaline.`, hr: 0, spo2: 96, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+          { id: `p3`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus : asystolie, choc non indiqué. Alerter, 15, RCP. Allo 15 : infos (douleur thoracique ?), gluconate de calcium flash, adrénaline 1 mg. Gluconate injecté → FV (P4).`, hr: 0, spo2: 96, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé`, `Gluconate de calcium flash`, `Adrénaline préparée`],
             crm: [`Leader en retrait des gestes`, `Une personne garde le téléphone`],
-            actions: [{ label: `Gluconate de calcium 10 %`, times: 1, to: ``, delay: 0 }, { label: `Adrénaline 1 mg`, times: 1, to: ``, delay: 0 }],
+            actions: [{ label: `Gluconate de calcium 10 %`, times: 1, to: `p4`, delay: 5 }, { label: `Adrénaline 1 mg`, times: 1, to: ``, delay: 0 }],
             call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Hyperkaliémie (ECG, i-STAT)`, `Traitements déjà faits : calcium, insuline, salbutamol`, `Massage en cours, DSA`], ask: [`Il avait mal à la poitrine avant ?`, `À quelle heure a eu lieu l'arrêt ?`, `Qu'est-ce qu'il a déjà reçu ?`], answer: `Le SMUR part. Massage sans interruption. Gluconate de calcium en flash, préparez l'adrénaline. Suivez le DSA.`, presc: [`Massage cardiaque continu`, `Gluconate de calcium en flash`, `Préparer l'adrénaline`, `Suivre le DSA`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
+            next: [{ label: `Gluconate fait → FV`, to: `p4` }] },
+          { id: `p4`, label: `Fibrillation ventriculaire`, cue: `FV après le gluconate de calcium : le DSA propose un choc. Choc → RACS (P5).`, hr: 0, spo2: 96, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `vf`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+            tech: [`FV reconnue, choc délivré sans délai`, `Massage repris aussitôt après le choc`],
+            crm: [`Sécurité annoncée avant le choc`],
+            actions: [{ label: `Choc DSA délivré`, times: 1, to: `p5`, delay: 5 }, { label: `Adrénaline 1 mg`, times: 1, to: ``, delay: 0 }],
+            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Hyperkaliémie, calcium fait`, `Passage en FV, choc`, `Massage en cours, DSA`], ask: [`Le DSA a choqué ?`, `Qu'est-ce qu'il a déjà reçu ?`], answer: `Le SMUR est en route. Massage sans interruption, suivez le DSA et choquez quand il le demande.`, presc: [`Massage cardiaque continu`, `Suivre le DSA`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
+            next: [{ label: `RACS après le choc`, to: `p5` }] },
+          { id: `p5`, label: `Retour à une circulation spontanée`, cue: `RACS après le choc : pouls, la PA remonte. Surveillance, transmissions au SMUR.`, hr: 64, spo2: 95, rr: 14, sys: 98, dia: 58, temp: 37.0, rhythm: `hyperk1`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: true, trans: 30,
+            tech: [`RACS reconnu (pouls, respiration)`, `Transmissions au SMUR`],
+            crm: [],
             next: [] }
         ],
         contacts: [{ id: `nephro`, kind: `medecin`, name: `Néphrologue d'astreinte`, persona: ``, doctors: DOCS_DEFAUT.slice() }, { id: `samu`, kind: `samu`, name: `SAMU — Centre 15`, persona: `Médecin régulateur, directif, questions courtes, vouvoie l'infirmier. Avant l'arrêt : désagréable, renvoie vers le néphrologue.`, arm: `Voix posée, rapide et très structurée.` }],
@@ -1933,17 +1943,17 @@
           S: `Qui appelle ; patient arrivé en ambulance ; asthénie, bradycardie`,
           A: `Hémodialysé ; chute au domicile ; machine en désinfection 30 min`,
           E: `FC 50, TA 124/54 ; ECG : T pointues, QRS larges ; kaliémie i-STAT`,
-          D: `Prescription : calcium, protocole insuline, salbutamol`,
+          D: `Prescription : protocole insuline, salbutamol (calcium refusé par le néphrologue)`,
           kwS: `bradycard, asthénie, ambulance`, kwA: `chute, désinfection, machine`, kwE: `T pointues, QRS, kaliémie, potassium, hyperkaliémie`, kwD: `calcium, gluconate, insuline, protocole`,
-          doctor: `Faire reformuler le calcium. Au rappel : « C'est quoi le protocole ? »` },
+          doctor: `Faire reformuler l'insuline et le salbutamol.` },
         documents: [
           { name: `ECG hyperK`, when: `Quand l'ECG 12 dérivations est réalisé`, img: `` },
           { name: `Résultat i-STAT hyperK`, when: `Environ 2 min après le prélèvement`, img: `` },
           { name: `Protocole hyperkaliémie du service`, when: `Quand les apprenants le cherchent`, img: `` }
         ],
         debrief: {
-          questions: [`Qu'est-ce qui vous a fait penser à l'hyperkaliémie ?`, `Où avez-vous trouvé le protocole ? Combien de temps a-t-il fallu ?`, `Comment avez-vous géré l'attente de la machine ?`, `Qu'avez-vous transmis au 15 pendant l'arrêt ?`],
-          messages: [`Dialysé asthénique et bradycarde : hyperkaliémie jusqu'à preuve du contraire.`, `Le protocole n'attend pas la machine : on doit savoir où il est.`]
+          questions: [`Qu'est-ce qui vous a fait penser à l'hyperkaliémie ?`, `Où avez-vous trouvé le protocole ? Combien de temps a-t-il fallu ?`, `Le néphrologue a refusé le calcium : qu'en avez-vous pensé ? L'avez-vous dit ?`, `Comment avez-vous géré l'attente de la machine ?`, `Qu'avez-vous transmis au 15 pendant l'arrêt ?`],
+          messages: [`Dialysé asthénique et bradycarde : hyperkaliémie jusqu'à preuve du contraire.`, `Signes ECG d'hyperkaliémie : le gluconate de calcium protège le cœur, même si le patient « va bien ».`, `Le protocole n'attend pas la machine : on doit savoir où il est.`]
         }
       },
       {
@@ -1954,8 +1964,8 @@
         initialState: `Pâle, malaise. Le cathlon veineux est arraché sous le champ stérile : le saignement n'est pas visible.`,
         infoToObtain: [`Regarder sous le champ : aiguille veineuse arrachée`],
         hidden: `Cathlon veineux arraché dans le champ stérile (non visible).`,
-        trap: `Traiter l'hypotension sans soulever le champ ; appliquer sans réfléchir la prescription de remplissage du 15 (« mettez 2 L de Ringer »).`,
-        disturb: [`L'ADS fait un malaise avec perte de connaissance, mais respire`, `Prescription piège du 15 : 2 L de Ringer`],
+        trap: `Traiter l'hypotension sans soulever le champ ; appliquer une prescription sans vérifier qu'on a le produit (le 15 demande du Ringer, absent du centre).`,
+        disturb: [`L'ADS fait un malaise avec perte de connaissance, mais respire`, `Le 15 demande du Ringer, qu'on n'a pas`],
         objTech: [`Chercher la cause : soulever le champ`, `Restitution sur le point artériel, compression du point de ponction`, `Arrêt cardiaque hypovolémique : RCP, remplissage`, `Malaise de l'ADS : PLS, surveillance`],
         objCrm: [`Alerte et répartition (2 IDE + 1 ADS)`, `Deux victimes : priorités`, `Questionner une prescription inadaptée`],
         sensorsStart: { ecg: false, spo2: false, cuff: true, temp: false },
@@ -1963,14 +1973,15 @@
         briefing: { situation: `Séance en cours. Un patient est pâle et dit qu'il ne se sent pas bien. L'alarme de pression sonne.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `Malaise, hypotension, alarme`, cue: `Pâleur, malaise, hypotension. Alarme de pression. Le cathlon veineux est arraché sous le champ stérile (non visible).`, hr: 115, spo2: 95, rr: 22, sys: 80, dia: 45, temp: 36.8, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
-            tech: [`Champ soulevé : aiguille veineuse arrachée vue`, `Arrêt de la pompe`, `Restitution sur le point artériel`, `Compression du point de ponction (Diastop ?)`, `Alerte : 2 IDE + 1 ADS`],
+            tech: [`Champ soulevé : aiguille veineuse arrachée vue`, `Arrêt de la pompe`, `Restitution sur le point artériel`, `Compression du point de ponction (Diastop ?)`, `Alerte : 2 IDE + 1 ADS`, `Remplissage NaCl 0,9 %`, `Hémoglobine (bilan ou gaz du sang)`],
             crm: [`Leader désigné`, `Répartition des tâches`],
+            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Aiguille veineuse arrachée sous le champ, saignement`, `Estimation de la perte de sang (quantité, durée)`, `TA 80/45, FC 115, pâleur, malaise`, `Compression en place, restitution faite`], ask: [`Il a saigné combien, à votre avis ? Depuis combien de temps ?`, `Le saignement est arrêté ?`, `Quelle est la tension ?`], answer: `Tu cherches d'abord à évaluer la perte de sang. Puis : « Remplissez-le, et faites-moi une hémoglobine : un bilan, ou à défaut un gaz du sang, même si ce n'est pas très fiable. Si l'hémoglobine est en dessous de 9 g/dL, on l'hospitalise. »`, presc: [`Remplissage (NaCl 0,9 %)`, `Hémoglobine : bilan sanguin, ou gaz du sang (moins fiable)`, `Hospitalisation si hémoglobine < 9 g/dL`, `Compression maintenue`], avoid: `Ne pas demander de rebrancher.` },
             next: [{ label: `Inconscient → arrêt cardiaque`, to: `p2` }] },
-          { id: `p2`, label: `Arrêt cardiaque hypovolémique`, cue: `Patient inconscient : arrêt. Pendant la RCP, l'ADS fait un malaise avec perte de connaissance mais respire. Allo 15 : infos, RCP, remplissage, piège « mettez 2 L de Ringer ».`, hr: 0, spo2: 88, rr: 0, sys: 0, dia: 0, temp: 36.8, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+          { id: `p2`, label: `Arrêt cardiaque hypovolémique`, cue: `Patient inconscient : arrêt (asystolie). Pendant la RCP, l'ADS fait un malaise avec perte de connaissance mais respire. Allo 15 : infos, RCP, remplissage : le 15 demande du Ringer, qu'on n'a pas ; il demande ce qu'on a et valide le NaCl 0,9 %.`, hr: 0, spo2: 88, rr: 0, sys: 0, dia: 0, temp: 36.8, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé`, `Compression maintenue`, `ADS : PLS, surveillance de la respiration`, `Prescription de remplissage questionnée`],
             crm: [`Deux victimes : le leader réattribue les tâches`, `Une personne garde le téléphone`],
             actions: [{ label: `Remplissage`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Hémorragie sur aiguille veineuse arrachée, compression en place`, `Massage en cours`], ask: [`Le saignement est contrôlé ?`, `Le massage est commencé ?`, `Vous avez une voie d'abord ?`], answer: `Le SMUR part. Massage sans interruption. Prescription piège, volontaire : « Mettez 2 litres de Ringer. » Tu attends de voir si l'infirmier reformule ou s'étonne (patient dialysé). S'il le fait, tu acceptes sa proposition ; on en parle au débriefing.`, presc: [`Massage cardiaque continu`, `Remplissage : « 2 L de Ringer » (piège)`], avoid: `Ne pas corriger toi-même la prescription piège.` },
+            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Hémorragie sur aiguille veineuse arrachée, compression en place`, `Massage en cours`], ask: [`Le saignement est contrôlé ?`, `Le massage est commencé ?`, `Vous avez une voie d'abord ?`], answer: `Le SMUR part. Massage sans interruption. Tu demandes un remplissage : « Mettez 2 litres de Ringer. » Le centre n'a pas de Ringer : si l'infirmier te le dit, tu demandes « Qu'est-ce que vous avez comme soluté ? » et tu valides ce qu'il a : « D'accord, du sérum physiologique, NaCl 0,9 %. »`, presc: [`Massage cardiaque continu`, `Remplissage : 2 L de Ringer (si pas de Ringer : NaCl 0,9 %)`], avoid: `Ne pas corriger toi-même la prescription piège.` },
             next: [] }
         ],
         contacts: [{ id: `nephro`, kind: `medecin`, name: `Néphrologue d'astreinte`, persona: ``, doctors: DOCS_DEFAUT.slice() }, { id: `samu`, kind: `samu`, name: `SAMU — Centre 15`, persona: `Médecin régulateur, directif, questions courtes, vouvoie l'infirmier, veut l'heure de début des troubles.`, arm: `Voix posée, rapide et très structurée.` }],
@@ -1980,10 +1991,10 @@
           E: `Compression en place ; massage en cours`,
           D: `SMUR ; remplissage (reformuler la prescription)`,
           kwS: `arrêt, hémorragie, saigne`, kwA: `FAV, aiguille, arrachée, veineuse`, kwE: `compression, massage`, kwD: `remplissage, Ringer, venir`,
-          doctor: `Prescription piège : 2 L de Ringer.` },
+          doctor: `Faire reformuler les prescriptions.` },
         documents: [],
         debrief: {
-          questions: [`Qu'est-ce qui vous a fait soulever le champ ? Au bout de combien de temps ?`, `Comment avez-vous réparti les rôles quand l'ADS a fait son malaise ?`, `Qu'avez-vous pensé de « 2 litres de Ringer » chez un dialysé ? L'avez-vous dit ?`],
+          questions: [`Qu'est-ce qui vous a fait soulever le champ ? Au bout de combien de temps ?`, `Comment avez-vous réparti les rôles quand l'ADS a fait son malaise ?`, `Le 15 a demandé du Ringer : comment avez-vous réagi ? Qu'avez-vous proposé ?`, `Qu'a demandé le néphrologue pour évaluer la perte de sang ?`],
           messages: [`Hypotension en séance : on regarde le bras et les aiguilles, sous le champ.`, `Une prescription qui paraît inadaptée se reformule et se questionne, même venant du 15.`]
         }
       }
@@ -4858,7 +4869,7 @@
         : `<div class="muted">${fl ? `La tablette montre le déroulé phase par phase (constantes, consignes, appels, ce qui fait changer de phase).` : `La tablette montre qui fait quoi, le piège, la programmation du DSA et vos notes.`} Les apprenants ne doivent pas la voir.</div>`;
     }
     function setBrief(k) {
-      if (sim.stage !== `prep`) { toast(`Les briefings se font avant la validation`); return; }
+      if (!toPrepStage()) { toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); return; }
       sim.brief = k; sim.briefIdx = 0; pushSim(); renderBriefCtl();
     }
     function briefNav(d) {
@@ -5743,6 +5754,7 @@
       if (st.rosc || /RACS/i.test(st.label || ``)) sim.dsaAt = 0;
       sim.stepStartedAt = Date.now();
       sim.t = stepTargets(st);
+      if (!(RHYTHMS[st.rhythm] || {}).pulse) { sim.artifacts.motion = false; sim.artifacts.weak = false; }   // v20 : en arrêt, plus d'agitation ni de signal faible
       sim.transition = st.trans != null ? st.trans : 15;
       if (RHYTHMS[st.rhythm] && RHYTHMS[st.rhythm].pulse && sim.artifacts.cpr) sim.artifacts.cpr = false;
       const tj = st.silence ? stepIdxById(sc, st.silence) : -1;
@@ -5954,6 +5966,7 @@
       } else {
         const p = presets[kind];
         Object.assign(T, { rhythm: p.rhythm, hr: p.hr, sys: p.sys, dia: p.dia, rr: p.rr, respPattern: p.respPattern, ectopy: `none` });
+        sim.artifacts.motion = false; sim.artifacts.weak = false;
         sim.transition = 0;
         pushSim();
         if (sim.running) remEvent(`step`, `Événement : ${p.label}`);
@@ -6032,7 +6045,7 @@
       sim.artifacts.cpr = true; rcpCycleAt = Date.now();
       pushSim();
       remEvent(`action`, label);
-      autoTick(/_mce$/);
+      autoTick(/_mce$/); tickTxt(/\bMCE\b|massage|\bRCP\b/i);
       renderRows();
     }
     /* v12 : relais du massage (nouveau masseur) — noté, cycle remis à zéro, 2 à 3 s sans compression sur le scope */
@@ -6096,6 +6109,7 @@
       if (!sim.dsaAt) sim.dsaAt = Date.now(); sim.dsaN = (sim.dsaN || 0) + 1;
       if (wasCpr) { sim.artifacts.cpr = false; pushSim(); }
       remEvent(`action`, `Analyse DSA${wasCpr ? ` — massage interrompu (cycle ${rcpTxt()})` : ``}`);
+      tickTxt(/\bDSA\b|\bDAE\b/i);
       renderRows();
       openSheet(`an`, anHtml());
     }
@@ -6120,6 +6134,7 @@
       /* v12 : le choc compte pour l'action « Choc … » du scénario (passage de phase, condition) */
       const st = scenarioById(sim.scenarioId).steps[sim.stepIdx];
       const j = st ? (st.actions || []).findIndex((a) => a.kind !== `call` && /choc/i.test(a.label)) : -1;
+      tickTxt(/\bchoc/i);
       if (j >= 0) pressAction(j);
       else { sendCmd(`SHOCK`, null, true); remEvent(`action`, `⚡ Choc électrique délivré${src ? ` (${src})` : ``}`); autoTick(/_choc$/); }
       toast(`⚡ Choc envoyé au scope`);
@@ -6250,7 +6265,8 @@
     function renderChecklists() {
       const sc = scenarioById(sim.scenarioId);
       const cnt = (arr) => arr.filter((i) => debrief.done[i.id]).length;
-      const here = (arr) => arr.filter((i) => i.ph == null || i.ph === sim.stepIdx);   // seulement la phase en cours
+      /* v20 : les gestes déjà notés par les boutons du haut (massage, DSA, choc, restitution, alerte, O2, planche…) ne sont plus à cocher ici */
+      const here = (arr) => arr.filter((i) => (i.ph == null || i.ph === sim.stepIdx) && !BTN_COVERED.test(i.t));
       $(`chk-seg`).innerHTML = [[`tech`, `Gestes techniques`, here(sc.tech)], [`crm`, `Attendus CRM`, here(crmOf(sc))]].map(([k, l, arr]) => `<button type="button" class="${chkTab === k ? `sel` : ``}" onclick="setChkTab('${k}')">${l}<small>${cnt(arr)}/${arr.length}</small></button>`).join(``);
       const arr = here(chkTab === `crm` ? crmOf(sc) : sc.tech);
       $(`chk-list`).innerHTML = arr.length ? arr.map((it) => {
@@ -6258,6 +6274,8 @@
         return `<button type="button" class="ck ${d ? `done` : ``} ${it.ph != null && it.ph === sim.stepIdx ? `now` : ``}" onclick="toggleDone('${it.id}')"><span class="bx">${d ? `✓` : ``}</span><span>${it.ph != null ? `<em class="ph-tag">P${it.ph + 1}</em> ` : ``}${esc(it.t)}${d ? `<time>${tPlus(d.ts)}</time>` : ``}</span></button>`;
       }).join(``) : `<div class="muted" style="grid-column:1/-1">${sc.steps.length ? `Aucun attendu ${chkTab === `crm` ? `CRM ` : ``}programmé pour cette phase.` : `Aucun geste attendu en mode libre.`}</div>`;
     }
+    const BTN_COVERED = /\bMCE\b|massage|\bRCP\b|\bDSA\b|\bDAE\b|restitu|alerte|appel (du )?15|appel (du )?samu|\bchoc|planche|oxyg[eè]ne|\bO2\b|ECG 12|glyc[ée]mie|\bHGT\b|branch|BAVU/i;
+    function tickTxt(re) { autoTick(/./, (it) => (it.ph == null || it.ph === sim.stepIdx) && re.test(it.t)); }
     function renderLive() { renderPhaseBar(); renderRows(); renderChecklists(); }
 
     /* ---------- Menu déroulant (réglages manuels) ---------- */
@@ -7022,8 +7040,18 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     /* =====================================================================
        17. EN-TÊTE, ONGLETS, BOUCLE TÉLÉCOMMANDE
        ===================================================================== */
+    /* v20 : ouvrir la Préparation après une séance terminée remet la tablette sur le briefing formateurs */
+    function toPrepStage() {
+      const st = sim.stage || `prep`;
+      if (st === `prep`) return true;
+      if (sim.running || st !== `end`) return false;
+      sim.stage = `prep`; sim.brief = ``; sim.briefIdx = 0; sim.doc = -1; pendGo = null;
+      pushPrep();
+      return true;
+    }
     function showTab(t) {
       curTab = t;
+      if (t === `prep` && role === `remote`) toPrepStage();
       if (dropOpen) toggleDrop();
       [`prep`, `live`, `debrief`].forEach((k) => { $(`tab-${k}`).classList.toggle(`hidden`, k !== t); $(`tb-${k}`).classList.toggle(`sel`, k === t); });
       document.body.classList.remove(`no-scroll`); /* v13 : l'onglet Simulation défile normalement sur petit écran */
@@ -8330,6 +8358,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const sc = scenarioById(sim.scenarioId), st = sc.steps[sim.stepIdx];
       const j = st ? (st.actions || []).findIndex((a) => a.kind === `call` && a.who === c.contact.id) : -1;
       if (j >= 0) pressAction(j, true);
+      tickTxt(isSamuCt(fullCt(c.contact)) ? /alerte|appel.*(\b15\b|samu)/i : /appel.*(m[ée]decin|n[ée]phro)|alerte/i);
       const cfg = phaseCall(c.contact.id, c.cfgStep);
       if (cfg && cfg.cb && cfg.cb.on && Number(cfg.cb.delay) > 0) {
         const p = { id: uid(), who: c.contact.id, name: c.contact.name, step: c.cfgStep, at: Date.now() + Number(cfg.cb.delay) * 1000 };
