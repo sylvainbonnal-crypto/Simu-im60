@@ -4525,6 +4525,7 @@
       const sig = `${day.notes || ``}|${day.evo || ``}`;
       if (sig !== dayNotesSig) { dayNotesSig = sig; const r = (day.runs || [])[(day.runs || []).length - 1]; if (r) { r.u = Date.now(); debPlan(); } }
       storeSet(`im60_day`, day);
+      if (role === `remote` && JSON.stringify(dayPool()) !== poolSig) { clearTimeout(daySave.t); daySave.t = setTimeout(() => { if (JSON.stringify(dayPool()) !== poolSig) pushSim(); }, 400); }
     }
     function renderDay() {
       const box = $(`day-list`); if (!box) return;
@@ -5079,7 +5080,8 @@
           ${sc.trap ? `<div><span>Piège</span><b>${esc(sc.trap)}</b></div>` : ``}
           ${sc.hidden ? `<div><span>Caché / à obtenir</span><b>${esc(sc.hidden)}</b></div>` : ``}
           <div><span>Qui fait quoi</span><b>${staffLines(sc).join(`<br>`)}</b></div>
-          <div><span>Apprenants</span><b>${learnersTxt().length ? learnersTxt().map(esc).join(`<br>`) : `<i class="dim">Non renseignés (télécommande › Préparation › Équipe)</i>`}</b></div>
+          <div><span>Apprenants</span><b>${learnersTxt().length ? learnersTxt().map(esc).join(`<br>`) : (teamOf().pool || []).length ? `<i class="dim">Pas encore choisis pour cette simulation (télécommande › Préparation › Équipe : touchez ceux qui jouent).</i>` : `<i class="dim">Non renseignés (télécommande › Préparation › Équipe)</i>`}</b></div>
+          ${(teamOf().pool || []).length ? `<div><span>Présents aujourd'hui (${teamOf().pool.length})</span><b>${teamOf().pool.map((l) => esc(`${l.name}${l.pro ? ` (${l.pro})` : ``}`)).join(` · `)}</b></div>` : ``}
           <div><span>Téléphone d'appel</span><b>${esc(callModeLbl())}${callCfg().mode === `tel` && callCfg().tel ? ` : ${esc(callCfg().tel)}` : ``} <small class="dim">· test : télécommande › Préparation › « 📞 Tester l'appel »</small></b></div>
           ${devHtml()}
           <div class="stg-dsa"><span>⚠ DSA de formation : à régler avant de lancer</span><b>${esc(tr.dsa || `Rythme de l'arrêt : voir le déroulé (asystolie → choc non indiqué ; FV → choc indiqué).`)}</b></div>
@@ -5453,7 +5455,11 @@
     const scopeOnline = () => !!monView && Date.now() - monViewAt < 6000;
 
     /* ---------- Envoi au scope ---------- */
+    /* v23.1 : la liste des présents du jour part aussi vers la tablette (briefing formateurs) */
+    function dayPool() { try { return day.learners.filter((l) => l.name).map((l) => ({ name: l.name, pro: l.pro || `` })); } catch (_) { return []; } }
+    let poolSig = ``;
     function pushSim() {
+      if (role === `remote`) { const P = dayPool(); teamOf().pool = P; poolSig = JSON.stringify(P); }
       sim.rev = Math.max(Date.now(), (sim.rev || 0) + 1);
       lastSimSend = Date.now();
       publishSyncMessage({ type: `SIM`, sim });
@@ -7083,7 +7089,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v23`;
+    const APP_VER = `v23.1`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
