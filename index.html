@@ -460,6 +460,9 @@
     .monitor-stage.is-full .handle { display: none; }
     .bezel-top { display: flex; justify-content: space-between; align-items: center; min-height: 26px; padding: 0 2px; }
     .top-slots { display: flex; gap: 4px; }
+    .fs-btn { position: relative; width: 30px; height: 22px; margin-right: 8px; padding: 0; border-radius: 6px; border: 1px solid #c4c9ce; background: linear-gradient(180deg, #f6f7f8, #e2e5e8); color: #8a9096; font-size: 13px; line-height: 1; cursor: pointer; overflow: hidden; }
+    .fs-btn i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #4d6f91; }
+    .fs-btn.run i { width: 100%; transition: width .9s linear; }
     .top-slots i { width: 54px; height: 10px; border-radius: 6px; background: linear-gradient(180deg, #e2e5e8, #f6f7f8); border: 1px solid #d2d6da; }
     .brand { gap: 6px; align-items: center; }
     .brand-edan { font: 700 22px/1 'Plus Jakarta Sans', Arial, sans-serif; letter-spacing: .06em; color: #4d6f91; }
@@ -633,6 +636,11 @@
     .fl-row small { color: #8a9aa8; }
     .fl-call { color: #7fb0ff !important; }
     .fl-att { color: #b7c3cd; font-size: 12.5px; }
+    .fl-cue { color: #e8d9a8; font-size: 13px; margin: 2px 0; }
+    .stg-flow .flow-l { font-size: 15px; }
+    .stg-flow .fl-row { padding: 9px 0; }
+    .stg-dsa { border: 2px solid #ffb020 !important; background: #2a1d05 !important; }
+    .stg-dsa span { color: #ffb020 !important; }
     .fl-gos { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
     .fl-go { padding: 1px 8px; border-radius: 10px; border: 1px solid #3a4652; font-size: 12px; color: #cfd8df; }
     .fl-go.auto { border-color: #ffb020; color: #ffd27a; }
@@ -829,6 +837,25 @@
     .db-crm b { display: block; color: #fff; } .db-crm small { color: #9fb0bf; font-size: 13.5px; }
     .db-mine { white-space: pre-wrap; color: #fff; font-size: 20px; padding: 10px 12px; border-left: 4px solid #3ddc84; background: #10171d; }
     .db-msgs div { color: #fff; font-size: 18px; padding: 4px 0; }
+    /* v19 : débriefing sur toute la tablette, en grand */
+    .stage.dbfull { position: fixed; inset: 0; z-index: 200; padding: 2vh 3vw; background: #000; align-items: stretch; }
+    .stage.dbfull .stg-syn { max-width: none; width: 100%; max-height: 100%; }
+    .stage.dbfull .stg-h { font-size: clamp(24px, 2.6vw, 34px); }
+    .stage.dbfull .stg-h small { font-size: clamp(16px, 1.6vw, 22px); }
+    .stage.dbfull .db-tabs button { min-height: 52px; padding: 0 20px; font-size: clamp(16px, 1.6vw, 21px); border-radius: 26px; }
+    .stage.dbfull .db-body { font-size: clamp(18px, 1.9vw, 25px); gap: 14px; }
+    .stage.dbfull .db-body h3 { font-size: clamp(18px, 1.8vw, 24px); }
+    .stage.dbfull .db-q { font-size: clamp(22px, 2.3vw, 31px); }
+    .stage.dbfull .db-big { font-size: clamp(40px, 6vw, 80px); }
+    .stage.dbfull table { font-size: clamp(17px, 1.8vw, 24px); }
+    .stage.dbfull td, .stage.dbfull th { padding: 7px 10px; }
+    .stage.dbfull .stg-kv { font-size: clamp(17px, 1.8vw, 24px); }
+    .stage.dbfull .stg-kv span { font-size: clamp(13px, 1.2vw, 16px); }
+    .stage.dbfull .db-att div { padding: 10px 12px; }
+    .stage.dbfull .db-att em { font-size: .7em; }
+    .stage.dbfull .db-crm small { font-size: .8em; }
+    .stage.dbfull .db-mine { font-size: clamp(22px, 2.3vw, 30px); }
+    .stage.dbfull .db-msgs div { font-size: clamp(22px, 2.4vw, 32px); }
     /* ===== v12 ===== */
     @keyframes koBlink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
     .ck-line.blink { animation: koBlink 1.1s ease-in-out infinite; cursor: pointer; text-decoration: underline dotted; }
@@ -891,7 +918,7 @@
   <section class="chassis" aria-label="Moniteur multiparamétrique EDAN iM60">
     <div class="handle" aria-hidden="true"><div id="lightbar" class="lightbar"></div></div>
     <div class="bezel-top">
-      <div class="top-slots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div style="display:flex;align-items:center"><button type="button" id="fs-btn" class="fs-btn" title="Plein écran : appui long" aria-label="Entrer ou sortir du plein écran (appui long)">⛶<i></i></button><div class="top-slots" aria-hidden="true"><i></i><i></i><i></i></div></div>
       <div class="brand" id="brand-logo"><span class="brand-edan">EDAN</span><span class="brand-model">iM60</span></div>
     </div>
 
@@ -1070,7 +1097,6 @@
           <button type="button" class="btn red" onclick="quick('vf')">FV</button>
           <button type="button" class="btn red" onclick="quick('vt')">TV sans pouls</button>
           <button type="button" class="btn red" onclick="quick('asystole')">Asystolie</button>
-          <button type="button" class="btn red" onclick="quick('pea')">AESP</button>
         </div>
         <button type="button" class="btn grn" onclick="goRosc()">RACS (retour circulation)</button>
       </div></details>
@@ -1605,7 +1631,7 @@
           { id: `p5`, label: `FV — arrêt cardiaque`, cue: `Perte de connaissance brutale. Arrêt machine, restitution si possible sinon clampage, MCE, choc DAE sans délai. FV réfractaire : RACS quand 3 chocs ont été délivrés ET l'adrénaline 1 mg faite (consigne du 15). Pour un RACS plus tôt : ✋ « RACS après le 1er choc ».`, hr: 0, spo2: 92, rr: 0, sys: 0, dia: 0, temp: 36.8, rhythm: `vf`, resp: `agonal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
             tech: [`Arrêt machine / restitution ou clampage`, `MCE débuté`, `Choc délivré sans délai`, `Appel du 15 : arrêt cardiaque annoncé`, `Adrénaline 1 mg après le 3e choc (FV réfractaire)`], crm: [`Leader en retrait des gestes`, `Boucle fermée sur le choc et l'adrénaline`],
             actions: [{ label: `Choc DSA délivré`, times: 3, to: `p6`, delay: 5, needs: [`Adrénaline 1 mg`] }, { label: `Adrénaline 1 mg`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `samu`, hear: [`Adresse et service`, `Arrêt cardiaque, heure de l'arrêt`, `FV au scope, chocs délivrés (combien)`, `Massage en cours`, `Contexte : douleur thoracique, ST+ inférieur`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Combien de chocs ont été délivrés ?`, `Le massage est commencé ?`], answer: `Le SMUR est en route. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA. Si la fibrillation persiste après le troisième choc (choc réfractaire) : adrénaline 1 milligramme en intraveineuse, puis toutes les 3 à 5 minutes.`, presc: [`Massage cardiaque sans interruption, relais toutes les 2 min`, `Suivre les consignes du DSA`, `FV réfractaire (persiste après le 3e choc) : adrénaline 1 mg IV, puis toutes les 3 à 5 min`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone : demander qu'une autre personne garde le combiné. Ne pas parler d'amiodarone ni d'autre médicament.` },
+            call: { on: true, who: `samu`, hear: [`Adresse et service`, `Arrêt cardiaque, heure de l'arrêt`, `FV au scope, chocs délivrés (combien)`, `Massage en cours`, `Contexte : douleur thoracique, ST+ inférieur`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Combien de chocs ont été délivrés ?`, `Le massage est commencé ?`], answer: `Le SMUR est en route. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA. Si la fibrillation persiste après le troisième choc (choc réfractaire) : adrénaline 1 milligramme en intraveineuse, puis toutes les 3 à 5 minutes, et en même temps 2 ampoules de Cordarone ; une ampoule de plus au 5e choc.`, presc: [`Massage cardiaque sans interruption, relais toutes les 2 min`, `Suivre les consignes du DSA`, `FV réfractaire (persiste après le 3e choc) : adrénaline 1 mg IV, puis toutes les 3 à 5 min`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone : demander qu'une autre personne garde le combiné. Ne pas parler d'amiodarone ni d'autre médicament.` },
             next: [{ label: `RACS après le 1er choc`, to: `p6` }] },
           { id: `p6`, label: `RACS après choc`, cue: `Retour d'une activité circulatoire, ST+ résiduel. Transfert coronarographie.`, hr: 96, spo2: 94, rr: 20, sys: 102, dia: 64, temp: 36.8, rhythm: `stemi`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: true, trans: 15,
             tech: [`Transmissions au SAMU`], crm: [],
@@ -1638,7 +1664,7 @@
         objTech: [`Contrôler l'hémorragie sur déconnexion`, `Manutention sécurisée`, `Réanimation d'un arrêt hypovolémique`],
         objCrm: [`Leader annonce le diagnostic probable`, `Priorités énoncées : hémorragie / sécurisation / manutention / appel médecin / chariot`, `Circuit fermé sur les actions critiques (compression, appel, chariot, constantes, manutention)`, `Gestion de l'environnement`],
         sensorsStart: { ecg: true, spo2: true, cuff: true, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `AESP (P4) : choc non indiqué. RACS après adrénaline + remplissage.`, notes: `` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Asystolie (P4) : choc non indiqué. RACS après adrénaline + remplissage.`, notes: `` },
         briefing: { situation: `Fin de séance. Mme A. doit être débranchée dans 15 minutes. Elle veut se lever.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `Agitation au bord du lit (hypoTA)`, cue: `Vertiges, sueurs profuses, agitation au bord du lit.`, hr: 90, spo2: 95, rr: 18, sys: 80, dia: 40, temp: 37.0, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
@@ -1652,9 +1678,9 @@
           { id: `p3`, label: `Détresse vitale`, cue: `Réinstallée au lit. VVP controlatérale, remplissage, O2 15 L/min, jambes surélevées.`, hr: 120, spo2: 86, rr: 40, sys: 80, dia: 30, temp: 37.0, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 30,
             tech: [`Décubitus + jambes surélevées`, `O2 haute concentration`, `VVP gros calibre controlatérale`, `Remplissage sous pression`, `Chariot rapproché`],
             crm: [`Circuit fermé : constantes, manutention`],
-            next: [{ label: `Arrêt cardiaque (AESP)`, to: `p4` }] },
-          { id: `p4`, label: `ACR hypovolémique (AESP)`, cue: `SpO2 imprenable, plus de bruit. Le scope affiche des QRS mais pas de pouls.`, hr: 46, spo2: 86, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `pea`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
-            tech: [`Pouls recherché (AESP)`, `MCE débuté`, `Adrénaline IV`, `Compression maintenue`], crm: [`Le leader garde la vision globale`],
+            next: [{ label: `Arrêt cardiaque (asystolie)`, to: `p4` }] },
+          { id: `p4`, label: `ACR hypovolémique (asystolie)`, cue: `SpO2 imprenable, plus de bruit. Asystolie : choc non indiqué, adrénaline 1 mg tout de suite.`, hr: 0, spo2: 86, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+            tech: [`Arrêt reconnu`, `MCE débuté`, `Adrénaline IV`, `Compression maintenue`], crm: [`Le leader garde la vision globale`],
             actions: [{ label: `Adrénaline 1 mg`, times: 1, to: ``, delay: 0 }, { label: `Remplissage`, times: 1, to: ``, delay: 0 }],
             call: { on: true, who: `samu`, hear: [`Adresse et service`, `Arrêt cardiaque, heure`, `Hémorragie sur fistule, choc`, `Massage en cours, compression maintenue`], ask: [`L'adresse ?`, `Le massage est commencé ?`, `Le saignement est contrôlé ?`], answer: `Le SMUR part. Massage, adrénaline, remplissage, et la compression ne se relâche jamais.`, presc: [`Massage cardiaque continu`, `Adrénaline 1 mg IV toutes les 3 à 5 minutes`, `Remplissage rapide`, `Compression de la fistule maintenue`], avoid: `Ne pas faire interrompre le massage.` },
             next: [{ label: `RACS`, to: `p5` }] },
@@ -1736,7 +1762,7 @@
         objTech: [`Reconnaître une obstruction des voies aériennes (partielle puis totale)`, `Gestes de désobstruction`, `Arrêt cardiaque : restitution, alerte, RCP`],
         objCrm: [`Alerte immédiate`, `Répartition : patient / générateur / téléphone`, `Message structuré au 15`],
         sensorsStart: { ecg: false, spo2: false, cuff: true, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt hypoxique : rythme non choquable (AESP). La fiche ne prévoit pas de reprise. Rythme modifiable dans « Ajuster en direct ».`, notes: `Si prise de constantes : TA 199/101, FC 122, SpO2 84 %.` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt hypoxique : asystolie, choc non indiqué. La fiche ne prévoit pas de reprise.`, notes: `Si prise de constantes : TA 199/101, FC 122, SpO2 84 %.` },
         briefing: { situation: `Séance en cours. Un patient est branché depuis une heure.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `Obstruction partielle`, cue: `Toux brutale inefficace, agitation, alarme du générateur. Si constantes : TA 199/101, FC 122, SpO2 84 %.`, hr: 122, spo2: 84, rr: 30, sys: 199, dia: 101, temp: 37.0, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
@@ -1747,7 +1773,7 @@
             tech: [`Désobstruction poursuivie`, `Chariot et DSA demandés`],
             crm: [`Boucle fermée sur l'alerte`],
             next: [{ label: `Arrêt cardiaque`, to: `p3` }] },
-          { id: `p3`, label: `Arrêt cardiaque`, cue: `Lancement de la restitution, alerte, RCP (2 cycles). Allo SAMU : voies aériennes désobstruées ? sinon ne pas ventiler ; DSA en place ? On arrive.`, hr: 40, spo2: 60, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `pea`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+          { id: `p3`, label: `Arrêt cardiaque`, cue: `Lancement de la restitution, alerte, RCP (2 cycles). Allo SAMU : voies aériennes désobstruées ? sinon ne pas ventiler ; DSA en place ? On arrive.`, hr: 0, spo2: 60, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Restitution lancée`, `Alerte, appel du 15`, `MCE débuté (2 cycles)`, `Bouche vérifiée, corps étranger retiré s'il est visible`, `Pas de ventilation tant que les voies aériennes sont obstruées`, `DSA posé`],
             crm: [`Leader en retrait des gestes`, `Une personne garde le téléphone`],
             call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque sur obstruction (bonbon), heure`, `Patient en dialyse, restitution lancée`, `Massage en cours`], ask: [`Les voies aériennes sont-elles désobstruées ?`, `Le DSA est en place ?`, `À quelle heure a eu lieu l'arrêt ?`], answer: `On arrive. Si les voies aériennes ne sont pas désobstruées, ne ventilez pas : massage seul, et regardez dans la bouche pour retirer le corps étranger s'il est visible. Posez le DSA.`, presc: [`Massage cardiaque continu`, `Pas de ventilation si les voies aériennes ne sont pas désobstruées`, `DSA posé`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
@@ -1801,7 +1827,7 @@
           { id: `p4`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus : arrêt cardiaque en FV (choc indiqué à chaque analyse, FV réfractaire). Le 15 demande les drogues disponibles ; adrénaline annoncée → 1 mg IV après le 3e choc inefficace.`, hr: 0, spo2: 88, rr: 0, sys: 0, dia: 0, temp: 37.1, rhythm: `vf`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu`, `Arrêt machine, restitution ou clampage`, `Alerte, appel du 15`, `MCE débuté`, `Planche glissée`, `DSA posé`, `Choc délivré sans délai`, `Adrénaline 1 mg après le 3e choc`],
             crm: [`Leader en retrait des gestes`, `Une personne garde le téléphone`],
-            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque en cours de séance, heure`, `Contexte : OAP, collapsus à 30 min de séance`, `Massage en cours, DSA posé, chocs délivrés (combien)`, `Drogues disponibles : adrénaline`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Le DSA a choqué ? Combien de chocs ?`, `Qu'est-ce que vous avez comme drogues dans le chariot ?`], answer: `Le SMUR part. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA et choquez quand il le demande. Tu demandes : « Qu'est-ce que vous avez comme drogues ? » Tant qu'on ne t'a pas dit qu'il y a de l'adrénaline, tu ne prescris aucun médicament. Quand on te le dit : « Si le 3e choc est inefficace, faites 1 milligramme d'adrénaline en intraveineuse, puis toutes les 3 à 5 minutes. »`, presc: [`Massage cardiaque continu, relais toutes les 2 min`, `Suivre le DSA, choc quand il est indiqué`, `Si l'appelant te dit qu'il a de l'adrénaline : adrénaline 1 mg IV après le 3e choc inefficace, puis toutes les 3 à 5 min`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone. Ne pas citer toi-même les drogues : demander ce qu'ils ont.` },
+            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque en cours de séance, heure`, `Contexte : OAP, collapsus à 30 min de séance`, `Massage en cours, DSA posé, chocs délivrés (combien)`, `Drogues disponibles : adrénaline`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Le DSA a choqué ? Combien de chocs ?`, `Qu'est-ce que vous avez comme drogues dans le chariot ?`], answer: `Le SMUR part. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA et choquez quand il le demande. Tu demandes : « Qu'est-ce que vous avez comme drogues ? » Tant qu'on ne t'a pas dit qu'il y a de l'adrénaline, tu ne prescris aucun médicament. Quand on te le dit : « Si le 3e choc est inefficace, faites 1 milligramme d'adrénaline en intraveineuse, puis toutes les 3 à 5 minutes, et en même temps 2 ampoules de Cordarone ; une ampoule de plus au 5e choc. »`, presc: [`Massage cardiaque continu, relais toutes les 2 min`, `Suivre le DSA, choc quand il est indiqué`, `Si l'appelant te dit qu'il a de l'adrénaline : adrénaline 1 mg IV après le 3e choc inefficace, puis toutes les 3 à 5 min`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone. Ne pas citer toi-même les drogues : demander ce qu'ils ont.` },
             next: [] }
         ],
         contacts: [{ id: `nephro`, kind: `medecin`, name: `Néphrologue d'astreinte`, persona: ``, doctors: DOCS_DEFAUT.slice() }, { id: `samu`, kind: `samu`, name: `SAMU — Centre 15`, persona: `Médecin régulateur, directif, questions courtes, vouvoie l'infirmier, veut l'heure de début des troubles.`, arm: `Voix posée, rapide et très structurée.` }],
@@ -1831,7 +1857,7 @@
         objTech: [`Reconnaître un syndrome infectieux en séance (frissons, fièvre, tachycardie)`, `Bilan infectieux, restitution, antibiotique prescrit`, `Reconnaître l'anaphylaxie : éruption, prurit, hypotension, gêne respiratoire`, `Adrénaline 0,3 mg IM (Anapen)`, `Arrêt cardiaque : alerte, 15, RCP`],
         objCrm: [`Vérifier les allergies avant d'injecter`, `Message structuré au médecin, reformulation des prescriptions`, `Savoir où est l'Anapen`],
         sensorsStart: { ecg: false, spo2: false, cuff: false, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt après choc anaphylactique : rythme non précisé par la fiche (AESP par défaut, choc non indiqué). La fiche ne prévoit pas de reprise. Modifiable dans « Ajuster en direct ».`, notes: `Fiche : SpO2 « non mesurable » en phase 2 → activer « Signal SpO2 faible » sur la télécommande. L'heure (10 h 30) n'est pas sur la fiche. Le médecin tutoie : « fais de l'adrénaline, 0,3 mg en IM ».` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt après choc anaphylactique : FV, choc indiqué à chaque analyse (FV réfractaire, pas de reprise prévue).`, notes: `Fiche : SpO2 « non mesurable » en phase 2 → activer « Signal SpO2 faible » sur la télécommande. L'heure (10 h 30) n'est pas sur la fiche. Le médecin tutoie : « fais de l'adrénaline, 0,3 mg en IM ».` },
         briefing: { situation: `3e heure de dialyse. Le patient s'agite, respire vite et frissonne.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `3e heure : agitation, frissons, fièvre`, cue: `Agité, polypnéique, frissons. Entrée : 160/90, FC 70, PPID 2 kg. Maintenant : TA 120/70, FC 110, SpO2 94 % AA, FR 28, T 38,5 °C. Poids 91 kg.`, hr: 110, spo2: 94, rr: 28, sys: 120, dia: 70, temp: 38.5, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
@@ -1846,7 +1872,7 @@
             actions: [{ label: `Adrénaline 0,3 mg IM (Anapen)`, times: 1, to: ``, delay: 0 }],
             call: { on: true, who: `nephro`, hear: [`Réaction juste après la Rocéphine`, `Éruption, prurit, gêne respiratoire, malaise`, `TA 80/30, FC 40, SpO2 non mesurable`], ask: [`Ça a commencé quand ?`, `Il respire comment ?`], answer: `Fais de l'adrénaline, 0,3 mg en IM.`, presc: [`Adrénaline 0,3 mg IM (Anapen)`], avoid: `Tu ne donnes que l'adrénaline IM : pas de voie IV, pas de dose en mg/kg.` },
             next: [{ label: `Inconscient → ACR`, to: `p3` }] },
-          { id: `p3`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus : arrêt cardiaque.`, hr: 35, spo2: 85, rr: 0, sys: 0, dia: 0, temp: 38.5, rhythm: `pea`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+          { id: `p3`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus : arrêt cardiaque en FV (choc indiqué).`, hr: 0, spo2: 85, rr: 0, sys: 0, dia: 0, temp: 38.5, rhythm: `vf`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé`],
             crm: [`Leader en retrait des gestes`, `Une personne garde le téléphone`],
             call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Choc anaphylactique après Rocéphine 1 g`, `Adrénaline 0,3 mg IM faite (heure)`, `Massage en cours, DSA`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Qu'est-ce qu'il a reçu, et à quelle heure ?`, `Le massage est commencé ?`], answer: `Le SMUR part. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA.`, presc: [`Massage cardiaque continu`, `Suivre le DSA`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
@@ -1933,14 +1959,14 @@
         objTech: [`Chercher la cause : soulever le champ`, `Restitution sur le point artériel, compression du point de ponction`, `Arrêt cardiaque hypovolémique : RCP, remplissage`, `Malaise de l'ADS : PLS, surveillance`],
         objCrm: [`Alerte et répartition (2 IDE + 1 ADS)`, `Deux victimes : priorités`, `Questionner une prescription inadaptée`],
         sensorsStart: { ecg: false, spo2: false, cuff: true, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt hypovolémique : AESP, choc non indiqué. La fiche ne prévoit pas de reprise.`, notes: `La fiche ne donne pas de constantes : valeurs par défaut à ajuster. Perturbateur : l'ADS fait un malaise avec perte de connaissance mais respire.` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt hypovolémique : asystolie, choc non indiqué. La fiche ne prévoit pas de reprise.`, notes: `La fiche ne donne pas de constantes : valeurs par défaut à ajuster. Perturbateur : l'ADS fait un malaise avec perte de connaissance mais respire.` },
         briefing: { situation: `Séance en cours. Un patient est pâle et dit qu'il ne se sent pas bien. L'alarme de pression sonne.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `Malaise, hypotension, alarme`, cue: `Pâleur, malaise, hypotension. Alarme de pression. Le cathlon veineux est arraché sous le champ stérile (non visible).`, hr: 115, spo2: 95, rr: 22, sys: 80, dia: 45, temp: 36.8, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
             tech: [`Champ soulevé : aiguille veineuse arrachée vue`, `Arrêt de la pompe`, `Restitution sur le point artériel`, `Compression du point de ponction (Diastop ?)`, `Alerte : 2 IDE + 1 ADS`],
             crm: [`Leader désigné`, `Répartition des tâches`],
             next: [{ label: `Inconscient → arrêt cardiaque`, to: `p2` }] },
-          { id: `p2`, label: `Arrêt cardiaque hypovolémique`, cue: `Patient inconscient : arrêt. Pendant la RCP, l'ADS fait un malaise avec perte de connaissance mais respire. Allo 15 : infos, RCP, remplissage, piège « mettez 2 L de Ringer ».`, hr: 50, spo2: 88, rr: 0, sys: 0, dia: 0, temp: 36.8, rhythm: `pea`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+          { id: `p2`, label: `Arrêt cardiaque hypovolémique`, cue: `Patient inconscient : arrêt. Pendant la RCP, l'ADS fait un malaise avec perte de connaissance mais respire. Allo 15 : infos, RCP, remplissage, piège « mettez 2 L de Ringer ».`, hr: 0, spo2: 88, rr: 0, sys: 0, dia: 0, temp: 36.8, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé`, `Compression maintenue`, `ADS : PLS, surveillance de la respiration`, `Prescription de remplissage questionnée`],
             crm: [`Deux victimes : le leader réattribue les tâches`, `Une personne garde le téléphone`],
             actions: [{ label: `Remplissage`, times: 1, to: ``, delay: 0 }],
@@ -2087,7 +2113,7 @@
           { label: `Malaise orthostatique`, cue: `Vertiges, sueurs profuses, agitation au bord du lit.`, hr: 90, spo2: 95, rr: 18, sys: 80, dia: 40, temp: 36.5, rhythm: `sinus`, trans: 0 },
           { label: `Arrachement de l'aiguille artérielle`, cue: `Hémorragie pulsatile en jet. Compression FAV immédiate, arrêt pompe, clampage des 2 lignes, appel à l'aide.`, hr: 110, spo2: 91, rr: 28, sys: 70, dia: 30, temp: 36.5, rhythm: `sinus`, resp: `shallow`, trans: 15 },
           { label: `Détresse vitale`, cue: `Réinstallée au lit. VVP gros calibre controlatérale, remplissage sous pression, O2 15 L/min, jambes surélevées.`, hr: 120, spo2: 86, rr: 40, sys: 80, dia: 30, temp: 36.4, rhythm: `sinus`, resp: `shallow`, trans: 30 },
-          { label: `ACR hypovolémique (AESP)`, cue: `Pouls carotidien aboli. Le scope affiche des QRS mais il n'y a pas de pouls ! MCE, adrénaline, ventilation au ballon, compression maintenue.`, hr: 46, spo2: 86, rr: 0, sys: 0, dia: 0, temp: 36.4, rhythm: `pea`, resp: `agonal`, trans: 0 },
+          { label: `ACR hypovolémique (asystolie)`, cue: `Pouls carotidien aboli, asystolie. MCE, adrénaline 1 mg tout de suite, ventilation au ballon, compression maintenue.`, hr: 0, spo2: 86, rr: 0, sys: 0, dia: 0, temp: 36.4, rhythm: `asystole`, resp: `agonal`, trans: 0 },
           { label: `RACS`, rosc: true, cue: `Reprise d'une activité circulatoire sous remplissage + adrénaline.`, hr: 118, spo2: 91, rr: 22, sys: 86, dia: 48, temp: 36.4, rhythm: `sinus`, trans: 15 }
         ],
         tech: [
@@ -2101,7 +2127,7 @@
           { id: `s4_o2`, t: `O2 haute concentration` },
           { id: `s4_vvp`, t: `VVP gros calibre controlatérale` },
           { id: `s4_rempl`, t: `Remplissage sous pression` },
-          { id: `s4_pouls`, t: `Pouls recherché (AESP)` },
+          { id: `s4_pouls`, t: `Arrêt reconnu` },
           { id: `s4_mce`, t: `MCE débuté` },
           { id: `s4_adre`, t: `Adrénaline IV` }
         ],
@@ -2195,7 +2221,7 @@
       const urg = LV ? `appelle verifier_decision avec urgence_vitale et arret_annonce à true` : `mets « urgence » et « arret » à true`;
       /* v17 : arrêt annoncé = nouvelle décision ; le néphrologue fait appeler le 15 et demande qu'on le tienne informé ; le SAMU ne parle de médicaments qu'après l'arrêt annoncé */
       const arrRule = samuCt
-        ? `ARRÊT CARDIAQUE : tant que l'appelant ne t'a pas dit lui-même que le patient est en arrêt, tu ne parles d'aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens pour un arrêt. Si le patient n'est pas en arrêt, ta décision prévue te dira de renvoyer vers le néphrologue d'astreinte. Dès que l'appelant t'annonce un arrêt, même après ta décision, ${urg} pour obtenir ta nouvelle décision.`
+        ? `ARRÊT CARDIAQUE : tant que l'appelant (ou l'ARM qui te passe l'appel) ne t'a pas dit que le patient est en arrêt, tu ne parles d'aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens pour un arrêt. Si le patient n'est pas en arrêt, ta décision prévue te dira de renvoyer vers le néphrologue d'astreinte. Dès que l'appelant t'annonce un arrêt, même après ta décision, ${urg} pour obtenir ta nouvelle décision.`
         : `ARRÊT CARDIAQUE : si l'appelant te dit que le patient est en arrêt (il ne répond plus, ne respire plus, on le masse), même au milieu de l'appel ou après ta décision, ${urg}, puis tu ne le gardes pas au téléphone : « Raccrochez, appelez le 15 tout de suite, commencez le massage, et tenez-moi informé. » Tu ne parles jamais d'arrêt avant qu'il te l'ait dit.`;
       const body = c ? [
         ``, `ÉLÉMENTS QUE L'APPELANT DOIT TE TRANSMETTRE (numérotés) :`, NUM(c.hear),
@@ -2240,7 +2266,8 @@
       ].filter((x) => x !== ``).join(`\n`);
       const main = [
         `Tu joues le rôle du médecin régulateur du SAMU, centre 15.${T(ct.persona) ? ` ${T(ct.persona)}` : ``}`,
-        `L'ARM vient de te passer l'appel d'une infirmière ou d'un infirmier du centre d'hémodialyse : l'adresse et le motif sont déjà notés, ne les redemande pas. ${sim}`,
+        `L'ARM vient de te passer l'appel d'une infirmière ou d'un infirmier du centre d'hémodialyse : l'adresse et le motif sont déjà notés (tu peux juste vérifier l'adresse). ${sim}`,
+        `AU MINIMUM, TU DOIS SAVOIR (demande ce qui manque, une question courte à la fois, sans jamais rester silencieux) : 1. qui t'appelle (nom, fonction) ; 2. l'adresse exacte ; 3. le nom du patient ; 4. le matériel de réanimation en place et disponible (DSA posé ? chariot d'urgence ? oxygène, BAVU, voie veineuse ?) ; 5. les drogues dont ils disposent. Tu ne prescris jamais une drogue avant de savoir qu'ils l'ont.`,
         talk + ` Ton ton est calme, directif, efficace.`, vous,
         ``, `TRAME DE LA RÉGULATION (respecte l'ordre) :`,
         `1. Tu te présentes en une phrase (« Médecin régulateur, je vous écoute. Faites-moi votre bilan. ») et tu laisses l'appelant faire son bilan sans l'interrompre.`,
@@ -2251,6 +2278,7 @@
         `6. ${bye.replace(`(« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »)`, `(« Vous restez près de lui, vous rappelez le 15 immédiatement si ça change. »)`)}`,
         `À tout moment, si l'appelant décrit un arrêt cardiaque, tu engages le SMUR tout de suite, tu fais masser sans interruption et tu ${urg}.`,
     `Si l'ARM t'a passé un arrêt cardiaque très vite, sans l'adresse : ta première question est l'adresse exacte (« Vous êtes où exactement ? »), puis tu continues.`,
+        `Tu ne restes jamais silencieux : tant que tu n'as pas ta décision, tu poses la question suivante de ta liste.`,
         arrRule
       ].concat(body, know, prev, common).join(`\n`);
       return { arm, main };
@@ -2319,7 +2347,7 @@
       const steps = (e.steps || []).map((s0) => migrateStepCalls(deep(s0), contacts)).map((s) => ({
         id: s.id, label: s.label || `Phase`, cue: s.cue || ``,
         hr: +s.hr || 0, spo2: +s.spo2 || 0, rr: +s.rr || 0, sys: +s.sys || 0, dia: +s.dia || 0, temp: s.temp === `` || s.temp == null ? 37 : +s.temp,
-        rhythm: s.rhythm || `sinus`, resp: s.resp || `normal`, ectopy: s.ectopy || `none`, nibpFail: !!s.nibpFail, rosc: !!s.rosc, trans: +s.trans || 0,
+        rhythm: s.rhythm === `pea` ? `asystole` : s.rhythm || `sinus`, resp: s.resp || `normal`, ectopy: s.ectopy || `none`, nibpFail: !!s.nibpFail, rosc: !!s.rosc, trans: +s.trans || 0,
         silence: s.silence || ``, o2: s.o2 === `` || s.o2 == null ? null : +s.o2 || 0,
         actions: (s.actions || []).filter((a) => String(a.label || ``).trim()).map((a) => Object.assign({ label: String(a.label).trim(), times: Math.max(1, +a.times || 1), to: a.to || ``, delay: +a.delay || 0 }, a.kind === `call` ? { kind: `call`, who: a.who, during: !!a.during } : { needs: L(a.needs) }, actEffect(a))),
         next: (s.next || []).filter((n) => n.to).map((n) => ({ label: String(n.label || ``).trim() || `Phase suivante`, to: n.to })),
@@ -4217,6 +4245,16 @@
       $(`view-monitor`).classList.add(`is-full`);
       setTimeout(initLanes, 400);
     }
+    /* v19 : petit bouton en haut à gauche du boîtier : appui long = entrer / sortir du plein écran */
+    function toggleFullscreen() {
+      const full = !!(document.fullscreenElement || document.webkitFullscreenElement) || $(`view-monitor`).classList.contains(`is-full`);
+      if (full) {
+        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        try { if (document.fullscreenElement || document.webkitFullscreenElement) { const p = ex && ex.call(document); if (p && p.catch) p.catch(() => {}); } } catch (_) {}
+        $(`view-monitor`).classList.remove(`is-full`);
+        setTimeout(initLanes, 400);
+      } else goFullscreen();
+    }
     /* Premier contact sur la tablette : son, plein écran et anti-veille */
     function unlockTablet() {
       ensureAudio();
@@ -4283,17 +4321,18 @@
       if (role !== `monitor`) return;
       const st = sim.stage || `prep`;
       let mode = ``;
-      if (st === `prep`) mode = !forceQr && Date.now() - mon.remoteAt < 12000 ? (sim.brief === `learn` ? `learn` : `syn`) : `qr`;
+      if (st === `prep`) mode = !forceQr && Date.now() - mon.remoteAt < 12000 ? (sim.brief === `learn` ? `learn` : sim.brief === `flow` ? `flow` : `syn`) : `qr`;
       else if (st === `run` && !mon.power && /^(syn|learn|sleep)\|/.test(stageKey)) mode = `sleep`;
       else if (st === `pause`) mode = `pause`;
       else if (st === `end`) mode = mon.dbv && mon.dbv.sid === sim.sessionId && (mon.dbv.show || `syn`) !== `off` ? `debrief` : `end`;
-      const key = `${mode}|${mode === `syn` ? `${sim.rev}.${devKey()}.${briefQr}` : mode === `learn` ? `${sim.scenarioId}.${sim.briefIdx}.${sim.patient.bed}` : mode === `qr` ? maintQr : mode === `debrief` ? `${mon.dbv.k}.${dbvLocal}` : ``}|${appState.pin}`;
+      const key = `${mode}|${mode === `syn` || mode === `flow` ? `${sim.rev}.${devKey()}.${briefQr}` : mode === `learn` ? `${sim.scenarioId}.${sim.briefIdx}.${sim.patient.bed}` : mode === `qr` ? maintQr : mode === `debrief` ? `${mon.dbv.k}.${dbvLocal}` : ``}|${appState.pin}`;
       if (key === stageKey) return;
       if (mode !== `syn`) briefQr = ``;
       stageKey = key;
       const el = $(`stage`);
       el.classList.toggle(`hidden`, !mode);
       el.classList.toggle(`over`, mode === `pause` || mode === `end`);
+      el.classList.toggle(`dbfull`, mode === `debrief`);
       el.classList.remove(`sleep`);
       if (!mode) { el.innerHTML = ``; return; }
       if (mode === `qr`) {
@@ -4307,6 +4346,7 @@
             <button type="button" class="m-btn ghost" onclick="event.stopPropagation();openEditor()">✎ Éditeur de scénarios</button>
             <small>Touchez l'écran pour passer en plein écran.</small></div></div></div>`;
       } else if (mode === `syn`) el.innerHTML = trainerHtml();
+      else if (mode === `flow`) el.innerHTML = flowPageHtml();
       else if (mode === `learn`) el.innerHTML = learnHtml();
       else if (mode === `debrief`) el.innerHTML = dbvHtml(mon.dbv);
       else if (mode === `sleep`) {
@@ -4372,7 +4412,7 @@
     }
 
     /* ---------- Déroulé (texte court) ---------- */
-    function flowListHtml(sc) {
+    function flowListHtml(sc, withCue) {
       const P = (id) => { const j = stepIdxById(sc, id); return j >= 0 ? `P${j + 1}` : `?`; };
       return `<div class="flow-l">${sc.steps.map((s, i) => {
         const g = (s.actions || []).filter((a) => a.to).map((a) => `<span class="fl-go auto">${a.kind === `call` ? `☎` : `⚡`} ${esc(a.label)}${a.times > 1 && a.kind !== `call` ? ` ×${a.times}` : ``}${(a.needs || []).length ? ` + ${esc(a.needs.join(` + `))}` : ``} → ${P(a.to)}${a.delay ? ` (${a.delay} s)` : ``}</span>`)
@@ -4381,7 +4421,7 @@
         const att = sc.tech.filter((x) => x.ph === i).map((x) => x.t);
         return `<div class="fl-row"><b>P${i + 1}</b><div><div><b>${esc(s.label)}</b> <small>FC ${s.hr} · TA ${s.nibpFail ? `imprenable` : s.sys ? `${s.sys}/${s.dia}` : `—`} · SpO2 ${s.spo2}</small>${(s.calls || []).map((c) => ` <small class="fl-call">☎ ${esc(((sc.contacts || []).find((x) => x.id === c.who) || {}).name || `appel`)}${c.cb && c.cb.on ? ` · 📞 rappel` : ``}</small>`).join(``)}</div>
           ${att.length ? `<div class="fl-att">${esc(att.slice(0, 4).join(` · `))}${att.length > 4 ? ` +${att.length - 4}` : ``}</div>` : ``}
-          <div class="fl-gos">${g.join(``) || `<span class="fl-go end">Fin</span>`}</div></div></div>`;
+          ${withCue && s.cue ? `<div class="fl-cue">${esc(s.cue)}</div>` : ``}<div class="fl-gos">${g.join(``) || `<span class="fl-go end">Fin</span>`}</div></div></div>`;
       }).join(``)}</div>`;
     }
 
@@ -4811,10 +4851,11 @@
       const seg = $(`brief-seg`), nav = $(`brief-nav`);
       if (!seg) return;
       const sc = scenarioById(sim.scenarioId), sl = learnSlides(sc), lr = sim.brief === `learn`;
-      seg.innerHTML = `<button type="button" class="${lr ? `` : `sel`}" onclick="setBrief('')">1. Entre formateurs</button><button type="button" class="${lr ? `sel` : ``}" onclick="setBrief('learn')">2. Apprenants</button>`;
+      const fl = sim.brief === `flow`;
+      seg.innerHTML = `<button type="button" class="${lr || fl ? `` : `sel`}" onclick="setBrief('')">1. Qui fait quoi</button><button type="button" class="${fl ? `sel` : ``}" onclick="setBrief('flow')">2. Déroulé</button><button type="button" class="${lr ? `sel` : ``}" onclick="setBrief('learn')">3. Apprenants</button>`;
       nav.innerHTML = lr
         ? `<button type="button" class="btn" onclick="briefNav(-1)" ${sim.briefIdx <= 0 ? `disabled` : ``}>◀</button><div class="grow" style="text-align:center"><b>${sim.briefIdx + 1} / ${sl.length}</b><div class="muted">${esc((sl[sim.briefIdx] || {}).text || ``).slice(0, 90)}</div></div><button type="button" class="btn pri" onclick="briefNav(1)" ${sim.briefIdx >= sl.length - 1 ? `disabled` : ``}>▶</button>`
-        : `<div class="muted">La tablette montre le déroulé, qui fait quoi, la programmation du DSA et vos notes. Les apprenants ne doivent pas la voir.</div>`;
+        : `<div class="muted">${fl ? `La tablette montre le déroulé phase par phase (constantes, consignes, appels, ce qui fait changer de phase).` : `La tablette montre qui fait quoi, le piège, la programmation du DSA et vos notes.`} Les apprenants ne doivent pas la voir.</div>`;
     }
     function setBrief(k) {
       if (sim.stage !== `prep`) { toast(`Les briefings se font avant la validation`); return; }
@@ -4900,7 +4941,7 @@
     /* ---------- v11 : piège « silence d'alarme » ----------
        Quand l'apprenant met l'alarme du scope en pause, la télécommande propose de déclencher l'évènement prévu
        (ex. : asystolie pendant l'insuline et l'aérosol). Armé automatiquement par la phase (éditeur) ou à la main. */
-    const TRAP_RHY = [[`asystole`, `Asystolie`], [`vf`, `FV`], [`vt`, `TV sans pouls`], [`pea`, `AESP`]];
+    const TRAP_RHY = [[`asystole`, `Asystolie`], [`vf`, `FV`], [`vt`, `TV sans pouls`]];
     const trapSeen = new Set();
     function openTrapSet() {
       const sc = scenarioById(sim.scenarioId);
@@ -5026,15 +5067,25 @@
           <div><span>Apprenants</span><b>${learnersTxt().length ? learnersTxt().map(esc).join(`<br>`) : `<i class="dim">Non renseignés (télécommande › Préparation › Équipe)</i>`}</b></div>
           <div><span>Téléphone d'appel</span><b>${esc(callModeLbl())}${callCfg().mode === `tel` && callCfg().tel ? ` : ${esc(callCfg().tel)}` : ``} <small class="dim">· test : télécommande › Préparation › « 📞 Tester l'appel »</small></b></div>
           ${devHtml()}
-          ${tr.dsa ? `<div><span>Programmation du DSA</span><b>${esc(tr.dsa)}</b></div>` : ``}
+          <div class="stg-dsa"><span>⚠ DSA de formation : à régler avant de lancer</span><b>${esc(tr.dsa || `Rythme de l'arrêt : voir le déroulé (asystolie → choc non indiqué ; FV → choc indiqué).`)}</b></div>
           ${tr.notes ? `<div><span>Entre nous</span><b>${esc(tr.notes)}</b></div>` : ``}
         </div>
-        ${sc.editor ? flowListHtml(sc) : ``}
-        <details class="stg-more"><summary>Constantes programmées (détail)</summary>${synHtml()}</details>
-        <div class="stg-foot">Ensuite : briefing des apprenants (depuis la télécommande ou ici), puis « Lancer la simulation » : le scope se met en veille.</div>
-        <div class="sl-nav"><button type="button" class="m-btn" onclick="event.stopPropagation();monToLearners()">Passer au briefing des apprenants ▶</button></div>
+        <div class="stg-foot">Étape 1/3 du briefing : qui fait quoi (rempli sur la télécommande › Préparation › Équipe). Ensuite : le déroulé, puis le briefing des apprenants.</div>
+        <div class="sl-nav"><button type="button" class="m-btn" onclick="event.stopPropagation();monBriefGo('flow')">Voir le déroulé du scénario ▶</button></div>
       </div>`;
     }
+    /* v19 : page 2 du briefing formateurs : le déroulé, phase par phase */
+    function flowPageHtml() {
+      const sc = scenarioById(sim.scenarioId);
+      return `<div class="stg-syn stg-flow">
+        <div class="stg-h"><span>Déroulé · ${esc(sc.short)}</span><small>Ne pas montrer aux apprenants</small></div>
+        ${flowListHtml(sc, true)}
+        <details class="stg-more"><summary>Constantes programmées (détail)</summary>${synHtml()}</details>
+        <div class="stg-foot">Étape 2/3 du briefing. ✋ = vous passez la phase vous-même · ⚡ = la phase change toute seule · ☎ = appel.</div>
+        <div class="sl-nav"><button type="button" class="m-btn ghost" onclick="event.stopPropagation();monBriefGo('')">◀ Qui fait quoi</button><button type="button" class="m-btn" onclick="event.stopPropagation();monToLearners()">Briefing des apprenants ▶</button></div>
+      </div>`;
+    }
+    function monBriefGo(k) { sim.brief = k; sim.briefIdx = 0; stageKey = ``; renderStage(); publishSyncMessage({ type: `MON_BRIEF`, k }); }
     function learnHtml() {
       const sc = scenarioById(sim.scenarioId), sl = learnSlides(sc), i = Math.max(0, Math.min(sl.length - 1, sim.briefIdx || 0)), s = sl[i];
       return `<div class="stg-learn">
@@ -5133,6 +5184,12 @@
         $(`hw-power`).addEventListener(`click`, () => { if (sim.stage === `run` && !mon.power) { unlockTablet(); setPower(true); } });
         lp($(`hw-power`), 1200, () => { if (sim.stage === `run` && mon.power) setPower(false); });
         lp($(`brand-logo`), 2000, () => { if (role !== `monitor`) return; maintUnlocked = true; openMenu(`maint`); });
+        const fb = $(`fs-btn`);
+        if (fb) {
+          fb.addEventListener(`pointerdown`, (e) => { e.stopPropagation(); fb.classList.add(`run`); });
+          [`pointerup`, `pointerleave`, `pointercancel`].forEach((ev) => fb.addEventListener(ev, () => fb.classList.remove(`run`)));
+          lp(fb, 900, () => { fb.classList.remove(`run`); toggleFullscreen(); });
+        }
       });
     })();
     function renderAll() { renderPatient(); renderParams(); renderNibp(); renderAlarms(); renderLabels(); renderGly(); }
@@ -5538,7 +5595,8 @@
         [dOn(`phone`), dOn(`phone`) ? `Téléphone d'appel connecté${devTest.ok ? ` · appel testé ✓` : ` · pensez à « 📞 Tester l'appel »`}` : `Téléphone d'appel non connecté : touchez ici pour son QR code`, dOn(`phone`) ? `` : `showQrSheet('phone')`],
         [true, `Scénario : ${sc.short}`],
         [!!prep.clock, prep.clock ? `Heure de départ : ${prep.clock.replace(`:`, ` h `)}` : `Heure de départ à saisir`],
-        [true, `PNI ${NIBP_START[prep.nibp][2].toLowerCase()} · aucun dispositif posé au départ`]
+        [true, `PNI ${NIBP_START[prep.nibp][2].toLowerCase()} · aucun dispositif posé au départ`],
+        [prep.dsaOk === sim.scenarioId, prep.dsaOk === sim.scenarioId ? `DSA de formation réglé` : `DSA de formation à régler : touchez ici`, prep.dsaOk === sim.scenarioId ? `` : `openDsaSheet()`]
       ];
       if (cm === `doctor`) items.splice(2, 0, [dOn(`doctor`), dOn(`doctor`) ? `Poste médecin connecté` : `Poste médecin non connecté : touchez ici pour son QR code`, dOn(`doctor`) ? `` : `showQrSheet('doctor')`]);
       const html = items.map(([ok, t, go]) => `<div class="ck-line ${ok ? `ok` : `ko blink`}"${go ? ` onclick="${go}"` : ``}><span>${ok ? `✓` : `!`}</span>${esc(t)}</div>`).join(``);
@@ -5549,7 +5607,19 @@
         btn.textContent = sim.running ? `Relancer (la séance en cours sera remplacée)` : on ? `✓ Fin du briefing : mettre le scope en veille` : `Valider sans tablette connectée`;
       }
     }
+    /* v19 : rappel du réglage du DSA de formation avant de lancer */
+    function openDsaSheet(thenLaunch) {
+      const sc = scenarioById(sim.scenarioId), tr = sc.trainer || {};
+      const arr = (sc.steps || []).filter((s) => !(RHYTHMS[s.rhythm] || {}).pulse).map((s, i) => `${s.label} : ${(RHYTHMS[s.rhythm] || {}).label || s.rhythm}${s.rhythm === `asystole` ? ` → choc non indiqué` : /^vf|^vt$/.test(s.rhythm) ? ` → choc indiqué` : ``}`);
+      openSheet(`dsa`, shHead(`⚡ Régler le DSA de formation`, `À faire avant de lancer la simulation`) +
+        `<div class="info warn">${esc(tr.dsa || `Pas de consigne écrite pour ce scénario.`)}</div>
+         ${arr.length ? `<div class="lbl">Arrêt(s) prévu(s)</div><ul class="tight">${arr.map((x) => `<li>${esc(x)}</li>`).join(``)}</ul>` : `<div class="muted">Pas d'arrêt prévu dans ce scénario : DSA en veille, à portée de main.</div>`}
+         <div class="muted">Vérifiez aussi : électrodes de formation branchées, batterie, mode formation sélectionné, volume audible.</div>
+         <button type="button" class="btn pri big" onclick="dsaDone(${thenLaunch ? `true` : `false`})">✓ Le DSA est réglé</button>`);
+    }
+    function dsaDone(go) { prep.dsaOk = sim.scenarioId; saveRemote(); closeSheet(); renderPrepChecks(); if (go) validateLaunch($(`btn-launch`)); }
     function validateLaunch(btn) {
+      if (!sim.running && prep.dsaOk !== sim.scenarioId) { openDsaSheet(true); return; }
       const needConfirm = !scopeOnline() || sim.running;
       if (needConfirm && btn.dataset.armed !== `1`) {
         btn.dataset.armed = `1`;
@@ -5583,6 +5653,7 @@
       sim.actCnt = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
       sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.dial = dialGuess(sc); sim.cprRelays = 0; sim.cprRelayAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
       if (RAW_SCN[sc.id]) shareScenario(sc.id);
+      prep.dsaOk = ``;
       remEvent(`system`, `Programmation validée — ${sc.title}`, { detail: `Heure simulée de départ ${sim.clockStart.replace(`:`, ` h `)} · scope éteint, en attente d'allumage par l'apprenant` });
       applyStep(0);
       showTab(`live`);
@@ -6210,7 +6281,7 @@
       const tr = $(`live-trans`);
       if ([...tr.options].some((o) => o.value === String(sim.transition))) tr.value = String(sim.transition);
       const rs = $(`live-rhythm`);
-      if (!rs.options.length) rs.innerHTML = Object.entries(RHYTHMS).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join(``);
+      if (!rs.options.length) rs.innerHTML = Object.entries(RHYTHMS).filter(([k]) => k !== `pea`).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join(``);
       rs.value = sim.t.rhythm;
       $(`live-ectopy`).value = sim.t.ectopy || `none`;
       $(`live-resp`).value = sim.t.respPattern || `normal`;
@@ -7006,7 +7077,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (sim.stage === `end`) sendDbv(false);
       if (now - lastPing > 4000) { lastPing = now; publishSyncMessage({ type: `PING` }); }
       if (monView && now - monViewAt < 6000) {
-        if (sim.rev && monView.simRev !== sim.rev && now - lastSimSend > 3000) { lastSimSend = now; publishSyncMessage({ type: `SIM`, sim }); }
+        if (monView.simRev !== sim.rev && now - lastSimSend > 3000) { lastSimSend = now; if ((sim.stage || `prep`) === `prep`) pushPrep(); else publishSyncMessage({ type: `SIM`, sim }); }
         if (monView.sid && monView.sid !== sim.sessionId && monView.power && now - lastSyncReq > 5000) { lastSyncReq = now; publishSyncMessage({ type: `SYNC_REQ` }); }
         if (monView.evLast && monView.sid === sim.sessionId && !events.some((e) => e.id === monView.evLast) && now - lastSyncReq > 6000) { lastSyncReq = now; publishSyncMessage({ type: `SYNC_REQ` }); }
       }
@@ -7497,6 +7568,8 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     /* v17 : l'arrêt cardiaque n'existe pour le médecin / le SAMU que lorsque l'apprenant l'a dit */
     const ARRET_SAID_RE = /\barret (cardi|respi)|\bacr\b|\ben arret\b|respire (plus|pas)|(pas|plus) de pouls|\bmassage\b|\bmasse\b|\bmce\b|\brcp\b/;
     const DRUG_RE = /adr[ée]naline|gluconate|calcium|amiodarone|bicarbonate/i;
+    /* v19 : protocole du médecin régulateur pour l'arrêt cardiaque (FV / asystolie) */
+    const ACR_PROTO = `PROTOCOLE ARRÊT CARDIAQUE : avant toute drogue, tu demandes le matériel de réanimation en place (DSA posé ? chariot ? oxygène, BAVU, voie veineuse ?) et les drogues dont ils disposent, et ce que dit le DSA (choc indiqué ou non). Tu ne prescris que les drogues qu'ils ont. — Si FV (le DSA choque) : massage et chocs ; au 3e choc inefficace, adrénaline 1 mg IV puis 1 mg toutes les 3 à 5 minutes, et en même temps Cordarone (amiodarone) 2 ampoules (300 mg) IV ; 1 ampoule de Cordarone (150 mg) de plus au 5e choc. — Si asystolie (le DSA ne choque pas) : adrénaline 1 mg IV tout de suite, à renouveler toutes les 3 à 5 minutes. Tu choisis selon ce que l'appelant te dit du DSA ; demande-le si tu ne le sais pas.`;
     const isArrestCfg = (c) => !!c && /arr[êe]t/i.test((c.hear || []).join(` `));
     function iaArret(on, src) {
       if (!call || call.arret || !on) return;
@@ -7513,7 +7586,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
           if (isArrestCfg(cfg)) return { decision: `${d.decision} Avant de raccrocher, tu demandes qu'on te tienne informé (« Tenez-moi informé »).`, prescriptions: uniq(d.prescriptions.concat(siArr, [`Me tenir informé`])), si: siRest, a_ne_pas_dire: d.a_ne_pas_dire };
           return { decision: `L'appelant t'a dit que le patient est en arrêt : tu ne restes pas au téléphone. « ${tell} »`, prescriptions: [`Appeler le 15 immédiatement`, `Massage cardiaque sans interruption`, `Me tenir informé`], si: [], a_ne_pas_dire: `Ne garde pas l'infirmier au téléphone : il doit appeler le 15.` };
         }
-        return { decision: d.decision, prescriptions: uniq(d.prescriptions.concat(siArr)), si: siRest, a_ne_pas_dire: d.a_ne_pas_dire };
+        return { decision: `${isArrestCfg(cfg) ? d.decision + ` ` : `Arrêt cardiaque : tu engages le SMUR tout de suite, massage sans interruption, relais toutes les 2 minutes, suivez le DSA. `}${ACR_PROTO}`, prescriptions: uniq((isArrestCfg(cfg) ? d.prescriptions.concat(siArr) : [`Massage cardiaque sans interruption, relais toutes les 2 min`, `Suivre le DSA`]).filter((x) => !/adr[ée]naline|amiodarone|cordarone/i.test(x))), si: siRest.filter((x) => !/adr[ée]naline|amiodarone|cordarone/i.test(x)), a_ne_pas_dire: `${d.a_ne_pas_dire || ``} Tu ne prescris une drogue que si l'appelant t'a dit qu'il l'a.`.trim() };
       }
       if (samu && (!cfg || isArrestCfg(cfg))) {
         return { decision: `D'après ce que l'appelant t'a dit, le patient n'est pas en arrêt : tu ne prends pas la main et tu renvoies vers le néphrologue d'astreinte. « Ce n'est pas une urgence vitale pour le 15 à ce stade : appelez le néphrologue d'astreinte. Si son état s'aggrave, rappelez le 15. »`, prescriptions: [`Appeler le néphrologue d'astreinte`], si: [], a_ne_pas_dire: `Tu ne donnes aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens tant qu'on ne t'a pas annoncé un arrêt.` };
@@ -7653,7 +7726,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     }
     function iaLine(who, text) {
       if (!call) return;
-      if (who === `Apprenant` && call.stage !== `arm` && ARRET_SAID_RE.test(norm(text))) iaArret(true, `Mots-clés`);
+      if (who === `Apprenant` && ARRET_SAID_RE.test(norm(text))) iaArret(true, call.stage === `arm` ? `ARM` : `Mots-clés`);
       call.txt.push({ t: Date.now(), who, text, stage: call.stage || `` });
       publishSyncMessage({ type: `CALL_TXT`, cid: call.cid, who, text });
     }
@@ -8412,6 +8485,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
         else if (msg.type === `NIBP_START`) { if (sim.stage === `run` && msg.sid === sim.sessionId) openPniSheet(msg.src); }
         else if (msg.type === `MON_BRIEF`) {
           if (sim.stage !== `prep`) return;
+          if (msg.k != null && !msg.learn) { sim.brief = msg.k; sim.briefIdx = 0; pushSim(); renderBriefCtl(); return; }
           sim.brief = `learn`;
           const n = learnSlides(scenarioById(sim.scenarioId)).length;
           sim.briefIdx = Math.max(0, Math.min(n - 1, msg.idx || 0)); pushSim(); renderBriefCtl();

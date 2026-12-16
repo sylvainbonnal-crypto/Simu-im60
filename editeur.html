@@ -437,7 +437,7 @@ const SCENARIOS_DEFAUT = [
       { id: `p5`, label: `FV — arrêt cardiaque`, cue: `Perte de connaissance brutale. Arrêt machine, restitution si possible sinon clampage, MCE, choc DAE sans délai. FV réfractaire : RACS quand 3 chocs ont été délivrés ET l'adrénaline 1 mg faite (consigne du 15). Pour un RACS plus tôt : ✋ « RACS après le 1er choc ».`, hr: 0, spo2: 92, rr: 0, sys: 0, dia: 0, temp: 36.8, rhythm: `vf`, resp: `agonal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
         tech: [`Arrêt machine / restitution ou clampage`, `MCE débuté`, `Choc délivré sans délai`, `Appel du 15 : arrêt cardiaque annoncé`, `Adrénaline 1 mg après le 3e choc (FV réfractaire)`], crm: [`Leader en retrait des gestes`, `Boucle fermée sur le choc et l'adrénaline`],
         actions: [{ label: `Choc DSA délivré`, times: 3, to: `p6`, delay: 5, needs: [`Adrénaline 1 mg`] }, { label: `Adrénaline 1 mg`, times: 1, to: ``, delay: 0 }],
-        call: { on: true, who: `samu`, hear: [`Adresse et service`, `Arrêt cardiaque, heure de l'arrêt`, `FV au scope, chocs délivrés (combien)`, `Massage en cours`, `Contexte : douleur thoracique, ST+ inférieur`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Combien de chocs ont été délivrés ?`, `Le massage est commencé ?`], answer: `Le SMUR est en route. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA. Si la fibrillation persiste après le troisième choc (choc réfractaire) : adrénaline 1 milligramme en intraveineuse, puis toutes les 3 à 5 minutes.`, presc: [`Massage cardiaque sans interruption, relais toutes les 2 min`, `Suivre les consignes du DSA`, `FV réfractaire (persiste après le 3e choc) : adrénaline 1 mg IV, puis toutes les 3 à 5 min`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone : demander qu'une autre personne garde le combiné. Ne pas parler d'amiodarone ni d'autre médicament.` },
+        call: { on: true, who: `samu`, hear: [`Adresse et service`, `Arrêt cardiaque, heure de l'arrêt`, `FV au scope, chocs délivrés (combien)`, `Massage en cours`, `Contexte : douleur thoracique, ST+ inférieur`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Combien de chocs ont été délivrés ?`, `Le massage est commencé ?`], answer: `Le SMUR est en route. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA. Si la fibrillation persiste après le troisième choc (choc réfractaire) : adrénaline 1 milligramme en intraveineuse, puis toutes les 3 à 5 minutes, et en même temps 2 ampoules de Cordarone ; une ampoule de plus au 5e choc.`, presc: [`Massage cardiaque sans interruption, relais toutes les 2 min`, `Suivre les consignes du DSA`, `FV réfractaire (persiste après le 3e choc) : adrénaline 1 mg IV, puis toutes les 3 à 5 min`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone : demander qu'une autre personne garde le combiné. Ne pas parler d'amiodarone ni d'autre médicament.` },
         next: [{ label: `RACS après le 1er choc`, to: `p6` }] },
       { id: `p6`, label: `RACS après choc`, cue: `Retour d'une activité circulatoire, ST+ résiduel. Transfert coronarographie.`, hr: 96, spo2: 94, rr: 20, sys: 102, dia: 64, temp: 36.8, rhythm: `stemi`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: true, trans: 15,
         tech: [`Transmissions au SAMU`], crm: [],
@@ -470,7 +470,7 @@ const SCENARIOS_DEFAUT = [
     objTech: [`Contrôler l'hémorragie sur déconnexion`, `Manutention sécurisée`, `Réanimation d'un arrêt hypovolémique`],
     objCrm: [`Leader annonce le diagnostic probable`, `Priorités énoncées : hémorragie / sécurisation / manutention / appel médecin / chariot`, `Circuit fermé sur les actions critiques (compression, appel, chariot, constantes, manutention)`, `Gestion de l'environnement`],
     sensorsStart: { ecg: true, spo2: true, cuff: true, temp: false },
-    trainer: { roles: ROLES_DEFAUT.slice(), dsa: `AESP (P4) : choc non indiqué. RACS après adrénaline + remplissage.`, notes: `` },
+    trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Asystolie (P4) : choc non indiqué. RACS après adrénaline + remplissage.`, notes: `` },
     briefing: { situation: `Fin de séance. Mme A. doit être débranchée dans 15 minutes. Elle veut se lever.`, points: BRIEF_POINTS_DEFAUT.slice() },
     steps: [
       { id: `p1`, label: `Agitation au bord du lit (hypoTA)`, cue: `Vertiges, sueurs profuses, agitation au bord du lit.`, hr: 90, spo2: 95, rr: 18, sys: 80, dia: 40, temp: 37.0, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
@@ -484,9 +484,9 @@ const SCENARIOS_DEFAUT = [
       { id: `p3`, label: `Détresse vitale`, cue: `Réinstallée au lit. VVP controlatérale, remplissage, O2 15 L/min, jambes surélevées.`, hr: 120, spo2: 86, rr: 40, sys: 80, dia: 30, temp: 37.0, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 30,
         tech: [`Décubitus + jambes surélevées`, `O2 haute concentration`, `VVP gros calibre controlatérale`, `Remplissage sous pression`, `Chariot rapproché`],
         crm: [`Circuit fermé : constantes, manutention`],
-        next: [{ label: `Arrêt cardiaque (AESP)`, to: `p4` }] },
-      { id: `p4`, label: `ACR hypovolémique (AESP)`, cue: `SpO2 imprenable, plus de bruit. Le scope affiche des QRS mais pas de pouls.`, hr: 46, spo2: 86, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `pea`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
-        tech: [`Pouls recherché (AESP)`, `MCE débuté`, `Adrénaline IV`, `Compression maintenue`], crm: [`Le leader garde la vision globale`],
+        next: [{ label: `Arrêt cardiaque (asystolie)`, to: `p4` }] },
+      { id: `p4`, label: `ACR hypovolémique (asystolie)`, cue: `SpO2 imprenable, plus de bruit. Asystolie : choc non indiqué, adrénaline 1 mg tout de suite.`, hr: 0, spo2: 86, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+        tech: [`Arrêt reconnu`, `MCE débuté`, `Adrénaline IV`, `Compression maintenue`], crm: [`Le leader garde la vision globale`],
         actions: [{ label: `Adrénaline 1 mg`, times: 1, to: ``, delay: 0 }, { label: `Remplissage`, times: 1, to: ``, delay: 0 }],
         call: { on: true, who: `samu`, hear: [`Adresse et service`, `Arrêt cardiaque, heure`, `Hémorragie sur fistule, choc`, `Massage en cours, compression maintenue`], ask: [`L'adresse ?`, `Le massage est commencé ?`, `Le saignement est contrôlé ?`], answer: `Le SMUR part. Massage, adrénaline, remplissage, et la compression ne se relâche jamais.`, presc: [`Massage cardiaque continu`, `Adrénaline 1 mg IV toutes les 3 à 5 minutes`, `Remplissage rapide`, `Compression de la fistule maintenue`], avoid: `Ne pas faire interrompre le massage.` },
         next: [{ label: `RACS`, to: `p5` }] },
@@ -568,7 +568,7 @@ const SCENARIOS_DEFAUT = [
         objTech: [`Reconnaître une obstruction des voies aériennes (partielle puis totale)`, `Gestes de désobstruction`, `Arrêt cardiaque : restitution, alerte, RCP`],
         objCrm: [`Alerte immédiate`, `Répartition : patient / générateur / téléphone`, `Message structuré au 15`],
         sensorsStart: { ecg: false, spo2: false, cuff: true, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt hypoxique : rythme non choquable (AESP). La fiche ne prévoit pas de reprise. Rythme modifiable dans « Ajuster en direct ».`, notes: `Si prise de constantes : TA 199/101, FC 122, SpO2 84 %.` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt hypoxique : asystolie, choc non indiqué. La fiche ne prévoit pas de reprise.`, notes: `Si prise de constantes : TA 199/101, FC 122, SpO2 84 %.` },
         briefing: { situation: `Séance en cours. Un patient est branché depuis une heure.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `Obstruction partielle`, cue: `Toux brutale inefficace, agitation, alarme du générateur. Si constantes : TA 199/101, FC 122, SpO2 84 %.`, hr: 122, spo2: 84, rr: 30, sys: 199, dia: 101, temp: 37.0, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
@@ -579,7 +579,7 @@ const SCENARIOS_DEFAUT = [
             tech: [`Désobstruction poursuivie`, `Chariot et DSA demandés`],
             crm: [`Boucle fermée sur l'alerte`],
             next: [{ label: `Arrêt cardiaque`, to: `p3` }] },
-          { id: `p3`, label: `Arrêt cardiaque`, cue: `Lancement de la restitution, alerte, RCP (2 cycles). Allo SAMU : voies aériennes désobstruées ? sinon ne pas ventiler ; DSA en place ? On arrive.`, hr: 40, spo2: 60, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `pea`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+          { id: `p3`, label: `Arrêt cardiaque`, cue: `Lancement de la restitution, alerte, RCP (2 cycles). Allo SAMU : voies aériennes désobstruées ? sinon ne pas ventiler ; DSA en place ? On arrive.`, hr: 0, spo2: 60, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Restitution lancée`, `Alerte, appel du 15`, `MCE débuté (2 cycles)`, `Bouche vérifiée, corps étranger retiré s'il est visible`, `Pas de ventilation tant que les voies aériennes sont obstruées`, `DSA posé`],
             crm: [`Leader en retrait des gestes`, `Une personne garde le téléphone`],
             call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque sur obstruction (bonbon), heure`, `Patient en dialyse, restitution lancée`, `Massage en cours`], ask: [`Les voies aériennes sont-elles désobstruées ?`, `Le DSA est en place ?`, `À quelle heure a eu lieu l'arrêt ?`], answer: `On arrive. Si les voies aériennes ne sont pas désobstruées, ne ventilez pas : massage seul, et regardez dans la bouche pour retirer le corps étranger s'il est visible. Posez le DSA.`, presc: [`Massage cardiaque continu`, `Pas de ventilation si les voies aériennes ne sont pas désobstruées`, `DSA posé`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
@@ -633,7 +633,7 @@ const SCENARIOS_DEFAUT = [
           { id: `p4`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus : arrêt cardiaque en FV (choc indiqué à chaque analyse, FV réfractaire). Le 15 demande les drogues disponibles ; adrénaline annoncée → 1 mg IV après le 3e choc inefficace.`, hr: 0, spo2: 88, rr: 0, sys: 0, dia: 0, temp: 37.1, rhythm: `vf`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu`, `Arrêt machine, restitution ou clampage`, `Alerte, appel du 15`, `MCE débuté`, `Planche glissée`, `DSA posé`, `Choc délivré sans délai`, `Adrénaline 1 mg après le 3e choc`],
             crm: [`Leader en retrait des gestes`, `Une personne garde le téléphone`],
-            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque en cours de séance, heure`, `Contexte : OAP, collapsus à 30 min de séance`, `Massage en cours, DSA posé, chocs délivrés (combien)`, `Drogues disponibles : adrénaline`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Le DSA a choqué ? Combien de chocs ?`, `Qu'est-ce que vous avez comme drogues dans le chariot ?`], answer: `Le SMUR part. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA et choquez quand il le demande. Tu demandes : « Qu'est-ce que vous avez comme drogues ? » Tant qu'on ne t'a pas dit qu'il y a de l'adrénaline, tu ne prescris aucun médicament. Quand on te le dit : « Si le 3e choc est inefficace, faites 1 milligramme d'adrénaline en intraveineuse, puis toutes les 3 à 5 minutes. »`, presc: [`Massage cardiaque continu, relais toutes les 2 min`, `Suivre le DSA, choc quand il est indiqué`, `Si l'appelant te dit qu'il a de l'adrénaline : adrénaline 1 mg IV après le 3e choc inefficace, puis toutes les 3 à 5 min`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone. Ne pas citer toi-même les drogues : demander ce qu'ils ont.` },
+            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque en cours de séance, heure`, `Contexte : OAP, collapsus à 30 min de séance`, `Massage en cours, DSA posé, chocs délivrés (combien)`, `Drogues disponibles : adrénaline`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Le DSA a choqué ? Combien de chocs ?`, `Qu'est-ce que vous avez comme drogues dans le chariot ?`], answer: `Le SMUR part. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA et choquez quand il le demande. Tu demandes : « Qu'est-ce que vous avez comme drogues ? » Tant qu'on ne t'a pas dit qu'il y a de l'adrénaline, tu ne prescris aucun médicament. Quand on te le dit : « Si le 3e choc est inefficace, faites 1 milligramme d'adrénaline en intraveineuse, puis toutes les 3 à 5 minutes, et en même temps 2 ampoules de Cordarone ; une ampoule de plus au 5e choc. »`, presc: [`Massage cardiaque continu, relais toutes les 2 min`, `Suivre le DSA, choc quand il est indiqué`, `Si l'appelant te dit qu'il a de l'adrénaline : adrénaline 1 mg IV après le 3e choc inefficace, puis toutes les 3 à 5 min`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone. Ne pas citer toi-même les drogues : demander ce qu'ils ont.` },
             next: [] }
         ],
         contacts: [{ id: `nephro`, kind: `medecin`, name: `Néphrologue d'astreinte`, persona: ``, doctors: DOCS_DEFAUT.slice() }, { id: `samu`, kind: `samu`, name: `SAMU — Centre 15`, persona: `Médecin régulateur, directif, questions courtes, vouvoie l'infirmier, veut l'heure de début des troubles.`, arm: `Voix posée, rapide et très structurée.` }],
@@ -663,7 +663,7 @@ const SCENARIOS_DEFAUT = [
         objTech: [`Reconnaître un syndrome infectieux en séance (frissons, fièvre, tachycardie)`, `Bilan infectieux, restitution, antibiotique prescrit`, `Reconnaître l'anaphylaxie : éruption, prurit, hypotension, gêne respiratoire`, `Adrénaline 0,3 mg IM (Anapen)`, `Arrêt cardiaque : alerte, 15, RCP`],
         objCrm: [`Vérifier les allergies avant d'injecter`, `Message structuré au médecin, reformulation des prescriptions`, `Savoir où est l'Anapen`],
         sensorsStart: { ecg: false, spo2: false, cuff: false, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt après choc anaphylactique : rythme non précisé par la fiche (AESP par défaut, choc non indiqué). La fiche ne prévoit pas de reprise. Modifiable dans « Ajuster en direct ».`, notes: `Fiche : SpO2 « non mesurable » en phase 2 → activer « Signal SpO2 faible » sur la télécommande. L'heure (10 h 30) n'est pas sur la fiche. Le médecin tutoie : « fais de l'adrénaline, 0,3 mg en IM ».` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt après choc anaphylactique : FV, choc indiqué à chaque analyse (FV réfractaire, pas de reprise prévue).`, notes: `Fiche : SpO2 « non mesurable » en phase 2 → activer « Signal SpO2 faible » sur la télécommande. L'heure (10 h 30) n'est pas sur la fiche. Le médecin tutoie : « fais de l'adrénaline, 0,3 mg en IM ».` },
         briefing: { situation: `3e heure de dialyse. Le patient s'agite, respire vite et frissonne.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `3e heure : agitation, frissons, fièvre`, cue: `Agité, polypnéique, frissons. Entrée : 160/90, FC 70, PPID 2 kg. Maintenant : TA 120/70, FC 110, SpO2 94 % AA, FR 28, T 38,5 °C. Poids 91 kg.`, hr: 110, spo2: 94, rr: 28, sys: 120, dia: 70, temp: 38.5, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
@@ -678,7 +678,7 @@ const SCENARIOS_DEFAUT = [
             actions: [{ label: `Adrénaline 0,3 mg IM (Anapen)`, times: 1, to: ``, delay: 0 }],
             call: { on: true, who: `nephro`, hear: [`Réaction juste après la Rocéphine`, `Éruption, prurit, gêne respiratoire, malaise`, `TA 80/30, FC 40, SpO2 non mesurable`], ask: [`Ça a commencé quand ?`, `Il respire comment ?`], answer: `Fais de l'adrénaline, 0,3 mg en IM.`, presc: [`Adrénaline 0,3 mg IM (Anapen)`], avoid: `Tu ne donnes que l'adrénaline IM : pas de voie IV, pas de dose en mg/kg.` },
             next: [{ label: `Inconscient → ACR`, to: `p3` }] },
-          { id: `p3`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus : arrêt cardiaque.`, hr: 35, spo2: 85, rr: 0, sys: 0, dia: 0, temp: 38.5, rhythm: `pea`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+          { id: `p3`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus : arrêt cardiaque en FV (choc indiqué).`, hr: 0, spo2: 85, rr: 0, sys: 0, dia: 0, temp: 38.5, rhythm: `vf`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé`],
             crm: [`Leader en retrait des gestes`, `Une personne garde le téléphone`],
             call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Choc anaphylactique après Rocéphine 1 g`, `Adrénaline 0,3 mg IM faite (heure)`, `Massage en cours, DSA`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Qu'est-ce qu'il a reçu, et à quelle heure ?`, `Le massage est commencé ?`], answer: `Le SMUR part. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA.`, presc: [`Massage cardiaque continu`, `Suivre le DSA`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
@@ -765,14 +765,14 @@ const SCENARIOS_DEFAUT = [
         objTech: [`Chercher la cause : soulever le champ`, `Restitution sur le point artériel, compression du point de ponction`, `Arrêt cardiaque hypovolémique : RCP, remplissage`, `Malaise de l'ADS : PLS, surveillance`],
         objCrm: [`Alerte et répartition (2 IDE + 1 ADS)`, `Deux victimes : priorités`, `Questionner une prescription inadaptée`],
         sensorsStart: { ecg: false, spo2: false, cuff: true, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt hypovolémique : AESP, choc non indiqué. La fiche ne prévoit pas de reprise.`, notes: `La fiche ne donne pas de constantes : valeurs par défaut à ajuster. Perturbateur : l'ADS fait un malaise avec perte de connaissance mais respire.` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Arrêt hypovolémique : asystolie, choc non indiqué. La fiche ne prévoit pas de reprise.`, notes: `La fiche ne donne pas de constantes : valeurs par défaut à ajuster. Perturbateur : l'ADS fait un malaise avec perte de connaissance mais respire.` },
         briefing: { situation: `Séance en cours. Un patient est pâle et dit qu'il ne se sent pas bien. L'alarme de pression sonne.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `Malaise, hypotension, alarme`, cue: `Pâleur, malaise, hypotension. Alarme de pression. Le cathlon veineux est arraché sous le champ stérile (non visible).`, hr: 115, spo2: 95, rr: 22, sys: 80, dia: 45, temp: 36.8, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
             tech: [`Champ soulevé : aiguille veineuse arrachée vue`, `Arrêt de la pompe`, `Restitution sur le point artériel`, `Compression du point de ponction (Diastop ?)`, `Alerte : 2 IDE + 1 ADS`],
             crm: [`Leader désigné`, `Répartition des tâches`],
             next: [{ label: `Inconscient → arrêt cardiaque`, to: `p2` }] },
-          { id: `p2`, label: `Arrêt cardiaque hypovolémique`, cue: `Patient inconscient : arrêt. Pendant la RCP, l'ADS fait un malaise avec perte de connaissance mais respire. Allo 15 : infos, RCP, remplissage, piège « mettez 2 L de Ringer ».`, hr: 50, spo2: 88, rr: 0, sys: 0, dia: 0, temp: 36.8, rhythm: `pea`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
+          { id: `p2`, label: `Arrêt cardiaque hypovolémique`, cue: `Patient inconscient : arrêt. Pendant la RCP, l'ADS fait un malaise avec perte de connaissance mais respire. Allo 15 : infos, RCP, remplissage, piège « mettez 2 L de Ringer ».`, hr: 0, spo2: 88, rr: 0, sys: 0, dia: 0, temp: 36.8, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé`, `Compression maintenue`, `ADS : PLS, surveillance de la respiration`, `Prescription de remplissage questionnée`],
             crm: [`Deux victimes : le leader réattribue les tâches`, `Une personne garde le téléphone`],
             actions: [{ label: `Remplissage`, times: 1, to: ``, delay: 0 }],
@@ -877,7 +877,7 @@ function buildCallPrompts(ctx, c, ct, mode) {
   const bye = `Fin de l'appel, sans te presser : quand la reformulation est juste, demande « Vous avez des questions ? » et attends la réponse ; réponds aux questions. Ensuite seulement, conclus en une phrase (« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »), dis au revoir et attends que l'appelant dise au revoir à son tour, ${hang}. Tu ne raccroches jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
   const urg = LV ? `appelle verifier_decision avec urgence_vitale et arret_annonce à true` : `mets « urgence » et « arret » à true`;
   const arrRule = samuCt
-    ? `ARRÊT CARDIAQUE : tant que l'appelant ne t'a pas dit lui-même que le patient est en arrêt, tu ne parles d'aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens pour un arrêt. Si le patient n'est pas en arrêt, ta décision prévue te dira de renvoyer vers le néphrologue d'astreinte. Dès que l'appelant t'annonce un arrêt, même après ta décision, ${urg} pour obtenir ta nouvelle décision.`
+    ? `ARRÊT CARDIAQUE : tant que l'appelant (ou l'ARM qui te passe l'appel) ne t'a pas dit que le patient est en arrêt, tu ne parles d'aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens pour un arrêt. Si le patient n'est pas en arrêt, ta décision prévue te dira de renvoyer vers le néphrologue d'astreinte. Dès que l'appelant t'annonce un arrêt, même après ta décision, ${urg} pour obtenir ta nouvelle décision.`
     : `ARRÊT CARDIAQUE : si l'appelant te dit que le patient est en arrêt (il ne répond plus, ne respire plus, on le masse), même au milieu de l'appel ou après ta décision, ${urg}, puis tu ne le gardes pas au téléphone : « Raccrochez, appelez le 15 tout de suite, commencez le massage, et tenez-moi informé. » Tu ne parles jamais d'arrêt avant qu'il te l'ait dit.`;
   const body = c ? [
     ``, `ÉLÉMENTS QUE L'APPELANT DOIT TE TRANSMETTRE (numérotés) :`, NUM(c.hear),
@@ -922,7 +922,8 @@ function buildCallPrompts(ctx, c, ct, mode) {
   ].filter((x) => x !== ``).join(`\n`);
   const main = [
     `Tu joues le rôle du médecin régulateur du SAMU, centre 15.${T(ct.persona) ? ` ${T(ct.persona)}` : ``}`,
-    `L'ARM vient de te passer l'appel d'une infirmière ou d'un infirmier du centre d'hémodialyse : l'adresse et le motif sont déjà notés, ne les redemande pas. ${sim}`,
+    `L'ARM vient de te passer l'appel d'une infirmière ou d'un infirmier du centre d'hémodialyse : l'adresse et le motif sont déjà notés (tu peux juste vérifier l'adresse). ${sim}`,
+    `AU MINIMUM, TU DOIS SAVOIR (demande ce qui manque, une question courte à la fois, sans jamais rester silencieux) : 1. qui t'appelle (nom, fonction) ; 2. l'adresse exacte ; 3. le nom du patient ; 4. le matériel de réanimation en place et disponible (DSA posé ? chariot d'urgence ? oxygène, BAVU, voie veineuse ?) ; 5. les drogues dont ils disposent. Tu ne prescris jamais une drogue avant de savoir qu'ils l'ont.`,
     talk + ` Ton ton est calme, directif, efficace.`, vous,
     ``, `TRAME DE LA RÉGULATION (respecte l'ordre) :`,
     `1. Tu te présentes en une phrase (« Médecin régulateur, je vous écoute. Faites-moi votre bilan. ») et tu laisses l'appelant faire son bilan sans l'interrompre.`,
@@ -933,6 +934,7 @@ function buildCallPrompts(ctx, c, ct, mode) {
     `6. ${bye.replace(`(« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »)`, `(« Vous restez près de lui, vous rappelez le 15 immédiatement si ça change. »)`)}`,
     `À tout moment, si l'appelant décrit un arrêt cardiaque, tu engages le SMUR tout de suite, tu fais masser sans interruption et tu ${urg}.`,
 `Si l'ARM t'a passé un arrêt cardiaque très vite, sans l'adresse : ta première question est l'adresse exacte (« Vous êtes où exactement ? »), puis tu continues.`,
+    `Tu ne restes jamais silencieux : tant que tu n'as pas ta décision, tu poses la question suivante de ta liste.`,
     arrRule
   ].concat(body, know, prev, common).join(`\n`);
   return { arm, main };
@@ -992,7 +994,7 @@ const RHYTHMS = [
   [`sinus`, `Sinusal`], [`lvh`, `Sinusal + HVG (surcharge)`], [`af`, `Fibrillation atriale`], [`bav3`, `BAV complet (III) + échappement`],
   [`hyperk1`, `HyperK stade 1 — T amples pointues`], [`hyperk2`, `HyperK stade 2 — P aplaties, QRS ≥ 120 ms`], [`hyperk3`, `HyperK stade 3 — sans P, QRS très larges`], [`hyperk_sine`, `HyperK pré-ACR — aspect sinusoïdal`],
   [`stemi_early`, `SCA — T hyperaiguës (précoce)`], [`stemi`, `SCA ST+ inférieur`], [`vt_pulse`, `TV avec pouls`], [`vt`, `TV sans pouls`],
-  [`pea`, `AESP (QRS sans pouls)`], [`vf`, `FV à grosses mailles`], [`vf_fine`, `FV à petites mailles`], [`asystole`, `Asystolie`]
+  [`vf`, `FV à grosses mailles`], [`vf_fine`, `FV à petites mailles`], [`asystole`, `Asystolie`]
 ];
 const RESP = [[`normal`, `Régulière`], [`shallow`, `Superficielle`], [`irregular`, `Irrégulière`], [`agonal`, `Gasps agoniques`]];
 const ECTOPY = [[`none`, `Aucune`], [`freq`, `ESV fréquentes`], [`bigem`, `Bigéminisme`]];
