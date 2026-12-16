@@ -175,10 +175,29 @@
 </style>
 <style>/* 12/12 · bandeau du haut entre le bouton plein écran ⛶ (à gauche) et le logo ATIR (à droite) */
 header.top{padding-left:62px!important;padding-right:62px!important}</style>
+<style>/* v15 : mode simple */
+body.simple .adv { display: none !important; }
+body.simple .tabs { display: none; }
+#btn-mode { border-color: #39505f; background: #1c2f3c; color: #fff; }
+.s-intro { background: var(--acc-2); border: 1px solid #b5dada; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; font-size: 14px; }
+.s-ph { border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 12px; overflow: hidden; }
+.s-ph .phase-head input[type=text] { font-size: 16px; }
+.s-ph .body { padding: 14px; display: grid; gap: 12px; }
+.s-vit { display: grid; grid-template-columns: repeat(5, minmax(70px, 1fr)) minmax(180px, 2fr); gap: 8px; align-items: end; }
+.s-vit .vit input { font-size: 20px; }
+.s-vit select { height: 46px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 16px; padding: 5px 12px; font-size: 13.5px; cursor: pointer; }
+.chip.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.s-next { font-size: 13px; color: var(--ink-2); }
+.s-adv { font-size: 12.5px; color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 6px 10px; }
+@media (max-width: 900px) { .s-vit { grid-template-columns: repeat(3, 1fr); } .s-vit .f { grid-column: 1 / -1; } }
+</style>
 </head>
 <body>
 <header class="top">
   <h1>Éditeur de scénarios · iM60</h1>
+  <button class="btn sm" type="button" id="btn-mode" onclick="toggleMode()">⚙ Mode complet</button>
   <span class="sp"></span>
   <label for="pin">Code de salon</label>
   <input id="pin" class="pin" type="text" inputmode="numeric" maxlength="4" value="1234">
@@ -197,20 +216,21 @@ header.top{padding-left:62px!important;padding-right:62px!important}</style>
       <button class="btn" type="button" onclick="duplicateScenario()">Dupliquer</button>
       <button class="btn" type="button" onclick="document.getElementById('file-open').click()">Ouvrir un fichier</button>
       <button class="btn" type="button" onclick="saveFile()">Enregistrer le fichier</button>
-      <button class="btn" type="button" onclick="saveAll()">Tout enregistrer</button>
+      <button class="btn adv" type="button" onclick="saveAll()">Tout enregistrer</button>
       <button class="btn danger" type="button" onclick="deleteScenario()">Supprimer</button>
-      <button class="btn" type="button" id="btn-orig" onclick="resetToDefault()" style="grid-column:1/-1">↺ Reprendre la version d'origine</button>
+      <button class="btn adv" type="button" id="btn-orig" onclick="resetToDefault()" style="grid-column:1/-1">↺ Reprendre la version d'origine</button>
     </div>
     <input type="file" id="file-open" accept=".json,application/json" class="hidden" onchange="openFile(this)">
     <p class="hint">Tout est gardé automatiquement dans ce navigateur. « Enregistrer le fichier » crée une sauvegarde à garder ou à partager avec un collègue.</p>
-    <h2>Tableau Google</h2>
+    <div class="adv"><h2>Tableau Google</h2>
     <p class="hint" id="gs-etat">…</p>
     <div class="aside-actions"><button class="btn" type="button" id="gs-now" onclick="gsSync(true)" style="grid-column:1/-1">⟳ Synchroniser maintenant</button>
       <button class="btn hidden" type="button" id="gs-avant" onclick="gsAvant()" style="grid-column:1/-1">Récupérer la version d'avant de cet appareil</button></div>
-    <h2>Mail des débriefings</h2>
+    </div>
+    <div class="adv"><h2>Mail des débriefings</h2>
     <input type="email" id="mail" placeholder="adresse@exemple.nc" oninput="setMail(this.value)">
     <p class="hint">Adresse proposée sur la télécommande pour envoyer le compte-rendu. Elle part avec chaque scénario envoyé.</p>
-    <p class="hint"><span class="private-tag">Formateur</span> = jamais montré aux apprenants.<br><span class="public-tag">Apprenants</span> = affiché sur la tablette.</p>
+    <p class="hint"><span class="private-tag">Formateur</span> = jamais montré aux apprenants.<br><span class="public-tag">Apprenants</span> = affiché sur la tablette.</p></div>
   </aside>
 
   <main>
@@ -1160,7 +1180,7 @@ function renderTabs() {
   const errs = issues(cur()).filter((i) => i.level === `err`).length;
   $(`tabs`).innerHTML = TABS.map(([k, l]) => `<button type="button" class="${tab === k ? `sel` : ``}" onclick="setTab('${k}')">${l}${k === `check` && errs ? `<span class="n">${errs}</span>` : ``}</button>`).join(``);
 }
-function render() { const y = window.scrollY; renderLib(); renderTabs(); $(`view`).innerHTML = VIEWS[tab](); window.scrollTo(0, y); }
+function render() { const y = window.scrollY; document.body.classList.toggle(`simple`, simple); $(`btn-mode`).textContent = simple ? `⚙ Mode complet` : `◀ Mode simple`; renderLib(); renderTabs(); $(`view`).innerHTML = simple ? simpleView() : VIEWS[tab](); window.scrollTo(0, y); }
 function pick(id) { curId = id; save(); render(); window.scrollTo(0, 0); }
 function setTab(k) { tab = k; render(); window.scrollTo(0, 0); }
 
@@ -1726,6 +1746,111 @@ setInterval(() => { if (!document.hidden) gsSync(false); }, 120000);
 document.addEventListener(`visibilitychange`, () => { if (!document.hidden) gsSync(false); });
 addEventListener(`online`, () => gsSync(false));
 addEventListener(`storage`, (e) => { if (e.key === `atir-sync`) gsSync(false); });
+
+
+/* ---------- v15 : MODE SIMPLE ----------
+   Une seule page, l'essentiel seulement. Même format de scénario que le mode complet :
+   tout ce qui a été réglé en mode complet est gardé tel quel. */
+let simple = true;
+try { simple = localStorage.getItem(`im60_editeur_simple`) !== `0`; } catch (_) {}
+function toggleMode() { simple = !simple; try { localStorage.setItem(`im60_editeur_simple`, simple ? `1` : `0`); } catch (_) {} render(); window.scrollTo(0, 0); }
+const sameTxt = (a, b) => String(a || ``).trim().toLowerCase() === String(b || ``).trim().toLowerCase();
+/* Interlocuteur médecin ou SAMU du scénario (créé s'il manque) */
+function ctKind(sc, kind) {
+  let c = sc.contacts.find((x) => (kind === `samu`) === isSamuCt(x));
+  if (!c) { c = defaultContacts().find((x) => (kind === `samu`) === isSamuCt(x)); if (sc.contacts.some((x) => x.id === c.id)) c.id = uid(`c`); sc.contacts.push(c); }
+  return c;
+}
+function sCall(sc, st, kind) { const ct = sc.contacts.find((x) => (kind === `samu`) === isSamuCt(x)); return ct ? (st.calls || []).find((c) => c.who === ct.id) : null; }
+/* « Il répond : … » : crée l'appel au premier caractère tapé, sans redessiner la page */
+function sAnswer(i, kind, el) {
+  const sc = cur(), st = sc.steps[i], ct = ctKind(sc, kind);
+  let c = (st.calls || []).find((x) => x.who === ct.id);
+  if (!c) {
+    if (!String(el.value).trim()) return;
+    c = blankCall(ct.id); (st.calls = st.calls || []).push(c);
+    if (!(st.actions || []).some((a) => a.kind === `call` && a.who === ct.id)) (st.actions = st.actions || []).unshift({ kind: `call`, who: ct.id, label: callLabelFor(ct), times: 1, to: ``, delay: 0 });
+  }
+  c.answer = el.value; save();
+}
+function sDrug(i, label) {
+  const st = cur().steps[i], j = (st.actions || []).findIndex((a) => a.kind !== `call` && sameTxt(a.label, label));
+  if (j < 0) { (st.actions = st.actions || []).push({ label, times: 1, to: ``, delay: 0, needs: [] }); }
+  else {
+    const a = st.actions[j];
+    if (a.to || a.set || clean(a.needs).length) return toast(`« ${label} » fait avancer le scénario : à retirer en mode complet.`);
+    st.actions.splice(j, 1);
+  }
+  save(); render();
+}
+/* Renommer une phase met à jour le bouton « passer à » qui y mène */
+function sLabel(i, el) {
+  const sc = cur(), st = sc.steps[i], old = st.label;
+  st.label = el.value;
+  sc.steps.forEach((s) => (s.next || []).forEach((n) => { if (n.to === st.id && (sameTxt(n.label, old) || !String(n.label).trim())) n.label = el.value; }));
+  save();
+}
+function sShort(el) { const sc = cur(); if (!String(sc.title).trim() || sameTxt(sc.title, sc.short) || sc.title === `Nouveau scénario`) sc.title = el.value; sc.short = el.value; save(); renderLib(); }
+/* Chaque phase (sauf la dernière) passe à la suivante par un bouton de la télécommande */
+function sLink(sc) { sc.steps.forEach((s, i) => { const n = sc.steps[i + 1]; if (n && !(s.next || []).length) s.next = [{ label: n.label, to: n.id }]; }); }
+function sAddStep() { addStep(); sLink(cur()); save(); render(); setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 50); }
+function sDelStep(i) { delStep(i); sLink(cur()); save(); render(); }
+function sAdvTxt(sc, st) {
+  const t = [];
+  const auto = (st.actions || []).filter((a) => a.to).length; if (auto) t.push(`${auto} action${auto > 1 ? `s` : ``} qui fait avancer le scénario`);
+  if (st.silence) t.push(`piège à l'alarme`);
+  const eff = (st.actions || []).filter((a) => a.kind !== `call` && effTxt(a)).length; if (eff) t.push(`${eff} effet${eff > 1 ? `s` : ``} sur les constantes`);
+  const oth = (st.calls || []).filter((c) => { const ct = ctOf(sc, c.who); return ct && ct !== sc.contacts.find((x) => !isSamuCt(x)) && ct !== sc.contacts.find(isSamuCt); }).length; if (oth) t.push(`${oth} autre${oth > 1 ? `s` : ``} interlocuteur${oth > 1 ? `s` : ``}`);
+  if ((st.calls || []).some((c) => clean(c.hear).length || clean(c.presc).length)) t.push(`consignes d'appel détaillées`);
+  return t.length ? `<div class="s-adv">⚙ Réglages du mode complet gardés : ${t.join(` · `)}.</div>` : ``;
+}
+function simpleView() {
+  const sc = cur();
+  const errs = issues(sc).filter((x) => x.level === `err`);
+  const ta = (v, js, ph, rows) => `<textarea rows="${rows || 2}" placeholder="${esc(ph)}" oninput="${js}">${esc(v)}</textarea>`;
+  const fld = (label, html) => `<label class="f"><span>${label}</span>${html}</label>`;
+  return `<div class="s-intro"><b>Mode simple.</b> Remplissez ce qui vous sert, le reste est réglé par défaut. Tout est enregistré tout seul. Quand c'est prêt : <b>Envoyer au simulateur</b> en haut. Pour les réglages fins (piège à l'alarme, action qui fait changer de phase, documents…) : <b>⚙ Mode complet</b>.</div>
+  ${errs.length ? `<div class="issues" style="margin-bottom:14px">${errs.map((x) => `<div class="issue err">${esc(x.msg)}</div>`).join(``)}</div>` : ``}
+  <div class="card"><h3>1. Le scénario</h3>
+    <div class="grid">
+      ${fld(`Nom du scénario`, `<input type="text" value="${esc(sc.short)}" placeholder="Ex. : Sc. 5 — Hypoglycémie" oninput="sShort(this)">`)}
+      ${fld(`Nom du patient sur le scope`, `<input type="text" value="${esc(sc.name)}" placeholder="Ex. : M. P." oninput="upd('name', this)">`)}
+      ${sel(`module`, `Module`, [1, 2, 3, 4, 5, 6, 7, 8, 9].map((m) => [m, `Module ${m}`]), `renderLib()`)}
+    </div>
+    <div style="height:10px"></div>
+    ${fld(`Situation de départ lue aux apprenants <span class="public-tag">Apprenants</span>`, ta(sc.briefing.situation, `upd('briefing.situation', this)`, `Ex. : Lundi 10 h. M. P., hémodialysé, arrive en fauteuil. Il a fait un malaise au lever.`, 3))}
+  </div>
+  <div class="card" style="padding-bottom:4px"><h3>2. Les phases</h3><p class="sub">Une phase = ce que montre le scope à un moment. Le formateur passe à la phase suivante d'un bouton sur la télécommande.</p></div>
+  ${sc.steps.map((st, i) => {
+    const doc = sCall(sc, st, `medecin`), samu = sCall(sc, st, `samu`), nx = (st.next || [])[0];
+    const nxI = nx ? sc.steps.findIndex((x) => x.id === nx.to) : -1;
+    return `<section class="s-ph"><div class="phase-head"><div class="phase-num">P${i + 1}</div>
+      <input type="text" value="${esc(st.label)}" placeholder="Nom de la phase (ex. : Arrêt cardiaque)" oninput="sLabel(${i}, this)">
+      ${sc.steps.length > 1 ? `<button class="btn sm ghost danger" type="button" onclick="sDelStep(${i})">Supprimer</button>` : ``}</div>
+      <div class="body">
+        <div class="s-vit">
+          ${[[`hr`, `FC`, `ecg`], [`spo2`, `SpO2 %`, `spo2`], [`sys`, `PA syst.`, `pni`], [`dia`, `PA diast.`, `pni`], [`rr`, `FR`, `rr`]].map(([k, l, c]) => `<label class="vit ${c}"><span>${l}</span><input type="number" inputmode="numeric" value="${esc(st[k])}" oninput="upd('steps.${i}.${k}', this, 'num')"></label>`).join(``)}
+          ${sel(`steps.${i}.rhythm`, `Rythme ECG`, RHYTHMS)}
+        </div>
+        ${fld(`Note pour le formateur <span class="private-tag">Formateur</span>`, ta(st.cue, `upd('steps.${i}.cue', this)`, `Ce qu'il faut savoir ou jouer dans cette phase`))}
+        <div class="grid two">
+          ${fld(`☎ Si on appelle le médecin, il répond :`, ta(doc ? doc.answer : ``, `sAnswer(${i}, 'medecin', this)`, `Ex. : Faites le protocole insuline + G10 et l'aérosol, j'arrive dans 10 min. (vide = il improvise prudemment)`, 3))}
+          ${fld(`☎ Si on appelle le SAMU, le régulateur répond :`, ta(samu ? samu.answer : ``, `sAnswer(${i}, 'samu', this)`, `Ex. : J'engage le SMUR. Massage sans interruption, suivez le DSA. (vide = il improvise prudemment)`, 3))}
+        </div>
+        <div class="f"><span>Gestes et médicaments notés sur la télécommande <em>(touchez pour ajouter ou retirer)</em></span>
+          <div class="chips">${DRUGS.concat((st.actions || []).filter((a) => a.kind !== `call` && String(a.label).trim() && !DRUGS.some((d) => sameTxt(d, a.label))).map((a) => a.label)).map((d) => { const on = (st.actions || []).some((a) => a.kind !== `call` && sameTxt(a.label, d)); return `<button type="button" class="chip ${on ? `on` : ``}" data-l="${esc(d)}" onclick="sDrug(${i}, this.dataset.l)">${on ? `✓ ` : `+ `}${esc(d)}</button>`; }).join(``)}
+          <button type="button" class="chip" onclick="const t = prompt('Nom du geste ou du médicament'); if (t && t.trim()) sDrug(${i}, t.trim())">+ Autre…</button></div></div>
+        ${inp(`steps.${i}.tech`, `Ce qu'on attend des apprenants <em>(facultatif, affiché sur la télécommande)</em>`, { list: true, ph: `Ex. : Appel à l'aide\nECG 12 dérivations` })}
+        ${sAdvTxt(sc, st)}
+        <div class="s-next">${nxI >= 0 ? `➜ Bouton « ${esc(nx.label || sc.steps[nxI].label)} » → passe à P${nxI + 1}` : `■ Dernière phase : la télécommande proposera « Fin de simulation ».`}</div>
+      </div></section>`; }).join(``)}
+  <button class="btn pri" type="button" onclick="sAddStep()">+ Ajouter une phase</button>
+  <div class="card" style="margin-top:14px"><h3>3. Débriefing</h3>
+    <div class="grid two">
+      ${inp(`debrief.messages`, `Messages clés à retenir`, { list: true, ph: `Ex. : Hémodialysé bradycarde après 72 h = hyperkaliémie jusqu'à preuve du contraire` })}
+      ${inp(`debrief.questions`, `Questions à poser`, { list: true, ph: `Ex. : Quand avez-vous appelé à l'aide ?` })}
+    </div></div>`;
+}
 
 /* ---------- Divers ---------- */
 let toastT = null;
