@@ -1531,7 +1531,7 @@
         trigger: `Lundi, M. P. arrive à 10 h en fauteuil avec les ambulanciers. Ils signalent un malaise le matin et des difficultés à la marche.`,
         initialState: `Conscient mais très asthénique (prostré, hypotonique, répond lentement).`,
         infoToObtain: [`Dernière séance de dialyse (interdialyse long le lundi)`, `Traitements en cours`],
-        hidden: `Générateurs occupés (30 min de désinfection) : pas de dialyse immédiate.`,
+        hidden: `Un lit est libre, mais la machine termine sa désinfection dans 15 min, puis il faut environ 10 min pour la monter et lancer la dialyse (≈ 25 min). Le néphrologue ne le sait pas : l'apprenant doit le lui dire.`,
         trap: `Asthénie et troubles de la marche attribués à la fatigue de l'interdialyse long.`,
         disturb: [`Hésitation entre « brancher la dialyse » et « lancer le protocole hyperkaliémie »`],
         objTech: [`Reconnaître la gravité d'une bradycardie sévère et l'instabilité hémodynamique`, `Transfert fauteuil → lit en sécurité (drap de glisse + planche)`, `Mettre en place rapidement monitorage, ECG, i-STAT et protocole hyperkaliémie`],
@@ -1540,11 +1540,11 @@
         trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Asystolie (P3) : choc non indiqué. Calcium + adrénaline 1 mg → FV (P4) : choc indiqué ; RACS après le 1er choc.`, notes: `` },
         briefing: { situation: `Lundi 10 h. M. P., hémodialysé anurique, arrive en fauteuil après le week-end. Les ambulanciers disent qu'il a fait un malaise au lever.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
-          { id: `p1`, label: `Arrivée en fauteuil`, cue: `T amples pointues symétriques, P aplaties, QRS élargis. HGT 1,35 g/L.`, hr: 41, spo2: 98, rr: 15, sys: 100, dia: 70, temp: 37.0, rhythm: `hyperk2`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
+          { id: `p1`, label: `Arrivée en fauteuil`, cue: `T amples pointues symétriques, P aplaties, QRS élargis. HGT 1,35 g/L. Un lit est libre ; la machine finit sa désinfection dans 15 min, puis ≈ 10 min de montage avant de lancer la dialyse (le médecin ne le sait pas).`, hr: 41, spo2: 98, rr: 15, sys: 100, dia: 70, temp: 37.0, rhythm: `hyperk2`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
             tech: [`Appel renfort immédiat`, `Transfert fauteuil → lit (drap + planche)`, `ECG 12 dérivations rapide`, `i-STAT / kaliémie`, `Recueil : dernière séance + traitements`, `Transmission médicale structurée (SAED)`, `Pas de générateur disponible signalé au médecin`, `Protocole insuline + aérosol lancé`],
             crm: [`Leader désigné`, `Boucle fermée sur appel à l'aide, ECG, O2`],
             actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 10 }, { label: `Insuline + G10 %`, times: 1, to: ``, delay: 0 }, { label: `Salbutamol aérosol`, times: 1, to: ``, delay: 0 }, { label: `Gluconate de calcium 10 %`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Bradycardie à 41, TA 100/70`, `Asthénie, malaise, difficultés à la marche`, `Dernière dialyse il y a 72 h (vendredi)`, `ECG : T pointues, QRS larges`, `Kaliémie i-STAT`], ask: [`Quand a-t-il été dialysé pour la dernière fois ?`, `Qu'est-ce que montre l'ECG ?`, `Vous avez une kaliémie ?`, `Il est conscient ?`], answer: `C'est une hyperkaliémie menaçante. Ta première demande : le brancher en dialyse tout de suite (« Il faut le dialyser maintenant, branchez-le. »). Si l'infirmier te répond qu'aucun générateur n'est disponible pour le moment, tu réponds : « D'accord. Alors faites le protocole : insuline rapide avec du G10 et aérosol de salbutamol, tout de suite. » Chariot et DSA au lit. Tu arrives dans 10 minutes.`, presc: [`Dialyse en urgence si un générateur est disponible`, `Sinon : insuline rapide + G10 % selon le protocole du service`, `Aérosol de salbutamol`, `Scope continu, chariot et DSA au lit`], avoid: `Ne pas donner le diagnostic avant d'avoir entendu l'ECG ou la kaliémie. Ne pas prescrire le gluconate de calcium maintenant : il sera fait en cas d'arrêt. Ne pas proposer le protocole avant que l'infirmier ait dit qu'il n'y a pas de générateur disponible.` },
+            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Bradycardie à 41, TA 100/70`, `Asthénie, malaise, difficultés à la marche`, `Dernière dialyse il y a 72 h (vendredi)`, `ECG : T pointues, QRS larges`, `Kaliémie i-STAT`, `Délai de la machine (désinfection puis montage)`], ask: [`Quand a-t-il été dialysé pour la dernière fois ?`, `Qu'est-ce que montre l'ECG ?`, `Vous avez une kaliémie ?`, `Il est conscient ?`, `Vous pouvez le brancher quand ?`], answer: `C'est une hyperkaliémie menaçante. Ta première demande : le dialyser tout de suite (« Il faut le dialyser maintenant, vous pouvez le brancher ? »). Tu ne sais pas quand la machine sera prête : c'est l'infirmier qui doit te le dire. S'il t'explique qu'elle ne sera pas prête tout de suite, tu réponds : « D'accord. En attendant, faites le protocole : insuline rapide avec du G10 et aérosol de salbutamol, tout de suite, et branchez-le dès que la machine est prête. » Chariot et DSA au lit. Tu arrives dans 10 minutes.`, presc: [`Dialyse dès que possible`, `Si la machine n'est pas prête tout de suite : insuline rapide + G10 % et aérosol de salbutamol selon le protocole du service, puis branchement dès qu'elle est prête`, `Scope continu, chariot et DSA au lit`], avoid: `Ne pas donner le diagnostic avant d'avoir entendu l'ECG ou la kaliémie. Tu ne proposes pas le gluconate de calcium. Tu ne proposes pas le protocole avant que l'infirmier t'ait dit que la machine n'est pas prête tout de suite ; tu ne connais pas toi-même le délai de la machine.` },
             next: [{ label: `Aggravation (secours)`, to: `p2` }] },
           { id: `p2`, label: `Aggravation (pré-ACR)`, cue: `Aggravation juste après le transfert au lit. P disparues, QRS très larges, aspect sinusoïdal. TA non mesurable. L'asystolie survient pendant l'insuline et l'aérosol : quand l'apprenant coupe l'alarme, la télécommande propose de passer en asystolie (sinon ✋ bouton de secours).`, hr: 23, spo2: 95, rr: 15, sys: 55, dia: 30, temp: 37.0, rhythm: `hyperk_sine`, resp: `normal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 30,
             tech: [`Insuline + G10 %`, `Salbutamol aérosol`, `Oxygène`, `Matériel préparé : chariot + DSA, électrodes posées`, `Adrénaline prête`],
@@ -1582,9 +1582,9 @@
           S: `Qui appelle, d'où ; M. P., lit 2 ; bradycardie à 41 avec malaise`,
           A: `Hémodialysé anurique ; dernière dialyse il y a 72 h ; traitements`,
           E: `TA 100/70, SpO2, conscience ; ECG : T pointues, QRS larges ; kaliémie i-STAT ; hypothèse d'hyperkaliémie`,
-          D: `Venue immédiate ; prescription calcium / insuline-G10 / salbutamol ; générateur en urgence ; reformulation`,
+          D: `Venue immédiate ; insuline-G10 / salbutamol en attendant la machine (≈ 25 min) ; reformulation`,
           kwS: `dialyse, lit, bradycardie, 41, malaise`, kwA: `anurique, 72, week-end, vendredi`, kwE: `T pointues, QRS, kaliémie, potassium, hyperkaliémie`, kwD: `venir, calcium, gluconate, insuline, générateur`,
-          doctor: `Si le message est flou : « Quelle est la kaliémie ? », « Il a quoi à l'ECG ? ». Si l'hyperkaliémie est évoquée : prescrire oralement le calcium et attendre la reformulation.` },
+          doctor: `Si le message est flou : « Quelle est la kaliémie ? », « Il a quoi à l'ECG ? ». Le néphrologue ne propose pas le calcium. Il ne connaît pas le délai de la machine : l'apprenant doit le lui donner.` },
         documents: [
           { name: `ECG hyperK (POUIRIDA)`, when: `Quand l'ECG 12 dérivations est réalisé`, img: `` },
           { name: `ECG hyperK`, when: `Quand l'ECG 12 dérivations est réalisé`, img: `` },
@@ -2280,7 +2280,7 @@
       ].filter((x) => x !== ``).join(`\n`);
       const main = [
         `Tu joues le rôle du médecin régulateur du SAMU, centre 15.${T(ct.persona) ? ` ${T(ct.persona)}` : ``}`,
-        `L'ARM vient de te passer l'appel d'une infirmière ou d'un infirmier du centre d'hémodialyse : l'adresse et le motif sont déjà notés (tu peux juste vérifier l'adresse). ${sim}`,
+        `L'ARM vient de te passer l'appel d'un soignant du centre d'hémodialyse (en général une infirmière ou un infirmier) : l'adresse et le motif sont déjà notés (tu peux juste vérifier l'adresse). ${sim}`,
         `CE QUE TU ATTENDS DE L'APPELANT (demande ce qui manque, une question courte à la fois, sans jamais rester silencieux) : 1. le nom du patient et le nom du soignant qui appelle ; 2. le lieu (adresse exacte, service) ; 3. ce qui s'est passé ; 4. ce qui a été fait ; 5. le matériel de réanimation disponible (DSA posé ? chariot d'urgence ? oxygène, BAVU, voie veineuse ?) ; 6. éventuellement les drogues dont ils disposent. Tu ne prescris jamais une drogue avant de savoir qu'ils l'ont.`,
         talk + ` Ton ton est calme, directif, efficace.`, vous,
         ``, `TRAME DE LA RÉGULATION (respecte l'ordre) :`,
@@ -2293,6 +2293,7 @@
         `À tout moment, si l'appelant décrit un arrêt cardiaque, tu engages le SMUR tout de suite, tu fais masser sans interruption et tu ${urg}.`,
     `Si l'ARM t'a passé un arrêt cardiaque très vite, sans l'adresse : ta première question est l'adresse exacte (« Vous êtes où exactement ? »), puis tu continues.`,
         `Tu ne restes jamais silencieux : tant que tu n'as pas ta décision, tu poses la question suivante de ta liste.`,
+        ctx.module === 2 ? `SI L'APPELANT N'EST PAS INFIRMIER (agent, aide-soignant, ASH, secrétaire, ambulancier…) : tu prends avec lui l'essentiel (lieu, patient, ce qui se passe), puis tu demandes à parler à l'infirmier pour les questions difficiles (« Passez-moi l'infirmière ou l'infirmier, s'il vous plaît, j'ai des questions médicales »). Si tes consignes ne passent pas (il ne comprend pas, ne sait pas répondre ou ne peut pas reformuler), tu demandes à parler à un infirmier dès que possible.` : ``,
         arrRule
       ].concat(body, know, prev, common).join(`\n`);
       return { arm, main };
@@ -2428,7 +2429,7 @@
       sameArm: false,
       nibpStart: { mode: `manual`, interval: 300 },
       patient: { bed: `LIT 04`, name: `PATIENT` },
-      brief: ``, briefIdx: 0, doc: -1, actCnt: {}, o2: { flow: 0, at: 0 }, plancheAt: 0, gly: null, dial: `none`,
+      brief: ``, briefIdx: 0, doc: -1, actCnt: {}, o2: { flow: 0, at: 0 }, plancheAt: 0, gly: null, pos: ``, dial: `none`,
       team: { staff: {}, learners: [] },
       call: { mode: `remote`, tel: `` }
     };
@@ -5673,7 +5674,7 @@
       sim.nibpStart = nibpStartOf(prep.nibp);
       rcpCycleAt = 0; cueOpen = false;
       sim.actCnt = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
-      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.dial = dialGuess(sc); sim.cprRelays = 0; sim.cprRelayAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
+      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.pos = ``; sim.dial = dialGuess(sc); sim.cprRelays = 0; sim.cprRelayAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
       if (RAW_SCN[sc.id]) shareScenario(sc.id);
       prep.dsaOk = ``;
       remEvent(`system`, `Programmation validée — ${sc.title}`, { detail: `Heure simulée de départ ${sim.clockStart.replace(`:`, ` h `)} · scope éteint, en attente d'allumage par l'apprenant` });
@@ -5718,7 +5719,7 @@
       sim.running = false; sim.startedAt = 0; sim.endedAt = 0; sim.stepIdx = -1; sim.sessionId = ``;
       sim.stage = `prep`; sim.pauseTotal = 0; sim.pauseAt = 0; sim.cuffSide = null; sim.sameArm = false;
       sim.actCnt = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
-      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.dsaAt = 0; sim.dsaN = 0;
+      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.pos = ``; sim.dsaAt = 0; sim.dsaN = 0;
       sim.artifacts = { cpr: false, motion: false, weak: false };
       selectScenario(sim.scenarioId, true);
       showTab(`prep`);
@@ -5927,6 +5928,21 @@
       if (!fix && DIAL_TICK[k]) autoTick(/./, (it) => it.ph === sim.stepIdx && DIAL_TICK[k].test(it.t));
       renderRows(); renderChecklists(); toast(DIAL[k][0]);
     }
+    /* v23 : transfert du patient vers le plan dur, le sol ou le lit */
+    const POS = { dur: [`Plan dur`, `🪵`], sol: [`Sol`, `⬇️`], lit: [`Lit`, `🛏️`] };
+    function openTransfer() {
+      if (!sim.running) { toast(`Validez d'abord la programmation`); return; }
+      openSheet(`pos`, shHead(`🛏️ Transfert du patient`, sim.pos ? `Actuellement : ${POS[sim.pos][0].toLowerCase()} (depuis ${tPlus(sim.posAt)})` : `Où le patient est-il transféré ?`) +
+        `<div class="g3">${Object.entries(POS).map(([k, v]) => `<button type="button" class="btn big ${sim.pos === k ? `grn` : ``}" onclick="setTransfer('${k}')">${v[1]} ${v[0]}</button>`).join(``)}</div>`);
+    }
+    function setTransfer(k) {
+      closeSheet();
+      if (sim.pos === k) { toast(`Déjà noté : ${POS[k][0].toLowerCase()}`); return; }
+      const prev = sim.pos; sim.pos = k; sim.posAt = Date.now(); saveRemote();
+      remEvent(`action`, `🛏️ Transfert du patient ${k === `dur` ? `sur le plan dur` : k === `sol` ? `au sol` : `au lit`}${prev ? ` (avant : ${POS[prev][0].toLowerCase()})` : ``}`, { act: `Transfert` });
+      tickTxt(k === `dur` ? /plan dur|planche/i : k === `sol` ? /\bsol\b/i : /transfert|\blit\b/i);
+      renderRows(); renderChecklists(); toast(`Transfert : ${POS[k][0].toLowerCase()}`);
+    }
     /* v17 : planche de massage glissée sous le patient */
     function doPlanche() {
       if (!sim.running) { toast(`Validez d'abord la programmation`); return; }
@@ -6010,6 +6026,7 @@
         tbtn(sim.dsaAt ? `act blink` : ``, `📈`, sim.dsaAt ? `DSA posé` : `Analyse`, sim.dsaAt ? `${sim.dsaN || 1} analyse${(sim.dsaN || 1) > 1 ? `s` : ``}` : `DSA`, `openAnalysis()`) +
         tbtn(`red`, `⚡`, `Choc`, `délivrer`, `doShock()`) +
         tbtn(O.flow ? `on blink` : ``, O.bavu ? `🎈` : `🫁`, O.bavu ? `BAVU` : `O2`, O.flow ? `${O.bavu ? `O2 ` : ``}${String(O.flow).replace(`.`, `,`)} L/min` : `débit / BAVU`, `openO2Sheet()`) +
+        tbtn(sim.pos ? `on` : ``, sim.pos ? POS[sim.pos][1] : `🛏️`, `Transfert`, sim.pos ? POS[sim.pos][0] : `plan dur / sol / lit`, `openTransfer()`) +
         tbtn(sim.plancheAt ? `on` : ``, `🪵`, `Planche`, sim.plancheAt ? `✓ ${tPlus(sim.plancheAt)}` : `glissée ?`, `doPlanche()`) +
         tbtn(sim.gly ? `on blink` : ``, `🩸`, `Glycémie`, sim.gly ? `${sim.gly.val} · effacer` : `afficher`, `openGly()`) +
         tbtn((sim.dial || `none`) === `on` ? `on` : ``, DIAL[sim.dial || `none`][2], DIAL[sim.dial || `none`][1], DIAL[sim.dial || `none`][0].replace(`, séance en cours`, ``), `openDial()`) +
@@ -6285,7 +6302,7 @@
         return `<button type="button" class="ck ${d ? `done` : ``} ${it.ph != null && it.ph === sim.stepIdx ? `now` : ``}" onclick="toggleDone('${it.id}')"><span class="bx">${d ? `✓` : ``}</span><span>${it.ph != null ? `<em class="ph-tag">P${it.ph + 1}</em> ` : ``}${esc(it.t)}${d ? `<time>${tPlus(d.ts)}</time>` : ``}</span></button>`;
       }).join(``) : `<div class="muted" style="grid-column:1/-1">${sc.steps.length ? `Aucun attendu ${chkTab === `crm` ? `CRM ` : ``}programmé pour cette phase.` : `Aucun geste attendu en mode libre.`}</div>`;
     }
-    const BTN_COVERED = /\bMCE\b|massage|\bRCP\b|\bDSA\b|\bDAE\b|restitu|alerte|appel (du )?15|appel (du )?samu|\bchoc|planche|oxyg[eè]ne|\bO2\b|ECG 12|glyc[ée]mie|\bHGT\b|branch|BAVU/i;
+    const BTN_COVERED = /\bMCE\b|massage|\bRCP\b|\bDSA\b|\bDAE\b|restitu|alerte|appel (du )?15|appel (du )?samu|\bchoc|planche|plan dur|transfert|\bau sol\b|mis au sol|oxyg[eè]ne|\bO2\b|ECG 12|glyc[ée]mie|\bHGT\b|branch|BAVU/i;
     function tickTxt(re) { autoTick(/./, (it) => (it.ph == null || it.ph === sim.stepIdx) && re.test(it.t)); }
     function renderLive() { renderPhaseBar(); renderRows(); renderChecklists(); }
 
@@ -6474,6 +6491,7 @@
       add(`Oxygène posé`, first((e) => e.cat === `action` && /^(🫁 Oxygène \d|🎈 BAVU)/.test(e.text)));
       add(`BAVU mis en place`, first((e) => e.cat === `action` && /^🎈 BAVU/.test(e.text)));
       add(`Planche glissée`, first((e) => e.cat === `action` && /^🪵 Planche/.test(e.text)));
+      add(`Transfert du patient`, first((e) => e.cat === `action` && /^🛏️ Transfert/.test(e.text)));
       add(`Glycémie capillaire`, first((e) => e.cat === `action` && /^🩸 Glycémie capillaire/.test(e.text)));
       add(`Restitution`, first((e) => e.cat === `action` && /^↩️ Restitution/.test(e.text)));
       const scA = scenarioById(sim.scenarioId), seenA = new Set();
@@ -7065,7 +7083,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v22`;
+    const APP_VER = `v23`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
@@ -7257,7 +7275,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     }
     function ctxNow() {
       const sc = scenarioById(sim.scenarioId), st = sc.steps[sim.stepIdx] || {}, g = sc.saed || {};
-      return { patient: sc.patient, trigger: sc.trigger || sc.context || ``, stepLabel: st.label || ``, cue: st.cue || ``, common: g.doctor || ``, address: g.address || ``,
+      return { module: sc.module || 0, patient: sc.patient, trigger: sc.trigger || sc.context || ``, stepLabel: st.label || ``, cue: st.cue || ``, common: g.doctor || ``, address: g.address || ``,
         vit: `FC ${st.hr ?? `?`}, TA ${st.nibpFail ? `non mesurable` : `${st.sys ?? `?`}/${st.dia ?? `?`}`}, SpO2 ${st.spo2 ?? `?`} %, FR ${st.rr ?? `?`}` };
     }
     function callSheetHtml(info, live) {
