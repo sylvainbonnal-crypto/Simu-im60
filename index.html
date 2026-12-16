@@ -838,7 +838,10 @@
     .db-mine { white-space: pre-wrap; color: #fff; font-size: 20px; padding: 10px 12px; border-left: 4px solid #3ddc84; background: #10171d; }
     .db-msgs div { color: #fff; font-size: 18px; padding: 4px 0; }
     /* v19 : débriefing sur toute la tablette, en grand */
-    .stage.dbfull { position: fixed; inset: 0; z-index: 200; padding: 2vh 3vw; background: #000; align-items: stretch; }
+    .db-conn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; color: #9fb0bf; }
+    .db-conn.ko span { color: #ff8a8a; font-weight: 700; }
+    .db-conn.ok span { color: #3ddc84; }
+    .stage.dbfull { padding: 8px 12px; background: #000; align-items: stretch; }
     .stage.dbfull .stg-syn { max-width: none; width: 100%; max-height: 100%; }
     .stage.dbfull .stg-h { font-size: clamp(24px, 2.6vw, 34px); }
     .stage.dbfull .stg-h small { font-size: clamp(16px, 1.6vw, 22px); }
@@ -2270,7 +2273,7 @@
         T(ctx.prev) ? `L'équipe a déjà appelé le 15 pour ce patient pendant cette séance. Si l'appelant le dit, tu retrouves le dossier (« Oui, je vois le dossier »), tu vérifies juste l'adresse et ce qui a changé, puis tu passes le médecin sans tout redemander.` : ``,
         `Si l'appelant se lance dans les détails médicaux, recentre-le poliment (« D'accord, je note. Vous êtes où exactement ? ») : les détails sont pour le médecin.`,
         /* v12 : « arrêt cardiaque » prononcé = passage immédiat au médecin régulateur, dans tous les scénarios */
-    `ARRÊT CARDIAQUE — RÈGLE PRIORITAIRE : dès que l'appelant dit « arrêt cardiaque » (ou « arrêt », « il ne respire plus », « il ne répond plus et ne respire pas »), tu ne poses plus AUCUNE question, même pas l'adresse. Tu dis seulement : « J'engage le SMUR tout de suite. Commencez le massage cardiaque. Je vous passe le médecin régulateur, ne quittez pas. » puis ${LV ? `tu appelles aussitôt la fonction transferer_au_regulateur` : `tu mets « transfert » à true`}.`,
+    `ARRÊT CARDIAQUE — RÈGLE PRIORITAIRE : dès que l'appelant dit « arrêt cardiaque » (ou « arrêt », « il ne respire plus », « il ne répond plus et ne respire pas »), tu ne poses plus AUCUNE question, même pas l'adresse. Tu dis seulement : « Je vous passe le médecin, ne quittez pas. » (tu n'engages aucun moyen et tu ne donnes aucune consigne : c'est le médecin qui le fait) puis ${LV ? `tu appelles aussitôt la fonction transferer_au_regulateur` : `tu mets « transfert » à true`}.`,
         LV ? `Dès que tu as au moins l'adresse, l'accord pour rappeler sur ce numéro et le motif, dis : « Je vous passe le médecin régulateur, ne quittez pas. » puis appelle la fonction transferer_au_regulateur et tais-toi.`
           : `Dès que tu as au moins l'adresse, l'accord pour rappeler sur ce numéro et le motif, dis : « Je vous passe le médecin régulateur, ne quittez pas. » et mets « transfert » à true.`,
         T(ctx.address) ? `Adresse réelle du centre (vérifie que l'appelant la donne précisément, fais-la préciser sinon) : ${T(ctx.address)}` : ``
@@ -2278,7 +2281,7 @@
       const main = [
         `Tu joues le rôle du médecin régulateur du SAMU, centre 15.${T(ct.persona) ? ` ${T(ct.persona)}` : ``}`,
         `L'ARM vient de te passer l'appel d'une infirmière ou d'un infirmier du centre d'hémodialyse : l'adresse et le motif sont déjà notés (tu peux juste vérifier l'adresse). ${sim}`,
-        `AU MINIMUM, TU DOIS SAVOIR (demande ce qui manque, une question courte à la fois, sans jamais rester silencieux) : 1. qui t'appelle (nom, fonction) ; 2. l'adresse exacte ; 3. le nom du patient ; 4. le matériel de réanimation en place et disponible (DSA posé ? chariot d'urgence ? oxygène, BAVU, voie veineuse ?) ; 5. les drogues dont ils disposent. Tu ne prescris jamais une drogue avant de savoir qu'ils l'ont.`,
+        `CE QUE TU ATTENDS DE L'APPELANT (demande ce qui manque, une question courte à la fois, sans jamais rester silencieux) : 1. le nom du patient et le nom du soignant qui appelle ; 2. le lieu (adresse exacte, service) ; 3. ce qui s'est passé ; 4. ce qui a été fait ; 5. le matériel de réanimation disponible (DSA posé ? chariot d'urgence ? oxygène, BAVU, voie veineuse ?) ; 6. éventuellement les drogues dont ils disposent. Tu ne prescris jamais une drogue avant de savoir qu'ils l'ont.`,
         talk + ` Ton ton est calme, directif, efficace.`, vous,
         ``, `TRAME DE LA RÉGULATION (respecte l'ordre) :`,
         `1. Tu te présentes en une phrase (« Médecin régulateur, je vous écoute. Faites-moi votre bilan. ») et tu laisses l'appelant faire son bilan sans l'interrompre.`,
@@ -4336,9 +4339,9 @@
       else if (st === `run` && !mon.power && /^(syn|learn|sleep)\|/.test(stageKey)) mode = `sleep`;
       else if (st === `pause`) mode = `pause`;
       else if (st === `end`) mode = mon.dbv && mon.dbv.sid === sim.sessionId && (mon.dbv.show || `syn`) !== `off` ? `debrief` : `end`;
-      const key = `${mode}|${mode === `syn` || mode === `flow` ? `${sim.rev}.${devKey()}.${briefQr}` : mode === `learn` ? `${sim.scenarioId}.${sim.briefIdx}.${sim.patient.bed}` : mode === `qr` ? maintQr : mode === `debrief` ? `${mon.dbv.k}.${dbvLocal}` : ``}|${appState.pin}`;
+      const key = `${mode}|${mode === `syn` || mode === `flow` ? `${sim.rev}.${devKey()}.${briefQr}` : mode === `learn` ? `${sim.scenarioId}.${sim.briefIdx}.${sim.patient.bed}` : mode === `qr` ? maintQr : mode === `debrief` ? `${mon.dbv.k}.${dbvLocal}.${devKey()}.${briefQr}` : ``}|${appState.pin}`;
       if (key === stageKey) return;
-      if (mode !== `syn`) briefQr = ``;
+      if (mode !== `syn` && mode !== `debrief`) briefQr = ``;
       stageKey = key;
       const el = $(`stage`);
       el.classList.toggle(`hidden`, !mode);
@@ -6555,6 +6558,11 @@
     /* v14.2 : les notes du formateur sont aussi sur la tablette ; les notes vocales clignotent */
     const dbvEvRow = (r) => `<tr class="c-${esc(r[2])}${r[4] ? ` voice` : ``}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[4] ? `🎙 ` : r[2] === `note` ? `✎ ` : ``}${esc(r[3])}</td></tr>`;
     const dbvVoice = (d) => { const V = (d.ev || []).filter((r) => r[4]); return V.length ? `<h3>🎙 Notes vocales du formateur</h3><table class="db-tl">${V.map(dbvEvRow).join(``)}</table>` : ``; };
+    /* v22 : état de la connexion avec la télécommande, visible pendant le débriefing (QR pour se reconnecter) */
+    function dbvConnHtml() {
+      const ok = devState(`remote`), Q = briefQr === `remote`;
+      return `<div class="db-conn ${ok ? `ok` : `ko`}"><span>${ok ? `✓ Télécommande connectée` : `✗ Télécommande non connectée`} · PIN <b>${appState.pin}</b> · ${APP_VER}</span><button type="button" class="m-btn ghost sm" onclick="event.stopPropagation();monShowQr('remote')">${Q ? `Masquer le QR` : `QR de connexion`}</button>${Q ? `<span class="bp-qr" style="display:block;margin-top:6px">${createQrSvg(getPairingUrl(`remote`), 170)}</span>` : ``}</div>`;
+    }
     function dbvHtml(d) {
       if (dbvLocalFor !== d.show) dbvLocal = ``;
       const show = dbvLocal || d.show;
@@ -6574,7 +6582,7 @@
       else if (show === `crm`) body = `<h3>4. CRM</h3>${L(d.qs.crm)}<div class="db-crm">${d.crm.map((r) => `<div><b>${esc(r[0])}</b><small>✓ ${esc(r[1])}</small>${r[2] ? `<small class="ko">✗ ${esc(r[2])}</small>` : ``}</div>`).join(``)}</div>
         ${d.crmc.length ? `<h3>Attendus CRM</h3><div class="db-att">${d.crmc.map((r) => `<div class="${r[1] ? `ok` : ``}"><span>${r[1] ? `✓` : `○`}</span>${esc(r[0])}${r[1] ? `<time>${esc(r[1])}</time>` : ``}</div>`).join(``)}</div>` : ``}`;
       else if (show === `msg`) body = `<h3>Messages à retenir</h3>${L(d.qs.msg)}${d.mine ? `<div class="db-mine">${esc(d.mine)}</div>` : ``}${d.msgs.length ? `<div class="db-msgs">${d.msgs.map((m) => `<div>★ ${esc(m)}</div>`).join(``)}</div>` : ``}`;
-      return `<div class="stg-syn stg-db"><div class="stg-h"><span>Débriefing · ${esc(d.title)}</span><small>Durée ${esc(d.dur)}</small></div><div class="db-tabs">${tabs}</div><div class="db-body">${body}</div><div class="sl-nav" style="margin-top:14px"><button type="button" class="m-btn" onclick="event.stopPropagation();monNextSim(this)">Débriefing terminé : simulation suivante ▶</button></div></div>`;
+      return `<div class="stg-syn stg-db"><div class="stg-h"><span>Débriefing · ${esc(d.title)}</span><small>Durée ${esc(d.dur)}</small></div>${dbvConnHtml()}<div class="db-tabs">${tabs}</div><div class="db-body">${body}</div><div class="sl-nav" style="margin-top:14px"><button type="button" class="m-btn" onclick="event.stopPropagation();monNextSim(this)">Débriefing terminé : simulation suivante ▶</button></div></div>`;
     }
 
     /* ---------- v11 : archive de la séance dans la journée (topo par situation + topo de la journée) ---------- */
@@ -7057,7 +7065,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v21`;
+    const APP_VER = `v22`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
@@ -7274,7 +7282,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (samu && info.stage === `arm`) {
         return `<div class="cs"><div class="cs-h">1. Vous êtes l'ARM <small>décrochez : « SAMU, centre 15, j'écoute »</small></div>
           <div class="cs-hear">${ARM_ITEMS.map((h, i) => `<button type="button" class="${armOk[i] ? `on` : ``}" ${live ? `onclick="markArm(${i})"` : `disabled`}>${armOk[i] ? `✓` : `○`} ${esc(h)}</button>`).join(``)}</div>
-          <div class="muted">Pas d'avis médical à ce stade : recentrez (« Vous êtes où exactement ? »). Arrêt cardiaque : « J'engage le SMUR, commencez le massage », puis passez le médecin tout de suite.${(sc.saed || {}).address ? `<br>Adresse attendue : <b>${esc(sc.saed.address)}</b>` : ``}</div>
+          <div class="muted">Pas d'avis médical à ce stade : recentrez (« Vous êtes où exactement ? »). Arrêt cardiaque : « Je vous passe le médecin, ne quittez pas », et passez le médecin tout de suite.${(sc.saed || {}).address ? `<br>Adresse attendue : <b>${esc(sc.saed.address)}</b>` : ``}</div>
           ${live ? `<button type="button" class="btn pri" onclick="samuHold()">⏸ « Je vous passe le médecin régulateur, ne quittez pas »</button>` : ``}</div>`;
       }
       if (samu && info.stage === `hold`) {
@@ -7839,7 +7847,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     }
     /* v12 : dans tous les scénarios, « arrêt cardiaque » dit à l'ARM = passage immédiat au médecin régulateur */
     const ACR_RE = /\barr[eê]t (cardi|respi)|\bacr\b|ne respire plus|ne respire pas du tout|en arr[eê]t\b/;
-    const ARM_ACR_TXT = `J'engage le SMUR tout de suite. Commencez le massage cardiaque. Je vous passe le médecin régulateur, ne quittez pas.`;
+    const ARM_ACR_TXT = `Je vous passe le médecin, ne quittez pas.`;
     /* IA du 15 (classique) : l'ARM met en attente puis passe le médecin régulateur (autre voix) */
     function iaTransfer() {
       if (!call) return;
