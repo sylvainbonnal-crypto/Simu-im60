@@ -253,10 +253,13 @@ const BRIEF_POINTS_DEFAUT = [
 
 /* v10 : médecins d'astreinte possibles (le formateur choisit celui du jour au briefing) */
 const DOCS_DEFAUT = [
-  `Dr Martin : calme et précis, un peu pressé. Vouvoie l'infirmier.`,
-  `Dr Leroy : chaleureux mais exigeant, veut des chiffres précis et pose beaucoup de questions.`,
-  `Dr Nguyen : bref et sec, supporte mal les messages flous ; si le message n'est pas structuré, il coupe : « Bon, qu'est-ce qui se passe exactement ? »`
+  `Dr Yvon : homme. Sympa et amical, tutoie volontiers l'infirmier, léger accent chantant et expressions familières (« bon ben », « t'inquiète », « ah ouais ? »). Un peu désordonné : cherche ses papiers, fait répéter un chiffre, se mélange parfois dans les noms. Plutôt détendu, prend la situation un peu à la légère au début ; dès qu'on lui donne un chiffre ou un signe inquiétant, il devient sérieux.`,
+  `Dr Bérangère : femme. Très professionnelle, parle vite, inquiète, prend tout au sérieux. Va au fond du dossier : antécédents, traitements, poids sec, prise de poids, dernier bilan, heure exacte du début ; veut des valeurs précises et coupe pour les faire préciser (« Combien exactement ? »). Vouvoie l'infirmier.`,
+  `Dr Thierry : homme. N'aime pas être dérangé et n'a souvent pas envie de travailler : froid et sec dès qu'on parle de boulot (soupir, « Oui… quoi ? », réponses courtes). N'aime pas être contredit : si l'infirmier le reprend ou insiste, il se braque d'abord (« C'est moi le médecin, non ? »), puis cède devant un argument clair.`
 ];
+/* v24 : anciens médecins par défaut (remplacés automatiquement par Yvon, Bérangère et Thierry) */
+const DOCS_ANCIENS = [`Dr Martin : calme et précis, un peu pressé. Vouvoie l'infirmier.`, `Dr Leroy : chaleureux mais exigeant, veut des chiffres précis et pose beaucoup de questions.`, `Dr Nguyen : bref et sec, supporte mal les messages flous ; si le message n'est pas structuré, il coupe : « Bon, qu'est-ce qui se passe exactement ? »`];
+const docsMigres = (list) => (Array.isArray(list) && list.length && list.every((x) => DOCS_ANCIENS.includes(String(x).trim())) ? DOCS_DEFAUT.slice() : list);
 
 const ROLES_DEFAUT = [
   `Formateur 1 : joue la victime (le patient)`,
@@ -819,7 +822,7 @@ const callLabelFor = (ct) => (isSamuCt(ct) ? `Appel SAMU` : `Appel médecin`);
 function docLine(line) {
   const s = String(line || ``).trim(); if (!s) return null;
   const i = s.search(/\s*[:—–]\s+|\s+-\s+/);
-  if (i > 0) return { name: s.slice(0, i).trim(), persona: s.slice(i).replace(/^\s*[:—–-]\s*/, ``).trim() };
+  if (i > 0) { const persona = s.slice(i).replace(/^\s*[:—–-]\s*/, ``).trim(); return { name: s.slice(0, i).trim(), persona, femme: /^\s*femme\b/i.test(persona) }; }
   return { name: s, persona: `` };
 }
 function personaToLine(p) {
@@ -829,7 +832,7 @@ function personaToLine(p) {
 }
 function docPool(ct) {
   if (!ct || isSamuCt(ct)) return [];
-  const lines = (ct.doctors || []).map(docLine).filter(Boolean);
+  const lines = (docsMigres(ct.doctors) || []).map(docLine).filter(Boolean);
   if (lines.length) return lines;
   const l = docLine(personaToLine(ct.persona));
   return l && /^(Dr|Docteur|Pr)\b/i.test(l.name) ? [l] : [];
@@ -904,6 +907,7 @@ function buildCallPrompts(ctx, c, ct, mode) {
     return { main: [
       `Tu joues le rôle de : ${nm}${docName ? `, ${docName}` : ``}.${[doc && doc.persona, T(ct && ct.persona)].filter(Boolean).length ? ` Ta personnalité : ${[doc && doc.persona, T(ct && ct.persona)].filter(Boolean).join(` `)}` : ``}`,
       `Garde cette personnalité du début à la fin (ton, patience, façon de parler), sans jamais la décrire.`,
+      `Ta personnalité ne change que ta façon de parler, jamais le fond ni le déroulé de l'appel : tu poses quand même les questions utiles, tu donnes ta décision prévue et toutes tes prescriptions (sans en retirer ni en ajouter), tu fais reformuler et tu ne raccroches pas avant. Même agacé, pressé ou détendu, tu restes un médecin sûr pour le patient. Si l'appelant insiste avec un argument clair (chiffre, signe de gravité, sécurité du patient), tu finis toujours par l'écouter. Ta personnalité est un défi pour l'appelant (rester structuré, insister, se faire entendre), jamais un obstacle qui l'empêche d'obtenir ce qu'il lui faut.`,
       `Une infirmière ou un infirmier du centre d'hémodialyse t'appelle. ${sim}`, talk, vous,
       ``, `TRAME DE L'APPEL (respecte l'ordre) :`,
       `1. Tu décroches en disant seulement « Allô ? » (ou « Oui, allô ? »). Tu ne te présentes pas : un médecin d'astreinte ne dit pas son nom en décrochant. C'est l'appelant qui se présente et qui demande à qui il parle. Si on te demande qui tu es, ou si on vérifie (« C'est bien le docteur … ? »), tu réponds simplement${docName ? ` : « Oui, ${docName}. »` : ` avec ton nom`}. Si l'appelant ne dit pas qui il est et pour quel patient il appelle, demande-le (« Oui, c'est qui ? », « C'est pour quel patient ? »).`,
@@ -1091,6 +1095,7 @@ function normalize(s) {
   s.contacts.forEach((c) => {
     if (!c.kind) c.kind = isSamuCt(c) ? `samu` : `medecin`;
     if (c.kind === `samu` && c.arm == null) c.arm = ``;
+    if (c.kind !== `samu`) c.doctors = docsMigres(c.doctors);
     /* v10 : liste des médecins possibles ; l'ancienne « personnalité » (« Dr Martin, calme… ») devient la première ligne */
     if (c.kind !== `samu` && !Array.isArray(c.doctors)) {
       const line = personaToLine(c.persona);
@@ -1367,7 +1372,7 @@ const VIEWS = {
           <select onchange="upd('contacts.${i}.kind', this); normalize(cur()); render()">${KINDS.map(([k, l]) => `<option value="${k}"${c.kind === k ? ` selected` : ``}>${l}</option>`).join(``)}</select>
           <button class="btn sm ghost danger" type="button" onclick="delContact(${i})">Retirer</button></div>
         <div class="grid two">
-          ${c.kind === `samu` ? `` : inp(`contacts.${i}.doctors`, `Médecins qui peuvent être d'astreinte — « Nom : personnalité » <em>(le formateur choisit celui du jour sur la télécommande, au briefing)</em>`, { list: true, ph: `Dr Martin : calme et précis, un peu pressé\nDr Leroy : chaleureux mais exigeant, veut des chiffres` })}
+          ${c.kind === `samu` ? `` : inp(`contacts.${i}.doctors`, `Médecins qui peuvent être d'astreinte — « Nom : personnalité » <em>(le formateur choisit celui du jour sur la télécommande, au briefing)</em>`, { list: true, ph: `Dr Yvon : homme. Sympa, détendu, un peu désordonné\nDr Bérangère : femme. Très professionnelle, inquiète, veut des chiffres` })}
           ${inp(`contacts.${i}.persona`, c.kind === `samu` ? `Médecin régulateur : nom, ton, attitude` : `Ton commun à tous ces médecins <em>(facultatif, ex. : vouvoie l'infirmier)</em>`)}
           ${c.kind === `samu` ? inp(`contacts.${i}.arm`, `ARM (qui décroche) : ton, attitude`) : ``}
         </div>

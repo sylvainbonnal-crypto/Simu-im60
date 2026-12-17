@@ -1450,10 +1450,13 @@
 
     /* v10 : médecins d'astreinte possibles (le formateur choisit celui du jour au briefing) */
     const DOCS_DEFAUT = [
-      `Dr Martin : calme et précis, un peu pressé. Vouvoie l'infirmier.`,
-      `Dr Leroy : chaleureux mais exigeant, veut des chiffres précis et pose beaucoup de questions.`,
-      `Dr Nguyen : bref et sec, supporte mal les messages flous ; si le message n'est pas structuré, il coupe : « Bon, qu'est-ce qui se passe exactement ? »`
+      `Dr Yvon : homme. Sympa et amical, tutoie volontiers l'infirmier, léger accent chantant et expressions familières (« bon ben », « t'inquiète », « ah ouais ? »). Un peu désordonné : cherche ses papiers, fait répéter un chiffre, se mélange parfois dans les noms. Plutôt détendu, prend la situation un peu à la légère au début ; dès qu'on lui donne un chiffre ou un signe inquiétant, il devient sérieux.`,
+      `Dr Bérangère : femme. Très professionnelle, parle vite, inquiète, prend tout au sérieux. Va au fond du dossier : antécédents, traitements, poids sec, prise de poids, dernier bilan, heure exacte du début ; veut des valeurs précises et coupe pour les faire préciser (« Combien exactement ? »). Vouvoie l'infirmier.`,
+      `Dr Thierry : homme. N'aime pas être dérangé et n'a souvent pas envie de travailler : froid et sec dès qu'on parle de boulot (soupir, « Oui… quoi ? », réponses courtes). N'aime pas être contredit : si l'infirmier le reprend ou insiste, il se braque d'abord (« C'est moi le médecin, non ? »), puis cède devant un argument clair.`
     ];
+    /* v24 : anciens médecins par défaut (remplacés automatiquement par Yvon, Bérangère et Thierry) */
+    const DOCS_ANCIENS = [`Dr Martin : calme et précis, un peu pressé. Vouvoie l'infirmier.`, `Dr Leroy : chaleureux mais exigeant, veut des chiffres précis et pose beaucoup de questions.`, `Dr Nguyen : bref et sec, supporte mal les messages flous ; si le message n'est pas structuré, il coupe : « Bon, qu'est-ce qui se passe exactement ? »`];
+    const docsMigres = (list) => (Array.isArray(list) && list.length && list.every((x) => DOCS_ANCIENS.includes(String(x).trim())) ? DOCS_DEFAUT.slice() : list);
     
     const ROLES_DEFAUT = [
       `Formateur 1 : joue la victime (le patient)`,
@@ -2165,7 +2168,7 @@
     function docLine(line) {
       const s = String(line || ``).trim(); if (!s) return null;
       const i = s.search(/\s*[:—–]\s+|\s+-\s+/);
-      if (i > 0) return { name: s.slice(0, i).trim(), persona: s.slice(i).replace(/^\s*[:—–-]\s*/, ``).trim() };
+      if (i > 0) { const persona = s.slice(i).replace(/^\s*[:—–-]\s*/, ``).trim(); return { name: s.slice(0, i).trim(), persona, femme: /^\s*femme\b/i.test(persona) }; }
       return { name: s, persona: `` };
     }
     function personaToLine(p) {
@@ -2175,7 +2178,7 @@
     }
     function docPool(ct) {
       if (!ct || isSamuCt(ct)) return [];
-      const lines = (ct.doctors || []).map(docLine).filter(Boolean);
+      const lines = (docsMigres(ct.doctors) || []).map(docLine).filter(Boolean);
       if (lines.length) return lines;
       const l = docLine(personaToLine(ct.persona));
       return l && /^(Dr|Docteur|Pr)\b/i.test(l.name) ? [l] : [];
@@ -2251,6 +2254,7 @@
         return { main: [
           `Tu joues le rôle de : ${nm}${docName ? `, ${docName}` : ``}.${[doc && doc.persona, T(ct && ct.persona)].filter(Boolean).length ? ` Ta personnalité : ${[doc && doc.persona, T(ct && ct.persona)].filter(Boolean).join(` `)}` : ``}`,
           `Garde cette personnalité du début à la fin (ton, patience, façon de parler), sans jamais la décrire.`,
+          `Ta personnalité ne change que ta façon de parler, jamais le fond ni le déroulé de l'appel : tu poses quand même les questions utiles, tu donnes ta décision prévue et toutes tes prescriptions (sans en retirer ni en ajouter), tu fais reformuler et tu ne raccroches pas avant. Même agacé, pressé ou détendu, tu restes un médecin sûr pour le patient. Si l'appelant insiste avec un argument clair (chiffre, signe de gravité, sécurité du patient), tu finis toujours par l'écouter. Ta personnalité est un défi pour l'appelant (rester structuré, insister, se faire entendre), jamais un obstacle qui l'empêche d'obtenir ce qu'il lui faut.`,
           `Une infirmière ou un infirmier du centre d'hémodialyse t'appelle. ${sim}`, talk, vous,
           ``, `TRAME DE L'APPEL (respecte l'ordre) :`,
           `1. Tu décroches en disant seulement « Allô ? » (ou « Oui, allô ? »). Tu ne te présentes pas : un médecin d'astreinte ne dit pas son nom en décrochant. C'est l'appelant qui se présente et qui demande à qui il parle. Si on te demande qui tu es, ou si on vérifie (« C'est bien le docteur … ? »), tu réponds simplement${docName ? ` : « Oui, ${docName}. »` : ` avec ton nom`}. Si l'appelant ne dit pas qui il est et pour quel patient il appelle, demande-le (« Oui, c'est qui ? », « C'est pour quel patient ? »).`,
@@ -7114,7 +7118,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v23.3`;
+    const APP_VER = `v24`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
@@ -7937,7 +7941,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
        En cas d'échec, l'appel continue en mode classique.
        ===================================================================== */
     const LIVE_URL = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent`;
-    const LIVE_VOICES = { arm: `Aoede`, reg: `Charon`, med: `Orus` };
+    const LIVE_VOICES = { arm: `Aoede`, reg: `Charon`, med: `Orus`, medF: `Kore` };
     const LIVE_FN = {
       noter_element: { name: `noter_element`, description: `Note qu'un élément numéroté de ta liste vient d'être transmis par l'appelant. À appeler sans rien dire.`, parameters: { type: `OBJECT`, properties: { numero: { type: `INTEGER`, description: `Numéro de l'élément dans la liste` } }, required: [`numero`] } },
       verifier_decision: { name: `verifier_decision`, description: `À appeler avant d'annoncer une décision, un diagnostic ou un traitement. Dit si l'essentiel a été transmis et donne la décision prévue et les prescriptions.`, parameters: { type: `OBJECT`, properties: { urgence_vitale: { type: `BOOLEAN`, description: `true si arrêt cardiaque ou détresse vitale immédiate` }, arret_annonce: { type: `BOOLEAN`, description: `true seulement si l'appelant t'a dit lui-même que le patient est en arrêt cardiaque (ne répond plus, ne respire plus, massage en cours)` } } } },
@@ -8154,10 +8158,12 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const P = iaPrompts(call, `live`);
       const nm = call.contact.name.replace(/\s*\(.*\)\s*/, ``);
       let sys, voice, tools, kick;
+      /* v24 : voix féminine si la personnalité du médecin d'astreinte commence par « femme » */
+      const docV = !samu && (withDoc(ct).doc || {}).femme ? LIVE_VOICES.medF : LIVE_VOICES.med;
       if (isTestCt(call.contact)) { sys = P.main; voice = LIVE_VOICES.arm; tools = [`raccrocher`]; kick = call.cb ? `(Tu appelles. On décroche : « Allô ? »)` : `(Le téléphone sonne, tu décroches.)`; }
-      else if (call.cb) { sys = P.main; voice = samu ? LIVE_VOICES.reg : LIVE_VOICES.med; tools = [`raccrocher`]; kick = `(Tu rappelles le centre de dialyse. On décroche : « Allô ? »)`; }
+      else if (call.cb) { sys = P.main; voice = samu ? LIVE_VOICES.reg : docV; tools = [`raccrocher`]; kick = `(Tu rappelles le centre de dialyse. On décroche : « Allô ? »)`; }
       else if (call.stage === `arm`) { sys = P.arm; voice = LIVE_VOICES.arm; tools = [`noter_element`, `transferer_au_regulateur`]; kick = `(Le téléphone sonne, tu décroches. Dis seulement : « SAMU, centre 15, j'écoute. »)`; }
-      else { sys = P.main; voice = samu ? LIVE_VOICES.reg : LIVE_VOICES.med; tools = [`noter_element`, `verifier_decision`, `raccrocher`]; kick = samu ? `(L'ARM te passe l'appel. Décroche et présente-toi en une phrase.)` : `(Le téléphone sonne, tu décroches. Dis seulement : « Allô ? », puis tais-toi et écoute. Ne donne pas ton nom.)`; }
+      else { sys = P.main; voice = samu ? LIVE_VOICES.reg : docV; tools = [`noter_element`, `verifier_decision`, `raccrocher`]; kick = samu ? `(L'ARM te passe l'appel. Décroche et présente-toi en une phrase.)` : `(Le téléphone sonne, tu décroches. Dis seulement : « Allô ? », puis tais-toi et écoute. Ne donne pas ton nom.)`; }
       if (call.txt.length) sys += `\n\nCONVERSATION JUSQU'ICI${samu && call.stage === `reg` ? ` (d'abord avec l'ARM, qui t'a passé l'appel)` : ``} :\n${iaTranscript()}`;
       const got = Object.keys((call.stage === `arm` ? call.arm : call.heard) || {}).map((i) => Number(i) + 1);
       if (got.length && !call.cb) sys += `\n\nÉLÉMENTS DÉJÀ NOTÉS : ${got.join(`, `)}.`;
