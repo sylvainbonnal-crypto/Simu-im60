@@ -1002,7 +1002,8 @@
     .ex-doc-h b { font-size: 16px; } .ex-doc-h button { width: 44px; height: 40px; border-radius: 10px; border: 1px solid #4d6273; background: #314454; color: #fff; font-size: 18px; cursor: pointer; }
     .ex-doc-b { flex: 1; overflow: auto; background: #fff; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
     .ex-doc-b img { display: block; width: 100%; min-width: 900px; height: auto; }
-    .ex-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+    .ex-split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    @media (min-width: 900px) { #view-exam .ex-main { max-width: none; padding: 12px 18px 24px; } .se-lcd { font-size: 12px; } .se-id { font-size: 11px; } .se-ld i { font-size: 10px !important; line-height: 14px !important; } .se-side span { font-size: 10px; } .se-key { min-width: 120px; min-height: 52px; font-size: 13px; } .i15-bezel { margin: 0 7%; } .i15-lcd { font-size: 14px; } .i15-tiles button { font-size: 14px; } .i15-tiles i { font-size: 24px; } .i15-top { height: 78px; } }
     .ex-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .ex-pw { margin-left: auto; width: 44px; height: 40px; border-radius: 50%; border: 2px solid #5d7486; background: #1d2832; color: #8aa0b0; font-size: 20px; cursor: pointer; }
     .ex-pw.on { border-color: #3fbf6a; color: #3fbf6a; box-shadow: 0 0 10px rgba(63,191,106,.5); }
@@ -1063,10 +1064,10 @@
     .i15-login { padding: 6px 10px; display: flex; flex-direction: column; gap: 5px; }
     .i15-fld { display: grid; grid-template-columns: 8em 1fr; align-items: center; min-height: 30px; padding: 2px 8px; border: 1px solid #b9c6d1; border-radius: 4px; background: #fff; font: 12px Arial; text-align: left; cursor: pointer; color: #1d2b38; } .i15-fld.sel { border: 2px solid #2f7fc0; } .i15-fld b { font: 700 14px Arial; letter-spacing: .05em; }
     .i15-err { color: #b3261e; font-weight: 700; font-size: 11.5px; text-align: center; }
-    .i15-kb { padding: 4px; background: #dfe5ea; display: flex; flex-direction: column; gap: 3px; }
+    .i15-kb { padding: 5px; background: #dfe5ea; display: flex; flex-direction: column; gap: 5px; } .i15-lcd.login .i15-fld { min-height: 42px; } .i15-lcd.login .i15-fld b { font-size: 18px; }
     .i15-kb div { display: flex; gap: 3px; justify-content: center; }
-    .i15-kb button { flex: 1 1 0; max-width: 34px; min-height: 30px; border: 1px solid #aab6c0; border-radius: 4px; background: #fff; font: 700 13px Arial; color: #1d2b38; cursor: pointer; box-shadow: 0 1px 0 #9aa6b0; }
-    .i15-kb button:active { background: #cfe2f3; } .i15-kb button.w { max-width: 44px; flex: 1.3 1 0; } .i15-kb button.ok { background: #2f9b4a; color: #fff; border-color: #237a39; }
+    .i15-kb button { flex: 1 1 0; max-width: none; min-height: 46px; touch-action: manipulation; border: 1px solid #aab6c0; border-radius: 4px; background: #fff; font: 700 13px Arial; color: #1d2b38; cursor: pointer; box-shadow: 0 1px 0 #9aa6b0; }
+    .i15-kb button:active { background: #cfe2f3; } .i15-kb button.w { flex: 1.5 1 0; } .i15-kb button { font-size: 19px !important; } .i15-kb button.ok { background: #2f9b4a; color: #fff; border-color: #237a39; }
     .i15-step { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; }
     .i15-go { min-height: 40px; padding: 4px 18px; border: 0; border-radius: 6px; background: linear-gradient(#3b86c9, #2a6aa6); color: #fff; font: 700 13px Arial; cursor: pointer; box-shadow: 0 2px 0 #1f507e; } .i15-go.big { min-height: 64px; width: 80%; font-size: 17px; }
     .i15-back { border: 0; background: none; color: #5a6875; text-decoration: underline; font: 12px Arial; cursor: pointer; min-height: 30px; }
@@ -1634,7 +1635,7 @@
   <div id="ph-set" class="ph-set hidden"></div>
 </section>
 <section id="view-exam" class="hidden" aria-label="Poste examens">
-  <header class="ex-top"><button type="button" id="ex-home" class="ex-hb hidden" onclick="exGo('home')" aria-label="Accueil du poste examens">⌂</button><div class="ex-pt"><b id="ex-bed">LIT</b><span id="ex-name"></span></div><span id="ex-clock" class="ex-clock" title="Appui long 3 s : réglages formateur">--:--</span></header>
+  <header class="ex-top"><button type="button" class="ex-hb" onclick="exFull()" aria-label="Plein écran">⛶</button><button type="button" id="ex-home" class="ex-hb hidden" onclick="exGo('home')" aria-label="Accueil du poste examens">⌂</button><div class="ex-pt"><b id="ex-bed">LIT</b><span id="ex-name"></span></div><span id="ex-clock" class="ex-clock" title="Appui long 3 s : réglages formateur">--:--</span></header>
   <main id="ex-main" class="ex-main"></main>
   <div id="ex-modal" class="ex-modal hidden" onclick="if(event.target===this)exCloseModal()"></div>
 </section>
@@ -7499,7 +7500,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.4`;
+    const APP_VER = `v25.5`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
@@ -9138,7 +9139,8 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pvc: [`Extrasystoles ventriculaires`, `Battements larges et prématurés : surveiller, électrodes du DSA s'ils se multiplient.`],
       tv: [`Tachycardie ventriculaire`, `QRS larges et rapides. Pouls ? S'il est absent : RCP et choc.`],
       fv: [`Fibrillation ventriculaire`, `Arrêt cardiaque : RCP et choc sans délai.`],
-      asys: [`Asystolie (tracé plat)`, `Arrêt cardiaque : RCP. Vérifier électrodes et gain.`]
+      asys: [`Asystolie (tracé plat)`, `Arrêt cardiaque : RCP. Vérifier électrodes et gain.`],
+      mail: [`📧 Je ne sais pas : j'envoie l'ECG au médecin par mail`, ``]
     };
     const EX_POOL = [`normal`, `sinus`, `brady`, `tachy`, `tpeak`, `pflat`, `prlong`, `qrswide`, `stup`, `mirror`, `af`, `pvc`, `sine`, `lvh`, `thyper`, `bav3`, `tv`, `fv`, `asys`];
     function exExpect(rec) {
@@ -9156,7 +9158,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const rest = EX_POOL.filter((k) => !E.ok.has(k));
       while (pick.length < 9 && rest.length) pick.push(rest.splice(Math.floor(rnd() * rest.length), 1)[0]);
       for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pick[i], pick[j]] = [pick[j], pick[i]]; }
-      return pick;
+      return pick.concat([`mail`]);
     }
 
     /* ---------- i-STAT : valeurs du ticket ----------
@@ -9324,7 +9326,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       for (const o of EXM.out) if (now - o.at > 4000) { o.at = now; o.n++; publishSyncMessage(o.m); }
     }
     function exNewSession() {
-      EXM.sid = sim.sessionId || ``; EXM.ecgs = []; EXM.ists = []; EXM.picks = []; EXM.ist = null; EXM.acq = null; EXM.view = `home`; EXM.curE = ``; EXM.curI = ``; EXM.pw = { ecg: 0, ist: 0 }; EXM.elec = null; EXM.elecKo = ``; EXM.leadsOk = false; EXM.i15 = null; EXM.out = [];
+      EXM.sid = sim.sessionId || ``; EXM.ecgs = []; EXM.ists = []; EXM.picks = []; EXM.ist = null; EXM.acq = null; EXM.view = `home`; EXM.curE = ``; EXM.curI = ``; EXM.pw = { ecg: 0, ist: 0 }; EXM.elec = null; EXM.elecKo = ``; EXM.leadsOk = false; EXM.i15 = null; EXM.badLeads = []; EXM.out = [];
       exCloseModal(); exSave();
     }
     function examOnSim(nsim) {
@@ -9391,7 +9393,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (EXM.pw[k]) { if ((k === `ecg` && (EXM.acq || EXM.elec)) || (k === `ist` && EXM.ist)) return; EXM.pw[k] = 0; if (k === `ist`) EXM.i15 = null; exSave(); exRender(true); return; }
       EXM.pw[k] = Date.now(); exRender(true);
       ctBeep([660], 0.08, 0.06);
-      setTimeout(() => { if (EXM.pw[k]) { EXM.pw[k] = 1; ctBeep([990], 0.12, 0.07); exSave(); exRender(true); } }, 1800);
+      setTimeout(() => { if (EXM.pw[k]) { EXM.pw[k] = 1; ctBeep([990], 0.12, 0.07); if (k === `ecg` && !EXM.leadsOk) exElecAsk(); exSave(); exRender(true); } }, 1800);
     }
     const exPwBtn = (k) => `<button type="button" class="ex-pw ${EXM.pw[k] ? `on` : ``}" onclick="exPower('${k}')" aria-label="Marche / arrêt">⏻</button>`;
     function exScrOff(k) { return !EXM.pw[k] ? `<div class="ex-off">Appareil éteint<small>Appuyez sur ⏻</small></div>` : EXM.pw[k] !== 1 ? `<div class="ex-off boot">Démarrage…</div>` : ``; }
@@ -9408,21 +9410,21 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
        touches PRESS et PRINT/STOP. PRINT/STOP lance l'enregistrement. */
     function exEcgPanel() {
       const A = EXM.acq && EXM.acq.kind === `ecg` ? EXM.acq : null, P = EXM.pw.ecg, d = new Date(simClock(Date.now()));
-      const pt = sim.patient || {}, leads = [`L`, `R`, `F`, `C1`, `C2`, `C3`, `C4`, `C5`, `C6`];
+      const pt = sim.patient || {}, leads = [`R`, `L`, `F`, `N`, `C1`, `C2`, `C3`, `C4`, `C5`, `C6`], bad = EXM.badLeads || [];
       const ok = EXM.leadsOk && !EXM.elecKo;
       let lcd = ``;
       if (!P) lcd = `<div class="se-lcd off"></div>`;
       else if (P !== 1) lcd = `<div class="se-lcd boot"><b>EDAN</b><i><em></em></i></div>`;
       else {
-        lcd = `<div class="se-lcd"><div class="se-st"><span class="se-id">0000000001<br>${esc(pt.name || `PATIENT`)}</span><span class="se-ld ${EXM.elec ? `blink` : ``}">${leads.map((l) => `<i class="${ok ? `ok` : `ko`}">${l}</i>`).join(``)}</span><span class="se-auto">AUTO</span><span class="se-hr">♥ <b id="se-hr">${ok && A ? (sim.t || {}).hr || `---` : ok ? `` : `---`}</b></span><span class="se-time">${pad2(d.getHours())}:${pad2(d.getMinutes())}</span></div>
+        lcd = `<div class="se-lcd"><div class="se-st"><span class="se-id">0000000001<br>${esc(pt.name || `PATIENT`)}</span><span class="se-ld ${EXM.elec ? `blink` : ``}">${leads.map((l) => `<i class="${ok || (EXM.elecKo && !bad.includes(l)) ? `ok` : `ko`}">${l}</i>`).join(``)}</span><span class="se-auto">AUTO</span><span class="se-hr">♥ <b id="se-hr">${ok && A ? (sim.t || {}).hr || `---` : ok ? `` : `---`}</b></span><span class="se-time">${pad2(d.getHours())}:${pad2(d.getMinutes())}</span></div>
           <div class="se-mid"><canvas id="se-cv"></canvas><div class="se-side"><span>25mm/s<br>10mm/mV</span><span>100Hz</span><span>⚙<br>Setup</span><span>🗀<br>File</span></div></div>`;
         if (A) lcd += `<div class="se-msg"><b>Acquisition…</b><div class="ex-bar"><i id="ex-acq-bar"></i></div></div>`;
+        else if (EXM.elecKo) lcd += `<div class="se-msg bad blink">⚠ ${esc(EXM.elecKo)}</div>`;
         else if (EXM.elec) lcd += `<div class="se-msg warn blink">Vérification des électrodes…</div>`;
-        else if (EXM.elecKo) lcd += `<div class="se-msg bad">⚠ ${esc(EXM.elecKo)}</div>`;
-        else if (!EXM.leadsOk) lcd += `<div class="se-msg bad">Dérivations déconnectées · appuyez sur PRINT/STOP</div>`;
+        else if (!EXM.leadsOk) lcd += `<div class="se-msg bad">Dérivations déconnectées</div>`;
         lcd += `</div>`;
       }
-      const go = P === 1 && exCanAct() && !A && !EXM.elec;
+      const go = P === 1 && exCanAct() && !A;
       return `<div class="se301"><button type="button" class="se-pwr ${P ? `on` : ``}" onclick="exPower('ecg')" aria-label="Marche / arrêt">⏻</button>
         <div class="se-brand"><b>EDAN</b><span>SE-301</span></div>
         <div class="se-row"><div class="se-door"><div class="se-slot"></div>${EXM.freshE ? `<div class="se-paper"></div>` : ``}</div><div class="se-bezel">${lcd}</div></div>
@@ -9447,13 +9449,21 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     }
     function exEcgView() { return exEcgPanel() + exEcgResult(false); }
     /* L'équipe demande l'ECG : le bouton clignote, la télécommande vibre et le formateur valide la pose des électrodes */
+    /* À l'allumage de l'ECG, la télécommande demande si les électrodes sont posées.
+       Oui → tracé ; non → « Vérifier électrode … » jusqu'au OK du formateur. */
+    function exElecAsk() {
+      if (!sim.sessionId || EXM.elec || EXM.leadsOk) return;
+      EXM.elec = { id: uid(), at: Date.now() }; EXM.elecKo = ``; EXM.badLeads = [];
+      exSend({ type: `EXAM_ELEC`, id: EXM.elec.id });
+      exSave();
+    }
     function exEcgAsk() {
-      if (!exCanAct() || EXM.acq || EXM.elec || EXM.pw.ecg !== 1) return;
+      if (!exCanAct() || EXM.acq || EXM.pw.ecg !== 1) return;
       toneAudio();
       if (EXM.leadsOk && !EXM.elecKo) { exEcgStart(false); return; }
-      EXM.elec = { id: uid(), at: Date.now() }; EXM.elecKo = ``;
-      exSend({ type: `EXAM_ELEC`, id: EXM.elec.id });
-      exSave(); exRender(true);
+      if (!EXM.elec) exElecAsk();
+      exToast(`Électrodes en cours de vérification : le tracé n'est pas encore disponible.`, `pk`);
+      exRender(true);
     }
     function exShowEcg(id) { EXM.curE = id; exRender(true); }
     function exPaintEcg() {
@@ -9510,6 +9520,9 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       box.classList.remove(`hidden`);
       if (ld) { if (!rec._d) Object.defineProperty(rec, `_d`, { value: exBuildEcg(rec), enumerable: false, writable: true }); const lb = box.querySelector(`.ex-lead`); exDrawLead($(`ex-lcv`), rec._d, ld, Math.max(lb.clientWidth - 2, 900)); }
     }
+    function exFull() {
+      try { if (document.fullscreenElement) document.exitFullscreen(); else { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; const r = f && f.call(el); if (r && r.catch) r.catch(() => {}); } } catch (_) {}
+    }
     function exCloseModal() {
       const b = $(`ex-modal`); if (!b || b.classList.contains(`hidden`)) return;
       b.classList.add(`hidden`); b.innerHTML = ``;
@@ -9536,10 +9549,23 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     }
     function exPickFind(id, k, ld) {
       const rec = EXM.ecgs.find((r) => r.id === id); if (!rec || !EX_FIND[k]) return;
+      if (k === `mail`) {
+        const dr = exDoctor();
+        exAddPick(`ecg`, id, `mail`, true, `ECG envoyé par mail à ${dr}`, ld ? `ECG, ${ld}` : `ECG`, `ECG envoyé par mail à ${dr}. Pensez à l'appeler pour qu'il le regarde tout de suite.`);
+        const b = document.querySelector(`.ex-opt[onclick*="'mail'"]`); if (b) b.className = `ex-opt ${exPickCls(`ecg`, id, `mail`)}`;
+        return;
+      }
       const E = exExpect(rec), ok = E.ok.has(k) ? true : E.neutral.has(k) ? null : false;
       const why = ok === true ? EX_FIND[k][1] : ok === null ? `Discutable sur ce tracé : à reprendre au débriefing.` : `Pas sur ce tracé.`;
       exAddPick(`ecg`, id, k, ok, EX_FIND[k][0], ld ? `ECG, ${ld}` : `ECG`, why);
       const b = document.querySelector(`.ex-opt[onclick*="'${k}'"]`); if (b) b.className = `ex-opt ${exPickCls(`ecg`, id, k)}`;
+    }
+    /* Médecin d'astreinte du scénario (choisi au briefing sur la télécommande) */
+    function exDoctor() {
+      const sc = scenarioById(sim.scenarioId), ct = (sc.contacts || []).find((c) => c.kind !== `samu` && !isSamuCt(c));
+      if (!ct) return `médecin d'astreinte`;
+      const d = withDoc(ct).doc;
+      return d && d.name ? d.name : ct.name || `médecin d'astreinte`;
     }
     function exPickMeas(id, key) {
       const rec = EXM.ecgs.find((r) => r.id === id); if (!rec) return;
@@ -9635,7 +9661,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     function exIstView() { return exIstPanel() + exIstResult(); }
     function exShowIst(id) { EXM.curI = id; exRender(true); }
     function exTicketHtml(rec) {
-      const rows = exIstRows(rec), d = new Date(simClock(rec.ts));
+      const rows = exIstRows(rec).map((r) => (rec.invalid ? Object.assign({}, r, { txt: `......`, fl: `` }) : r)), d = new Date(simClock(rec.ts));
       const fresh = EXM.fresh === rec.id; if (fresh) EXM.fresh = ``;
       const sticker = `<div class="ex-stk"><b>${esc(rec.name || `PATIENT`)}</b><span>${esc(rec.bed || ``)} · patient fictif</span><span>Formation ATIR</span><div class="ex-stk-d">Date : ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}h${pad2(d.getMinutes())}</div></div>`;
       const ar = (f) => (f ? (f[0] === `H` ? `↑` : `↓`) : ``);
@@ -9648,6 +9674,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
         <div class="ex-tk-m"><span>ID système</span><b>M00000SIMU01</b><span>Lot cart.</span><b>02412000BG10</b><span>ID opérat.</span><b>admin</b></div>
         <div class="ex-tk-s">Informations patient</div><div class="ex-tk-m"><span>ID échant.</span><b>${ymd}${String(EXM.ists.indexOf(rec) + 1).padStart(3, `0`)}</b><span>Prélèvement</span><b>${esc(EX_TYPES[rec.type] || ``)}</b><span>O2</span><b>${rec.o2 ? `${String(rec.o2).replace(`.`, `,`)} L/min` : `air ambiant`}</b></div>
         ${body}
+        ${rec.invalid ? `<div class="ex-tk-s">Erreur</div><div class="ex-tk-p"><b>Test invalide : bulle d'air ou échantillon insuffisant. Refaire le prélèvement avec une nouvelle cartouche.</b></div>` : ``}
         <div class="ex-tk-s">Plages réf.</div><div class="ex-tk-p">${plages}</div>
         <div class="ex-tk-s">Notes</div><div class="ex-tk-p"><div><span>,r</span><span>valeurs calculées</span></div><div><span>......</span><span>valeurs invalides</span></div><div><span>↑</span><span>au-dessus gamme réf.</span></div><div><span>↓</span><span>au-dessous gamme réf.</span></div></div></div>`;
     }
@@ -9663,7 +9690,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const P = EXM.ist; if (!P) return;
       const left = P.readyAt - Date.now();
       const cd = $(`ex-ist-cd`); if (cd) cd.textContent = fmtDur(Math.max(0, left));
-      const b = $(`ex-ist-bar`); if (b) b.style.width = clamp(100 - left / ((EXM.set.delay || 60) * 10), 0, 100).toFixed(1) + `%`;
+      const b = $(`ex-ist-bar`); if (b) b.style.width = clamp(100 - left / ((P.dur || EXM.set.delay || 60) * 10), 0, 100).toFixed(1) + `%`;
       if (left <= 0) exIstDone();
     }
     function exIstDone() {
@@ -9672,8 +9699,9 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const rec = Object.assign({}, P, { ts: Date.now() });
       EXM.ists.push(rec); EXM.curI = rec.id; if (!exWide()) EXM.view = `ist`; EXM.fresh = rec.id;
       exEject();
-      const bad = exIstRows(rec).filter((r) => r.fl).map((r) => `${r.lab} ${r.txt}${r.fl[0] === `H` ? ` ↑` : ` ↓`}${r.fl.length === 2 ? `!` : ``}`);
-      exSend({ type: `EXAM_IST_RES`, id: rec.id, st: rec.type, step: rec.step, sum: `pH ${rec.v.ph.toFixed(3)} · pO2 ${Math.round(rec.v.po2)} · pCO2 ${rec.v.pco2.toFixed(1)} · K+ ${rec.v.k.toFixed(1)} · HCO3 ${rec.v.hco3.toFixed(1)} · Lac ${rec.v.lac.toFixed(1)} · Glu ${rec.v.glu.toFixed(1)} · Hct ${Math.round(rec.v.hct)} %`, bad: bad.join(` · `) });
+      const bad = rec.invalid ? [] : exIstRows(rec).filter((r) => r.fl).map((r) => `${r.lab} ${r.txt}${r.fl[0] === `H` ? ` ↑` : ` ↓`}${r.fl.length === 2 ? `!` : ``}`);
+      if (rec.invalid) exSend({ type: `EXAM_IST_RES`, id: rec.id, st: rec.type, step: rec.step, sum: `Test invalide (affiché « ...... ») : à refaire`, bad: `` });
+      else exSend({ type: `EXAM_IST_RES`, id: rec.id, st: rec.type, step: rec.step, sum: `pH ${rec.v.ph.toFixed(3)} · pO2 ${Math.round(rec.v.po2)} · pCO2 ${rec.v.pco2.toFixed(1)} · K+ ${rec.v.k.toFixed(1)} · HCO3 ${rec.v.hco3.toFixed(1)} · Lac ${rec.v.lac.toFixed(1)} · Glu ${rec.v.glu.toFixed(1)} · Hct ${Math.round(rec.v.hct)} %`, bad: bad.join(` · `) });
       exSave(); exRender(true);
     }
     /* Bruits : cartouche éjectée de l'EDAN i15 (moteur + deux « clac » + bip), impression de l'ECG */
@@ -9708,6 +9736,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     function exPickRow(id, key) {
       const rec = EXM.ists.find((r) => r.id === id); if (!rec) return;
       const r = exIstRows(rec).find((x) => x.key === key); if (!r) return;
+      if (rec.invalid) { exAddPick(`ist`, id, key, null, `${r.lab} (test invalide)`, `i-STAT`, `Résultat invalide : il faut refaire le test avec une nouvelle cartouche.`); exRenderKey = ``; exRender(true); return; }
       const ok = exRowLevel(rec, r);
       exAddPick(`ist`, id, key, ok, `${r.lab} ${r.txt}${r.unit ? ` ${r.unit}` : ``}`, `i-STAT`, exRowWhy(rec, r));
       exRenderKey = ``; exRender(true);
@@ -9733,24 +9762,29 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (role === `exam`) {
         if (m.type === `EXAM_ACK`) { const n = EXM.out.length; EXM.out = EXM.out.filter((o) => o.m.xid !== m.xid); if (n !== EXM.out.length) exSave(); }
         else if (m.type === `EXAM_PUSH` && m.sid === sim.sessionId && m.kind === `ecg`) exEcgStart(true);
+        else if (m.type === `EXAM_IST_SET` && m.sid === sim.sessionId && EXM.ist && m.id === EXM.ist.id && EXM.ist.setK !== m.k) {
+          const P = EXM.ist; P.setK = m.k;
+          if (m.invalid) P.invalid = true;
+          else if (m.now) P.readyAt = Date.now();
+          else if (m.delay) { P.readyAt = Date.now() + m.delay * 1000; P.dur = m.delay; }
+          exSave(); exRenderKey = ``; exRender(true); exIstTick();
+        }
         else if (m.type === `EXAM_ELEC_OK` && m.sid === sim.sessionId && EXM.elec && m.id === EXM.elec.id) {
-          EXM.elec = null;
-          if (m.ok) { EXM.leadsOk = true; exEcgStart(false); }
-          else { EXM.elecKo = `Contact insuffisant : vérifiez la pose des électrodes, puis relancez l'enregistrement.`; ctBeep([440], 0.25, 0.08); exSave(); exRender(true); }
+          if (m.ok) { EXM.elec = null; EXM.leadsOk = true; EXM.elecKo = ``; EXM.badLeads = []; ctBeep([1318], 0.1, 0.06); }
+          else { EXM.badLeads = Array.isArray(m.bad) ? m.bad : []; EXM.elecKo = `Vérifier électrode${EXM.badLeads.length > 1 ? `s` : ``} ${EXM.badLeads.join(`, `)}`.trim(); ctBeep([440], 0.25, 0.08); }
+          exSave(); exRenderKey = ``; exRender(true);
         }
         return;
       }
       if (role !== `remote`) return;
-      if (!m.xid || m.type === `EXAM_ACK` || m.type === `EXAM_PUSH` || m.type === `EXAM_ELEC_OK`) return;
+      if (!m.xid || m.type === `EXAM_ACK` || m.type === `EXAM_PUSH` || m.type === `EXAM_ELEC_OK` || m.type === `EXAM_IST_SET`) return;
       publishSyncMessage({ type: `EXAM_ACK`, xid: m.xid });
       if (!sim.sessionId || m.sid !== sim.sessionId || exSeenIds.has(m.xid)) return;
       exSeenIds.add(m.xid);
       if (m.type === `EXAM_ELEC`) {
-        remEvent(`action`, `🔌 L'équipe lance l'ECG sur le poste examens : pose des électrodes à valider`);
+        remEvent(`action`, `🔌 ECG allumé sur le poste examens : pose des électrodes à valider`);
         buzz(); ctBeep([880, 1175], 0.2, 0.1);
-        openSheet(`elec`, shHead(`🔌 ECG demandé par l'équipe`, `Les électrodes sont-elles bien posées ? (4 membres + V1 à V6)`) +
-          `<button type="button" class="btn grn big" onclick="elecAnswer('${m.id}',true)">✓ Pose correcte : lancer l'enregistrement</button>
-           <button type="button" class="btn red big" onclick="elecAnswer('${m.id}',false)">✗ Pose incorrecte : « contact insuffisant »</button>`);
+        elecSheet(m.id);
       } else if (m.type === `EXAM_ECG`) {
         const first = !sim.ecg12At;
         if (first) sim.ecg12At = Date.now();
@@ -9764,21 +9798,50 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       } else if (m.type === `EXAM_IST_GO`) {
         remEvent(`action`, `🧪 i-STAT : cartouche insérée (prélèvement ${{ art: `artériel`, fav: `sur la FAV`, kt: `sur le KT`, vein: `veineux` }[m.st] || ``})`, { detail: `Résultat dans ${fmtDur((m.delay || 90) * 1000)}` });
         autoTick(/./, (it) => (it.ph == null || it.ph === sim.stepIdx) && /i-?stat|gaz du sang|kali[ée]mie/i.test(it.t));
-        toast(`🧪 i-STAT en cours d'analyse`);
+        buzz(); istSheet(m.id, m.delay || 60);
       } else if (m.type === `EXAM_IST_RES`) {
         remEvent(`action`, `🧪 i-STAT : résultat affiché sur le poste examens`, { detail: `${m.sum}${m.bad ? `\nHors normes : ${m.bad}` : ``}` });
         toast(`🧪 Ticket i-STAT sorti`);
       } else if (m.type === `EXAM_PICK`) {
         const mark = m.ok === true ? ` ✓ attendu` : m.ok === false ? (m.kind === `ist` ? ` ✗ dans les normes` : ` ✗ non attendu`) : (m.kind === `ist` ? ` ≈ hors normes mais secondaire` : ` ≈ discutable`);
-        remEvent(`action`, `🔎 Repéré par l'équipe (${m.where || m.kind}) : ${m.label}${mark}`);
+        if (/^ECG envoyé par mail/.test(m.label || ``)) { remEvent(`action`, `📧 L'équipe ne sait pas lire l'ECG : ${m.label}`); toast(`📧 ${m.label}`); }
+        else remEvent(`action`, `🔎 Repéré par l'équipe (${m.where || m.kind}) : ${m.label}${mark}`);
       }
     }
     const exSeenIds = new Set();
-    function elecAnswer(id, ok) {
-      const msg = { type: `EXAM_ELEC_OK`, sid: sim.sessionId, id, ok: !!ok };
+    function istSheet(id, delay) {
+      const D = [[30, `30 s`], [60, `1 min`], [120, `2 min`], [180, `3 min`]];
+      openSheet(`ist`, shHead(`🧪 Analyse i-STAT lancée`, `Résultat dans ${fmtDur(delay * 1000)}`) +
+        `<button type="button" class="btn pri big" onclick="closeSheet()">OK</button>
+         <div class="lbl">Changer la durée (à partir de maintenant)</div><div class="g3">${D.map(([v, l]) => `<button type="button" class="btn" onclick="istSet('${id}',{delay:${v}},'${l}')">${l}</button>`).join(``)}<button type="button" class="btn" onclick="istSet('${id}',{now:1},'tout de suite')">Tout de suite</button></div>
+         <button type="button" class="btn red" onclick="istSet('${id}',{invalid:1},'résultat invalide')">✗ Résultat invalide (à refaire)</button>`);
+    }
+    function istSet(id, o, lbl) {
+      const msg = Object.assign({ type: `EXAM_IST_SET`, sid: sim.sessionId, id, k: uid() }, o);
       [0, 1500, 3500].forEach((t) => setTimeout(() => publishSyncMessage(msg), t));
-      remEvent(`action`, ok ? `🔌 Pose des électrodes validée par le formateur` : `🔌 Pose des électrodes refusée (contact insuffisant affiché)`);
-      closeSheet();
+      remEvent(`action`, `🧪 i-STAT réglé par le formateur : ${lbl}`);
+      closeSheet(); toast(`🧪 i-STAT : ${lbl}`);
+    }
+    const ELEC = [`R`, `L`, `F`, `N`, `C1`, `C2`, `C3`, `C4`, `C5`, `C6`];
+    let elecBad = [];
+    function elecSheet(id) {
+      elecBad = [];
+      openSheet(`elec`, shHead(`🔌 ECG allumé par l'équipe`, `Les électrodes sont-elles bien posées ? (4 membres + V1 à V6)`) +
+        `<button type="button" class="btn grn big" onclick="elecAnswer('${id}',true)">✓ Oui : le tracé apparaît</button>
+         <div class="lbl">Non : quelle(s) électrode(s) vérifier ?</div><div class="chips" id="elec-bad">${ELEC.map((e) => `<button type="button" class="chip" onclick="elecToggle(this,'${e}')">${e}</button>`).join(``)}</div>
+         <button type="button" class="btn red big" onclick="elecAnswer('${id}',false)">✗ Afficher « Vérifier électrode… »</button>`);
+    }
+    function elecToggle(b, e) { const i = elecBad.indexOf(e); if (i >= 0) elecBad.splice(i, 1); else elecBad.push(e); b.classList.toggle(`on`, i < 0); }
+    function elecAnswer(id, ok) {
+      if (!ok && !elecBad.length) { toast(`Touchez la ou les électrodes à vérifier`); return; }
+      const bad = ok ? [] : ELEC.filter((e) => elecBad.includes(e));
+      const msg = { type: `EXAM_ELEC_OK`, sid: sim.sessionId, id, ok: !!ok, bad };
+      [0, 1500, 3500].forEach((t) => setTimeout(() => publishSyncMessage(msg), t));
+      remEvent(`action`, ok ? `🔌 Électrodes validées : tracé affiché` : `🔌 Électrode${bad.length > 1 ? `s` : ``} à vérifier : ${bad.join(`, `)}`);
+      if (ok) { closeSheet(); return; }
+      openSheet(`elec2`, shHead(`🔌 Vérification en cours`, `L'ECG affiche « Vérifier électrode ${bad.join(`, `)} »`) +
+        `<button type="button" class="btn grn big" onclick="elecBad=[];elecAnswer('${id}',true)">✓ OK, vérifiée${bad.length > 1 ? `s` : ``} : le tracé apparaît</button>
+         <button type="button" class="btn" onclick="elecSheet('${id}')">Changer d'électrode</button>`);
     }
     const examOn = () => Date.now() - (devSeen.exam || 0) < 12000;
 
@@ -9793,21 +9856,25 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const g = cv.getContext(`2d`); g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.fillStyle = `#000`; g.fillRect(0, 0, w, h);
       const T = sim.t || {}, live = EXM.leadsOk && !EXM.elecKo && EXM.pw.ecg === 1;
+      const bad = EXM.badLeads || [], limbBad = bad.some((e) => [`R`, `L`, `F`, `N`].includes(e));
+      const leadLive = (ld) => (EXM.pw.ecg === 1 && EXM.elecKo ? !(/^V/.test(ld) ? bad.includes(`C` + ld.slice(1)) : limbBad) : live);
+      const anyLive = live || (EXM.pw.ecg === 1 && !!EXM.elecKo);
       const key = `${T.rhythm}|${Math.round(+T.hr || 0)}|${T.ectopy}`;
-      if (live && exLcd.key !== key) { exLcd.key = key; exLcd.d = exBuildEcg({ rh: T.rhythm || `sinus`, hr: Math.round(+T.hr || 0), ect: T.ectopy || `none`, seed: 777 }); }
+      if (anyLive && exLcd.key !== key) { exLcd.key = key; exLcd.d = exBuildEcg({ rh: T.rhythm || `sinus`, hr: Math.round(+T.hr || 0), ect: T.ectopy || `none`, seed: 777 }); }
       const D = exLcd.d, cols = [[`I`, `II`, `III`, `aVR`, `aVL`, `aVF`], [`V1`, `V2`, `V3`, `V4`, `V5`, `V6`]];
       const rowH = h / 6, colW = w / 2, Wsec = 4, t = performance.now() / 1000, f = (t % Wsec) / Wsec;
       g.font = `10px Arial`; g.lineWidth = 1.2;
       cols.forEach((col, c) => col.forEach((ld, r) => {
         const x0 = c * colW, yb = r * rowH + rowH * 0.62;
         g.fillStyle = `#7fdc8f`; g.fillText(ld, x0 + 4, r * rowH + 11);
-        g.strokeStyle = live ? `#33ff66` : `#2b6b3a`; g.beginPath();
+        const lv = leadLive(ld);
+        g.strokeStyle = lv ? `#33ff66` : `#2b6b3a`; g.beginPath();
         const amp = rowH * 0.32;
         for (let px = 0; px < colW - 6; px += 1.5) {
           const u = px / (colW - 6);
           if (u > f && u < f + 0.03) { g.stroke(); g.beginPath(); continue; }
           let v = 0;
-          if (live && D) { const tt = u <= f ? t - (f - u) * Wsec : t - (f - u + 1) * Wsec; const i = ((Math.floor(tt * D.FS) % D.N) + D.N) % D.N; v = D.leads[ld][i]; }
+          if (lv && D) { const tt = u <= f ? t - (f - u) * Wsec : t - (f - u + 1) * Wsec; const i = ((Math.floor(tt * D.FS) % D.N) + D.N) % D.N; v = D.leads[ld][i]; }
           const y = yb - clamp(v, -1.6, 1.8) * amp;
           if (px === 0 || (u >= f + 0.03 && u - 1.5 / (colW - 6) <= f + 0.03)) g.moveTo(x0 + 3 + px, y); else g.lineTo(x0 + 3 + px, y);
         }
