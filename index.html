@@ -1018,6 +1018,121 @@
     .ex-seg button { min-height: 40px; padding: 0 12px; border: 0; border-right: 1px solid #b9c5ce; background: #fff; font-weight: 700; cursor: pointer; } .ex-seg button:last-child { border-right: 0; } .ex-seg button.sel { background: #243240; color: #fff; }
     .ex-toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 80; width: min(560px, 92vw); padding: 12px 14px; border-radius: 12px; font-size: 15px; box-shadow: 0 8px 24px rgba(0,0,0,.25); background: #fff; }
     .ex-toast.ok { background: #dff5e6; color: #155c2f; } .ex-toast.ko { background: #fde4e1; color: #8b2418; } .ex-toast.mid { background: #fff2cc; color: #6b4e00; } .ex-toast.pk { background: #e3edf6; color: #1d4466; }
+
+    /* ===== v25.3 : télécommande sur TABLETTE EN MODE PORTRAIT (largeur ≥ 600 px, plus haute que large) =====
+       Le téléphone et la tablette du scope (paysage) ne sont pas concernés. Hauteur de l'en-tête inchangée (54 px). */
+    @media (orientation: portrait) and (min-width: 600px) {
+      #view-remote { font-size: 16.5px; padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+      #view-remote .r-page { max-width: 1100px; padding: 14px 18px; gap: 14px; }
+      #view-remote .drop-box { max-width: 1100px; padding: 14px 18px calc(24px + env(safe-area-inset-bottom)); }
+      /* En-tête */
+      #view-remote .r-head { gap: 12px; padding-left: 16px; padding-right: 16px; }
+      #view-remote .r-title b { font-size: 17px; }
+      #view-remote .r-title span { font-size: 13.5px; }
+      #view-remote .r-timer { font-size: 24px; }
+      #view-remote .pill { font-size: 14px; padding: 6px 12px; }
+      #view-remote .hd-btn { width: 48px; height: 44px; font-size: 21px; }
+      /* Éléments communs : plus grands sous le doigt */
+      #view-remote .card { padding: 16px; gap: 12px; border-radius: 16px; }
+      #view-remote .card h2 { font-size: 18px; }
+      #view-remote .card h3, #view-remote .r-page h3 { font-size: 14.5px; }
+      #view-remote .lbl { font-size: 13.5px; }
+      #view-remote .muted { font-size: 14.5px; }
+      #view-remote .btn { min-height: 52px; font-size: 16px; padding: 10px 16px; }
+      #view-remote .btn.big { min-height: 64px; font-size: 19px; }
+      #view-remote .btn.sm { min-height: 40px; font-size: 14.5px; }
+      #view-remote input[type=text], #view-remote input[type=number], #view-remote input[type=tel], #view-remote input[type=email], #view-remote input[type=date], #view-remote input[type=time], #view-remote select, #view-remote textarea { min-height: 52px; font-size: 17px; }
+      #view-remote .seg-r button { min-height: 50px; font-size: 15px; }
+      #view-remote .chip { min-height: 44px; font-size: 15px; padding: 8px 14px; }
+      #view-remote .info { font-size: 15px; }
+      #view-remote details.fold > summary { font-size: 16.5px; padding: 15px 14px; }
+      #view-remote ul.tight { font-size: 15px; }
+
+      /* Préparation : cartes sur deux colonnes, scénario et bouton de validation sur toute la largeur */
+      #view-remote #tab-prep:not(.hidden) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; grid-auto-flow: row dense; }
+      #view-remote #tab-prep > .fm-box, #view-remote #tab-prep > .card:nth-child(2), #view-remote #tab-prep > .launch { grid-column: 1 / -1; }
+      #view-remote #tab-prep > .fm-box:empty { display: none; }
+      #view-remote .sc-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      #view-remote .sc-opt { padding: 12px 14px; }
+      #view-remote .sc-opt b { font-size: 16px; }
+      #view-remote .sc-opt span { font-size: 13.5px; }
+      #view-remote .ptable { font-size: 14.5px; }
+      #view-remote .ptable td.num { font-size: 16px; }
+      #view-remote .launch { bottom: calc(82px + env(safe-area-inset-bottom)); padding: 14px; }
+      #view-remote .checks { grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: 14.5px; }
+      #view-remote .launch .row { padding-right: 200px; }
+
+      /* Simulation : grands boutons, tout se lit d'un coup d'œil */
+      #view-remote #tab-live { gap: 12px; padding: 12px 18px; }
+      #view-remote .phase-bar { grid-template-columns: 70px 1fr 70px 76px; gap: 10px; }
+      #view-remote .pb-nav, #view-remote .pb-pause { font-size: 30px; border-radius: 14px; }
+      #view-remote .pb-mid { padding: 10px 16px; }
+      #view-remote .pb-top { font-size: 13.5px; }
+      #view-remote .pb-top time { font-size: 15px; }
+      #view-remote .pb-name { font-size: 20px; }
+      #view-remote .pb-cue { font-size: 16px; line-height: 1.5; padding: 12px 14px; max-height: 32vh; }
+      #view-remote .pb-acts { max-height: 36vh; gap: 8px; }
+      #view-remote .pb-acts .act { flex: 1 1 calc(33.33% - 8px); min-width: 0; min-height: 60px; padding: 10px 12px; font-size: 15.5px; }
+      #view-remote .pb-acts .act small { font-size: 13px; }
+      #view-remote .pb-acts .act.man { flex-basis: 100%; }
+      #view-remote .pb-acts .pend { font-size: 16px; padding: 12px 14px; }
+      #view-remote .sec-lbl { font-size: 13px; margin-bottom: -4px; }
+      #view-remote .trow { gap: 10px; }
+      #view-remote .trow.four { gap: 10px; }
+      #view-remote .tb { min-height: 104px; border-radius: 16px; font-size: 16px; gap: 4px; }
+      #view-remote .tb .i { font-size: 34px; }
+      #view-remote .tb small { font-size: 13.5px; }
+      #view-remote .tb.act small { font-size: 15px; }
+      #view-remote .trow.six .tb { font-size: 14.5px; }
+      #view-remote .chk-card { padding: 12px; gap: 10px; border-radius: 16px; }
+      #view-remote .chk-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      #view-remote .ck { min-height: 62px; padding: 8px 10px; font-size: 15px; gap: 10px; }
+      #view-remote .ck .bx { width: 26px; height: 26px; font-size: 16px; }
+      #view-remote .ck time { font-size: 13px; }
+
+      /* Menu ☰ : réglages sur deux colonnes */
+      #view-remote .adj { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      #view-remote .adj-ctl { grid-template-columns: 54px 1fr 54px; }
+      #view-remote .adj-ctl button { height: 52px; font-size: 24px; }
+      #view-remote .adj-ctl input { font-size: 24px; min-height: 52px; }
+      #view-remote .ph-btn { min-height: 58px; font-size: 16px; }
+      #view-remote .ph-btn .v { font-size: 15px; }
+
+      /* Fenêtres (DSA, choc, drogues, PNI, QR…) : au centre de l'écran plutôt qu'en bas */
+      #view-remote .sheet { align-items: center; padding: 24px; }
+      #view-remote .sheet-box { max-width: 720px; max-height: 84dvh; border-radius: 20px; border: 2px solid var(--primary); padding: 20px 22px; gap: 12px; }
+      #view-remote .sh-head h3 { font-size: 22px; }
+      #view-remote .stp { min-height: 68px; font-size: 17px; }
+      #view-remote .drug-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      #view-remote .drug-grid .btn { min-height: 62px; font-size: 15.5px; }
+
+      /* Débriefing */
+      #view-remote .subtabs { margin: -14px -18px 0; padding: 10px 18px; gap: 8px; }
+      #view-remote .stats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+      #view-remote .stat { padding: 10px; }
+      #view-remote .stat b { font-size: 26px; }
+      #view-remote .stat span { font-size: 13px; }
+      #view-remote .tl-it { grid-template-columns: 70px 26px 1fr auto; font-size: 15.5px; padding: 8px 10px; }
+      #view-remote .tl-it .t { font-size: 15px; }
+      #view-remote .crm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      #view-remote .crm-it .q { font-size: 14px; }
+      #view-remote .rate button { min-height: 48px; font-size: 14.5px; }
+      #view-remote textarea { min-height: 120px; }
+
+      /* Barre d'onglets, note vocale, fenêtre d'appel, messages */
+      #view-remote .tabbar { padding-left: max(10%, env(safe-area-inset-left)); padding-right: max(10%, env(safe-area-inset-right)); }
+      #view-remote .tabbar button { min-height: 76px; font-size: 15.5px; }
+      #view-remote .tabbar button svg { width: 28px; height: 28px; }
+      #view-remote .mic-fab { right: 20px; bottom: calc(92px + env(safe-area-inset-bottom)); min-height: 62px; font-size: 17px; padding: 0 22px 0 18px; }
+      #view-remote .callov { left: auto; right: 16px; width: min(560px, calc(100% - 32px)); bottom: calc(166px + env(safe-area-inset-bottom)); }
+      #view-remote .callov.mini { width: auto; }
+      #view-remote .callov.top.ringtop { left: auto; right: 16px; }
+      #view-remote .cs, #view-remote .co-txt { font-size: 15.5px; }
+      #view-remote .cs-hear button { min-height: 46px; font-size: 15.5px; }
+      #view-remote .voice-panel { max-width: 760px; }
+      #view-remote .interim { font-size: 17px; min-height: 56px; }
+      .toast { font-size: 16px; padding: 12px 18px; }
+    }
   </style>
 </head>
 <body>
@@ -7313,7 +7428,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.2`;
+    const APP_VER = `v25.3`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
