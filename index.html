@@ -981,6 +981,11 @@
     .ex-tr .v { font-variant-numeric: tabular-nums; } .ex-tr .f { font-weight: 700; } .ex-tr .u { font-size: 13px; }
     .ex-tr.flag:not(.ok):not(.ko):not(.mid):not(.pk) { outline: 2px dashed #c99a1a; }
     .ex-tk-p { padding: 0 6px; font-size: 13px; } .ex-tk-p div { display: grid; grid-template-columns: 4.5em 1fr auto; gap: 6px; }
+    .ex-doc { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; background: #1b252e; }
+    .ex-doc-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; color: #fff; }
+    .ex-doc-h b { font-size: 16px; } .ex-doc-h button { width: 44px; height: 40px; border-radius: 10px; border: 1px solid #4d6273; background: #314454; color: #fff; font-size: 18px; cursor: pointer; }
+    .ex-doc-b { flex: 1; overflow: auto; background: #fff; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
+    .ex-doc-b img { display: block; width: 100%; min-width: 900px; height: auto; }
     .ex-ans { padding: 10px 12px; border-radius: 10px; background: #d9eefc; color: #0d4466; font-size: 14.5px; }
     .ex-set-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 50px; border-bottom: 1px solid #dfe5e8; }
     .ex-seg { display: inline-flex; border: 1px solid #b9c5ce; border-radius: 10px; overflow: hidden; }
@@ -1745,6 +1750,8 @@
           kwS: `détresse, respire, essoufflé`, kwA: `BPCO, poids sec, kilos`, kwE: `saturation, crépitants, œdèmes, tension`, kwD: `venir, oxygène, UF, ultrafiltration`,
           doctor: `Toujours faire reformuler les prescriptions.` },
         documents: [
+          { name: `ECG du jour (douleur thoracique)`, when: `Quand l'ECG 12 dérivations est fait pendant la douleur (phase 3)`, img: `docs/ecg-sca-sc3.jpg` },
+          { name: `ECG SCA annoté (débriefing)`, when: `Au débriefing seulement`, img: `docs/ecg-sca-sc3-corrige.jpg` },
           { name: `Fiche OAP (TAZAR)`, when: `Quand les apprenants cherchent le protocole`, img: `docs/tazar-oap.jpg` },
           { name: `Fiche ACR (TAZAR)`, when: `Pendant l'arrêt cardiaque`, img: `docs/tazar-acr.jpg` }
         ],
@@ -5150,21 +5157,21 @@
     /* ---------- Documents ---------- */
     function openDocSheet() {
       const sc = scenarioById(sim.scenarioId);
-      openSheet(`docs`, shHead(`📄 Documents`, `Touchez pour l'afficher sur la tablette`) +
+      openSheet(`docs`, shHead(`📄 Documents`, examOn() ? `Touchez pour l'afficher sur le poste examens (connecté)` : `Touchez pour l'afficher sur la tablette`) +
         `<div class="doc-list">${(sc.documents || []).map((d, i) => `<button type="button" class="btn ${sim.doc === i ? `pri` : ``}" onclick="showDoc(${i})"><b>${esc(d.name)}</b><small>${esc(d.when || ``)}${d.img ? `` : ` · pas d'image`}</small></button>`).join(``)}</div>
          <button type="button" class="btn big" onclick="showDoc(-1)">Masquer le document</button>`);
     }
     function showDoc(i) {
       const sc = scenarioById(sim.scenarioId);
-      sim.doc = i; pushSim();
-      if (i >= 0) remEvent(`action`, `📄 Document affiché : ${(sc.documents[i] || {}).name || ``}`);
+      sim.doc = i; sim.docOn = i >= 0 && examOn() ? `exam` : `mon`; sim.docAt = Date.now(); pushSim();
+      if (i >= 0) remEvent(`action`, `📄 Document affiché ${sim.docOn === `exam` ? `sur le poste examens` : `sur la tablette`} : ${(sc.documents[i] || {}).name || ``}`);
       closeSheet(); renderActs();
     }
     function renderDoc() {
       if (role !== `monitor`) return;
       const el = $(`docview`); if (!el) return;
       const sc = scenarioById(sim.scenarioId), d = (sc.documents || [])[sim.doc];
-      const show = !!d && (sim.stage === `run` || sim.stage === `pause`);
+      const show = !!d && (sim.stage === `run` || sim.stage === `pause`) && sim.docOn !== `exam`;
       const key = show ? `${sim.scenarioId}|${sim.doc}|${d.img ? d.img.length : 0}` : ``;
       if (el.dataset.k === key) return;
       el.dataset.k = key;
@@ -6196,11 +6203,13 @@
       remEvent(`action`, `📋 ECG 12 dérivations réalisé${first ? `` : ` (nouveau tracé)`}`, { act: `ECG 12 dérivations` });
       autoTick(/./, (it) => it.ph === sim.stepIdx && /ECG\s*12/i.test(it.t));
       saveRemote(); renderRows();
-      if (examOn()) { publishSyncMessage({ type: `EXAM_PUSH`, kind: `ecg`, sid: sim.sessionId }); toast(`📋 Tracé envoyé au poste examens`); return; }
-      const sc = scenarioById(sim.scenarioId), docs = (sc.documents || []).map((d, i) => [d, i]).filter(([d]) => /ECG/i.test(d.name));
-      if (docs.length) openSheet(`ecg12`, shHead(`📋 ECG 12 dérivations`, `Afficher le tracé sur la tablette ?`) + `<div class="doc-list">${docs.map(([d, i]) => `<button type="button" class="btn" onclick="showDoc(${i})"><b>${esc(d.name)}</b><small>${esc(d.when || ``)}</small></button>`).join(``)}</div><button type="button" class="btn" onclick="closeSheet()">Plus tard</button>`);
+      const sc = scenarioById(sim.scenarioId), docs = (sc.documents || []).map((d, i) => [d, i]).filter(([d]) => /ECG/i.test(d.name) && d.img);
+      const ex = examOn();
+      if (docs.length) openSheet(`ecg12`, shHead(`📋 ECG 12 dérivations`, ex ? `Afficher sur le poste examens (connecté) :` : `Afficher le tracé sur la tablette ?`) + `<div class="doc-list">${docs.map(([d, i]) => `<button type="button" class="btn" onclick="showDoc(${i})"><b>${esc(d.name)}</b><small>${esc(d.when || ``)}</small></button>`).join(``)}${ex ? `<button type="button" class="btn" onclick="closeSheet();pushExamEcg()"><b>Tracé dessiné par le poste</b><small>d'après le rythme de la phase en cours</small></button>` : ``}</div><button type="button" class="btn" onclick="closeSheet()">Plus tard</button>`);
+      else if (ex) pushExamEcg();
       else toast(`ECG 12 dérivations noté`);
     }
+    function pushExamEcg() { publishSyncMessage({ type: `EXAM_PUSH`, kind: `ecg`, sid: sim.sessionId }); toast(`📋 Tracé envoyé au poste examens`); }
     function startRcp(label) {
       sim.artifacts.cpr = true; rcpCycleAt = Date.now();
       pushSim();
@@ -9055,9 +9064,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     let exRenderKey = ``;
     function exRender(force) {
       exHeader();
+      exDocRender();
       const main = $(`ex-main`);
       const stg = sim.stage || `prep`;
-      const key = [stg, EXM.view, EXM.cur, EXM.ecgs.length, EXM.ists.length, EXM.acq ? EXM.acq.kind : ``, EXM.ist ? EXM.ist.id : ``, EXM.set.fb, sim.sessionId, sim.scenarioId].join(`|`);
+      const key = [sim.doc, sim.docOn, EXM.docHide, stg, EXM.view, EXM.cur, EXM.ecgs.length, EXM.ists.length, EXM.acq ? EXM.acq.kind : ``, EXM.ist ? EXM.ist.id : ``, EXM.set.fb, sim.sessionId, sim.scenarioId].join(`|`);
       if (!force && key === exRenderKey) return;
       exRenderKey = key;
       if (!sim.sessionId || stg === `prep`) {
@@ -9072,6 +9082,19 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       else main.innerHTML = pauseBar + endBar + exHomeView();
       if (EXM.view === `ecg`) exPaintEcg();
     }
+    /* Document envoyé par la télécommande (vrai ECG, ticket…) : il s'affiche ici quand le poste est connecté */
+    function exDocRender() {
+      let el = $(`ex-doc`);
+      if (!el) { el = document.createElement(`div`); el.id = `ex-doc`; el.className = `ex-doc hidden`; $(`view-exam`).appendChild(el); }
+      const sc = scenarioById(sim.scenarioId), d = (sc.documents || [])[sim.doc];
+      const show = !!d && sim.docOn === `exam` && (sim.stage === `run` || sim.stage === `pause`) && EXM.docHide !== `${sim.docAt || 0}|${sim.doc}`;
+      const k = show ? `${sim.scenarioId}|${sim.doc}` : ``;
+      if (el.dataset.k === k) return;
+      el.dataset.k = k;
+      el.classList.toggle(`hidden`, !show);
+      el.innerHTML = show ? `<div class="ex-doc-h"><b>${esc(d.name)}</b><button type="button" onclick="exDocHide()" aria-label="Réduire">✕</button></div><div class="ex-doc-b">${d.img ? `<img alt="" src="${esc(d.img)}">` : `<div class="ex-empty">${esc(d.name)} : image à ajouter dans l'éditeur</div>`}</div>` : ``;
+    }
+    function exDocHide() { EXM.docHide = `${sim.docAt || 0}|${sim.doc}`; exRenderKey = ``; exRender(true); }
     function exHomeView() {
       const lastE = EXM.ecgs[EXM.ecgs.length - 1], lastI = EXM.ists[EXM.ists.length - 1];
       const ist = EXM.ist ? `analyse en cours…` : lastI ? `dernier ticket ${exClockTxt(lastI.ts).slice(-5)}` : `aucun ticket`;
