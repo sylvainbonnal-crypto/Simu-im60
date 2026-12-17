@@ -1012,6 +1012,59 @@
     .ex-go.wait { background: #e8b954; color: #2b2000; animation: exBlink 0.9s ease-in-out infinite; }
     @keyframes exBlink { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
     .ex-warn { padding: 8px 10px; border-radius: 10px; background: #5a1d17; color: #ffd6d0; font-size: 14.5px; }
+    /* EDAN SE-301 */
+    .se301 { position: relative; padding: 30px 16px 12px; border-radius: 26px 26px 20px 20px; border: 1px solid #c3c9ce; background: linear-gradient(180deg, #fbfbfc 0%, #eef0f2 60%, #dfe3e6 100%); box-shadow: 0 14px 28px rgba(20,30,40,.22), inset 0 2px 0 #fff, inset 10px 0 0 #b9bfc5, inset -6px 0 0 #c9ced2; color: #17212a; }
+    .se-brand { position: absolute; top: 8px; left: 30px; display: flex; align-items: center; gap: 6px; } .se-brand b { font: 800 17px/1 Arial, sans-serif; letter-spacing: .06em; color: #2a3a4a; } .se-brand span { font: 700 10px/1 Arial; color: #fff; background: #4aa3c7; padding: 2px 5px; border-radius: 3px; }
+    .se-pwr { position: absolute; top: 6px; right: 22px; width: 34px; height: 22px; border-radius: 6px; border: 1px solid #b3bac0; background: linear-gradient(#f7f8f9, #d9dde1); font-size: 13px; color: #7a858f; cursor: pointer; }
+    .se-pwr.on { color: #1f9b4d; box-shadow: 0 0 0 2px rgba(63,191,106,.35); }
+    .se-row { display: grid; grid-template-columns: 30% 1fr; gap: 12px; align-items: stretch; }
+    .se-door { position: relative; border-radius: 6px 4px 4px 14px; background: linear-gradient(160deg, #fdfdfd, #e9ecee); border: 1px solid #cfd4d8; box-shadow: inset -2px 0 0 #fff, inset 0 -2px 3px rgba(0,0,0,.05); overflow: visible; }
+    .se-slot { position: absolute; top: 6px; left: 8%; right: 8%; height: 3px; border-radius: 2px; background: #9aa2a9; }
+    .se-paper { position: absolute; top: 9px; left: 12%; right: 12%; height: 0; background: repeating-linear-gradient(0deg, #f7c9c2 0 1px, #fff4f2 1px 5px); border: 1px solid #e4b0a8; transform-origin: bottom; animation: sePaper 2.4s ease-out forwards; }
+    @keyframes sePaper { from { height: 0; } to { height: 78%; } }
+    .se-bezel { padding: 7px; border-radius: 6px; background: #15191d; box-shadow: inset 0 0 0 1px #2b3137; }
+    .se-lcd { position: relative; aspect-ratio: 16 / 10; display: flex; flex-direction: column; background: #000; color: #e8eef2; font: 10px/1.15 Arial, sans-serif; overflow: hidden; }
+    .se-lcd.off { background: #050607; }
+    .se-lcd.boot { align-items: center; justify-content: center; gap: 10px; } .se-lcd.boot b { font: 800 26px Arial; letter-spacing: .1em; color: #4aa3c7; } .se-lcd i { width: 50%; height: 5px; background: #1c2a33; border-radius: 3px; overflow: hidden; } .se-lcd i em { display: block; height: 100%; width: 0; background: #4aa3c7; animation: exBoot 1.7s linear forwards; }
+    @keyframes exBoot { to { width: 100%; } }
+    .se-st { display: flex; align-items: center; gap: 8px; padding: 2px 6px; background: #1e252b; border-bottom: 1px solid #333; min-height: 24px; }
+    .se-id { font-size: 9px; color: #cfd6dc; } .se-ld { display: flex; gap: 2px; flex-wrap: nowrap; } .se-ld i { font-style: normal; font-size: 8px; line-height: 12px; padding: 0 2px; border-radius: 2px; } .se-ld i.ok { background: #1f6b35; color: #d7ffe1; } .se-ld i.ko { background: #7a1f1f; color: #ffd5d5; }
+    .se-auto { color: #4aff7a; font-weight: 700; } .se-hr { color: #ff6b6b; font-weight: 700; } .se-hr b { color: #fff; } .se-time { margin-left: auto; }
+    .se-mid { flex: 1; display: grid; grid-template-columns: 1fr 15%; min-height: 0; } .se-mid canvas { width: 100%; height: 100%; display: block; }
+    .se-side { display: flex; flex-direction: column; gap: 3px; padding: 3px; background: #11161a; } .se-side span { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 3px; background: #2a5d9a; font-size: 8.5px; }
+    .se-msg { position: absolute; left: 6%; right: 18%; bottom: 8%; padding: 5px 8px; border-radius: 4px; background: rgba(20,30,40,.85); font-size: 12px; text-align: center; } .se-msg.warn { background: #b88a1e; color: #1d1400; font-weight: 700; } .se-msg.bad { background: rgba(140,30,30,.9); }
+    .se-msg .ex-bar { margin-top: 4px; height: 6px; }
+    .se-keys { display: grid; grid-template-columns: 30% 1fr; gap: 12px; margin-top: 10px; }
+    .se-key { justify-self: center; min-width: 92px; min-height: 40px; padding: 2px 12px; border-radius: 6px; border: 1px solid #8fb9c6; background: linear-gradient(#cfeaf1, #9fd2df); color: #1d4b5a; font: 700 11px Arial; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 0 #7fa9b6; }
+    .se-key.press { background: linear-gradient(#d5efe6, #a9dccb); border-color: #8cc2b0; } .se-key.print { justify-self: end; margin-right: 6%; } .se-key:disabled { opacity: .55; cursor: default; }
+    .se-key small { font-size: 10px; } .blink { animation: exBlink .9s ease-in-out infinite; }
+    /* EDAN i15 */
+    .i15 { position: relative; border-radius: 28px 28px 12px 12px; border: 1px solid #c8cdd2; background: linear-gradient(180deg, #f8f9fa 0%, #eceef0 70%, #e1e4e7 100%); box-shadow: 0 14px 28px rgba(20,30,40,.22), inset 0 2px 0 #fff; overflow: hidden; color: #17212a; }
+    .i15-top { position: relative; height: 66px; }
+    .i15-slot { position: absolute; top: 10px; left: 9%; width: 42%; height: 44px; border-radius: 10px; background: linear-gradient(180deg, #c9ced3, #eef0f2); box-shadow: inset 0 3px 6px rgba(0,0,0,.25); }
+    .i15-slot::after { content: ""; position: absolute; left: 22%; right: 22%; top: 18px; height: 6px; border-radius: 3px; background: #4c535a; }
+    .i15-in { position: absolute; left: 26%; right: 26%; top: -14px; height: 34px; border-radius: 4px 4px 0 0; background: linear-gradient(#ffffff, #e9eef2); border: 1px solid #b9c3cb; border-top: 6px solid #2f7fc0; z-index: 1; }
+    .i15-brand { position: absolute; right: 9%; top: 28px; display: flex; align-items: center; gap: 4px; } .i15-brand b { font: 800 15px Arial; letter-spacing: .08em; color: #2a3a4a; } .i15-brand span { font: 700 9px Arial; color: #fff; background: #2f9b4a; padding: 1px 4px; border-radius: 3px; }
+    .i15-bezel { margin: 0 12% 0 12%; padding: 6px; border-radius: 6px; background: #1b1f23; }
+    .i15-lcd { position: relative; aspect-ratio: 4 / 3; display: flex; flex-direction: column; background: #f4f7fa; color: #1d2b38; font: 12px/1.2 Arial, sans-serif; overflow: hidden; }
+    .i15-lcd.off { background: #060708; } .i15-lcd.boot { align-items: center; justify-content: center; gap: 6px; background: #fff; } .i15-lcd.boot b { font: 800 22px Arial; letter-spacing: .1em; color: #2a3a4a; } .i15-lcd.boot span { font-size: 10px; color: #5a6875; }
+    .i15-lcd.boot i { width: 50%; height: 5px; background: #dde3e8; border-radius: 3px; overflow: hidden; } .i15-lcd.boot i em { display: block; height: 100%; width: 0; background: #2f9b4a; animation: exBoot 1.7s linear forwards; }
+    .i15-h { padding: 6px 8px; font-weight: 700; text-align: center; background: #fff; border-bottom: 1px solid #dbe2e8; }
+    .i15-tiles { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+    .i15-tiles button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 6px; background: linear-gradient(#3b86c9, #2a6aa6); color: #fff; font: 700 11.5px Arial; cursor: pointer; box-shadow: 0 2px 0 #1f507e; } .i15-tiles i { font-style: normal; font-size: 18px; }
+    .i15-last { padding: 0 8px 4px; font-size: 10.5px; color: #5a6875; text-align: center; }
+    .i15-run { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .i15-run b { font-size: 15px; } .i15-run em { font-style: normal; font: 700 15px var(--font-lcd); } .i15-run span { font-size: 11px; color: #5a6875; } .i15-run .ex-bar { width: 80%; background: #dde3e8; } .i15-run .ex-bar i { background: #2f9b4a; }
+    .i15-card { padding: 6px 14px; border-radius: 4px; border: 1px solid #b9c3cb; border-top: 5px solid #2f7fc0; background: #fff; font: 700 11px Arial; animation: exBlink 1.4s ease-in-out infinite; }
+    .i15-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 3px 8px; background: #2f9b4a; color: #fff; font-size: 10px; }
+    .i15-led { position: absolute; left: 4%; top: 52%; display: flex; flex-direction: column; align-items: center; gap: 3px; border: 0; background: none; color: #8a949d; font-size: 12px; cursor: pointer; }
+    .i15-led i { width: 7px; height: 22px; border-radius: 3px; background: #9aa3ab; } .i15-led.on i { background: #35d46a; box-shadow: 0 0 8px #35d46a; } .i15-led.on { color: #2f9b4a; }
+    .i15-base { margin-top: 18px; height: 40px; background: linear-gradient(#2a2f33, #15181b); display: flex; align-items: center; justify-content: center; }
+    .i15-prn { position: relative; width: 34%; height: 5px; border-radius: 3px; background: #4b5258; }
+    .i15-paper { position: absolute; left: 10%; right: 10%; bottom: 2px; height: 0; background: #fbfbf7; border: 1px solid #ccc; animation: i15Paper 2.2s ease-out forwards; }
+    @keyframes i15Paper { to { height: 34px; } }
+    .ex-col .ex-tk { margin-top: -6px; }
+    @media (max-width: 600px) { .se-row, .se-keys { grid-template-columns: 14% 1fr; } .se-id, .se-ld, .se-side { display: none; } .se-mid { grid-template-columns: 1fr; } .se-key { min-width: 74px; } .i15-bezel { margin: 0 8% 0 13%; } .i15-tiles button { font-size: 10.5px; } }
     .ex-ans { padding: 10px 12px; border-radius: 10px; background: #d9eefc; color: #0d4466; font-size: 14.5px; }
     .ex-set-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 50px; border-bottom: 1px solid #dfe5e8; }
     .ex-seg { display: inline-flex; border: 1px solid #b9c5ce; border-radius: 10px; overflow: hidden; }
@@ -1730,11 +1783,11 @@
             call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Chute dans l'ascenseur à l'arrivée`, `Céphalées`, `Traitement par AVK`, `Chute avec choc crânien la veille`, `Constantes : TA 150/90, FC 80`, `État neurologique : conscience, orientation`], ask: [`Il prend un anticoagulant ?`, `Il s'est cogné la tête ? Il est déjà tombé récemment ?`, `Il a des nausées, des vomissements ?`, `Comment est-il sur le plan neurologique ?`], answer: `Situation à risque d'hématome intracrânien sous AVK. On ne branche pas, pas d'héparine. Surveillance neurologique rapprochée. Vous demandez un INR. Vous passez le voir rapidement et vous organisez un scanner cérébral.`, presc: [`Ne pas brancher, pas d'héparine`, `INR en urgence`, `Surveillance neurologique (Glasgow, pupilles) toutes les 15 minutes`, `Rappeler immédiatement si aggravation`], avoid: `Ne pas évoquer l'hématome si l'appelant n'a parlé ni de l'AVK ni de la chute de la veille. Ne pas proposer de brancher.` },
             next: [{ label: `Aggravation neurologique`, to: `p2` }] },
           { id: `p2`, label: `Aggravation neurologique`, cue: `Céphalées croissantes, vomissement, somnolence (GCS 13-14). La PA monte.`, hr: 70, spo2: 97, rr: 18, sys: 172, dia: 96, temp: 37.0, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 60,
-            tech: [`Allongé, barrières`, `Score de Glasgow`, `Pupilles`, `Déficit / hématome recherchés`, `Décision en équipe : report de la dialyse / avis urgent`, `Branchement suspendu (héparine)`],
+            tech: [`Allongé, barrières`, `Score de Glasgow`, `Pupilles`, `Déficit / hématome recherchés`, `Décision en équipe : report de la dialyse / avis urgent`, `Branchement suspendu (héparine)`, `i-STAT : glycémie, hémoglobine (éliminer une cause métabolique)`],
             crm: [`Communication fermée sur les actions critiques`, `Pression du collègue gérée`],
             next: [{ label: `HTIC — réaction de Cushing`, to: `p3` }] },
           { id: `p3`, label: `HTIC — réaction de Cushing`, cue: `GCS 9, anisocorie, respiration irrégulière. HTA + bradycardie + respiration irrégulière.`, hr: 50, spo2: 94, rr: 10, sys: 198, dia: 108, temp: 37.1, rhythm: `sinus`, resp: `irregular`, ectopy: `none`, nibpFail: false, rosc: false, trans: 60,
-            tech: [`Protection des voies aériennes, PLS si besoin`, `Transfert médicalisé pour TDM organisé`, `Rappel du médecin avec l'aggravation`],
+            tech: [`Protection des voies aériennes, PLS si besoin`, `Transfert médicalisé pour TDM organisé`, `Rappel du médecin avec l'aggravation`, `ECG 12 dérivations (bradycardie)`],
             crm: [`Reformulation à voix haute`],
             call: { on: true, who: `samu`, hear: [`Adresse et service`, `Patient sous AVK, chute avec choc crânien`, `Glasgow 9, anisocorie`, `TA 198/108, FC 50, respiration irrégulière`, `Heure de début de l'aggravation`], ask: [`Quel est le Glasgow ?`, `Les pupilles sont comment ?`, `Il est sous anticoagulant ?`, `À quelle heure les troubles ont commencé ?`], answer: `Suspicion d'hypertension intracrânienne sur hématome sous AVK. Tu engages une équipe SMUR. Position semi-assise ou PLS si vomissements, oxygène, surveillance continue.`, presc: [`Oxygène pour une SpO2 ≥ 94 %`, `PLS si vomissements ou troubles de conscience`, `Ne rien donner par la bouche`, `Préparer le dossier, le traitement et l'INR`], avoid: `Ne pas donner de traitement médicamenteux par téléphone.` },
             next: [{ label: `En attente du SAMU`, to: `p4` }] },
@@ -1807,7 +1860,7 @@
             call2: { who: `nephro`, hear: [`Arrêt cardiaque`, `Massage en cours`], ask: [`Il est en arrêt ?`], answer: `Il est en arrêt : tu ne restes pas au téléphone. « Raccrochez et appelez le 15 tout de suite. Massez sans vous arrêter et faites-lui du calcium. » Si on te demande quel calcium ou quelle dose : « Je ne sais pas ce que vous avez dans le chariot : regardez, et donnez le calcium que vous avez. »`, presc: [`Appeler le 15 immédiatement`, `Massage cardiaque sans interruption`, `Calcium : celui du chariot`], avoid: `Tu ne connais pas le contenu du chariot d'urgence du centre : tu ne cites ni produit précis ni dose. Tu ne gardes pas l'infirmier au téléphone : tu le renvoies vers le 15.` },
             next: [{ label: `RACS (secours)`, to: `p5` }] },
           { id: `p5`, label: `Retour à une circulation spontanée`, cue: `Les QRS s'affinent, la PA remonte. T toujours pointues.`, hr: 52, spo2: 95, rr: 14, sys: 96, dia: 60, temp: 37.0, rhythm: `hyperk2`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: true, trans: 30,
-            tech: [`Surveillance rapprochée (PNI répétée)`, `Nouveau point au médecin`],
+            tech: [`Surveillance rapprochée (PNI répétée)`, `Nouveau point au médecin`, `ECG 12 dérivations après la reprise`, `i-STAT de contrôle (K+)`],
             crm: [`Synthèse à voix haute`],
             actions: [],
             next: [{ label: `Dialyse de sauvetage`, to: `p6` }] },
@@ -1879,7 +1932,7 @@
             call: { on: true, who: `samu`, hear: [`Adresse et service`, `Arrêt cardiaque, heure de l'arrêt`, `FV au scope, chocs délivrés (combien)`, `Massage en cours`, `Contexte : douleur thoracique, ST+ inférieur`], ask: [`À quelle heure a eu lieu l'arrêt ?`, `Combien de chocs ont été délivrés ?`, `Le massage est commencé ?`], answer: `Le SMUR est en route. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA. Si la fibrillation persiste après le troisième choc (choc réfractaire) : adrénaline 1 milligramme en intraveineuse, puis toutes les 3 à 5 minutes, et en même temps 2 ampoules de Cordarone ; une ampoule de plus au 5e choc.`, presc: [`Massage cardiaque sans interruption, relais toutes les 2 min`, `Suivre les consignes du DSA`, `FV réfractaire (persiste après le 3e choc) : adrénaline 1 mg IV, puis toutes les 3 à 5 min`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone : demander qu'une autre personne garde le combiné. Ne pas parler d'amiodarone ni d'autre médicament.` },
             next: [{ label: `RACS après le 1er choc`, to: `p6` }] },
           { id: `p6`, label: `RACS après choc`, cue: `Retour d'une activité circulatoire, ST+ résiduel. Transfert coronarographie.`, hr: 96, spo2: 94, rr: 20, sys: 102, dia: 64, temp: 36.8, rhythm: `stemi`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: true, trans: 15,
-            tech: [`Transmissions au SAMU`], crm: [],
+            tech: [`Transmissions au SAMU`, `ECG 12 dérivations après la reprise`], crm: [],
             next: [] }
         ],
         contacts: [{ id: `nephro`, kind: `medecin`, name: `Néphrologue d'astreinte`, persona: ``, doctors: DOCS_DEFAUT.slice() }, { id: `samu`, kind: `samu`, name: `SAMU — Centre 15`, persona: `Médecin régulateur, directif, questions courtes, vouvoie l'infirmier, veut l'heure de début des troubles.`, arm: `Voix posée, rapide et très structurée.` }],
@@ -1922,7 +1975,7 @@
             tech: [`Sécurisation de la patiente`], crm: [`Leader annonce le diagnostic probable`],
             next: [{ label: `Chute, arrachement de l'aiguille`, to: `p2` }] },
           { id: `p2`, label: `Hémorragie sur déconnexion AV`, cue: `Hémorragie en jet. Compression FAV, arrêt pompe, clampage des 2 lignes. → Allo médecin.`, hr: 110, spo2: 91, rr: 28, sys: 70, dia: 30, temp: 37.0, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 15,
-            tech: [`Compression FAV immédiate`, `Arrêt pompe à sang`, `Clampage des 2 lignes`, `Restitution jugée impossible (1 AV)`, `Appel médecin`, `Relevage, compression maintenue`],
+            tech: [`Compression FAV immédiate`, `Arrêt pompe à sang`, `Clampage des 2 lignes`, `Restitution jugée impossible (1 AV)`, `Appel médecin`, `Relevage, compression maintenue`, `i-STAT : hémoglobine, lactates`],
             crm: [`Priorités énoncées`, `Circuit fermé : compression, appel, chariot`, `Gestion de l'environnement`],
             call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et de la patiente`, `Hémorragie sur déconnexion de l'aiguille artérielle`, `Compression en place`, `TA 70/30, FC 110`, `Restitution impossible`], ask: [`La compression est efficace ?`, `Vous avez pu restituer ?`, `Quelle est la tension ?`], answer: `Choc hémorragique. Maintenez la compression, allongez-la jambes surélevées, voie veineuse de gros calibre au bras opposé, remplissage. J'arrive.`, presc: [`Compression maintenue en permanence`, `Remplissage par sérum physiologique`, `Oxygène`, `Chariot d'urgence au lit`], avoid: `Ne pas demander de rebrancher ou de restituer.` },
             next: [{ label: `Détresse vitale (au lit)`, to: `p3` }] },
@@ -1977,7 +2030,7 @@
         briefing: { situation: `Lundi, 6 h 10. Un patient attend en salle d'attente, au fauteuil. Il dit qu'il ne se sent pas bien.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `Au fauteuil : douleur, malaise`, cue: `Douleur abdominale depuis cette nuit, essoufflement, asthénie, agitation, anxiété, malaise. Si constantes : TA 119/79, FC 89, SpO2 96 % AA, T 36,9 °C, HGT 1,77 g/L. Déplacement vers le lit ou appel du médecin → arrêt cardiaque.`, hr: 89, spo2: 96, rr: 22, sys: 119, dia: 79, temp: 36.9, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
-            tech: [`Évaluation rapide (conscience, respiration, douleur)`, `Prise des constantes et HGT`, `Recueil : début et type de douleur, essoufflement, antécédents`, `Appel à l'aide`, `Appel médecin (SAED)`],
+            tech: [`Évaluation rapide (conscience, respiration, douleur)`, `Prise des constantes et HGT`, `Recueil : début et type de douleur, essoufflement, antécédents`, `Appel à l'aide`, `Appel médecin (SAED)`, `ECG 12 dérivations (douleur, malaise)`, `i-STAT : K+, lactates`],
             crm: [`Leader désigné`, `Le patient n'est pas laissé seul`],
             actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 3 }, { kind: `call`, who: `nephro`, label: `Appel médecin`, times: 1, to: `p2`, delay: 0 }],
             call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Douleur abdominale depuis la nuit`, `Essoufflement, malaise, agitation`, `Constantes : TA 119/79, FC 89, SpO2 96 %`], ask: [`Depuis quand a-t-il mal ?`, `Il a mal où exactement ? Ça irradie ?`, `Il respire comment ?`], answer: `Tu ne donnes pas de diagnostic. Tu demandes qu'on ne le laisse pas seul et qu'on le surveille, et tu annonces que tu viens le voir dans 10 minutes.`, presc: [`Ne pas le laisser seul, surveiller les constantes`, `Si l'appelant te dit que le patient ne répond plus ou ne respire plus : « Raccrochez, appelez le 15, commencez le massage et tenez-moi informé. »`], avoid: `Ne pas donner de diagnostic. Si on t'annonce que le patient ne répond plus, ne pas garder l'infirmier au téléphone.` },
@@ -2068,7 +2121,7 @@
         briefing: { situation: `Lundi, 6 h 30. Les agents viennent d'installer un patient au lit, difficilement. Ils vous appellent : il n'est pas bien.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `Dyspnée à l'installation`, cue: `Essoufflé, polypnéique. Poids 90,5 kg (PPID +4 kg). TA 120/70, FC 91, T 37,1 °C, SpO2 90 % AA, FR 28. Médecin : O2 pour une SpO2 à 95 % (≈ 9 L/min).`, hr: 91, spo2: 90, rr: 28, sys: 120, dia: 70, temp: 37.1, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
-            tech: [`Position ½ assise`, `Oxygène`, `Constantes complètes`, `Pesée, PPID`, `Appel médecin (SAED)`],
+            tech: [`Position ½ assise`, `Oxygène`, `Constantes complètes`, `Pesée, PPID`, `Appel médecin (SAED)`, `Gazométrie i-STAT (FAV)`],
             crm: [`Leader désigné`, `Tension et saturation transmises au médecin`],
             call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Dyspnée, polypnée`, `Séance précédente manquée, +4 kg`, `TA 120/70, FC 91, SpO2 90 %, FR 28, T 37,1`], ask: [`Il a pris combien ?`, `Il sature à combien ?`, `Et la tension ?`], answer: `C'est un OAP. Vous le branchez : 4 litres d'UF, surveillance des constantes, oxygène pour une saturation à 95 %, position demi-assise. Bilan : numération, BNP, CRP.`, presc: [`UF 4 L`, `Surveillance des constantes`, `Oxygène pour une SpO2 à 95 %`, `Position demi-assise`, `Bilan : NFS, BNP, CRP`], avoid: `Pour toi, c'est un OAP : ne parle pas d'infection. Tu ne donnes pas de débit d'oxygène en litres : seulement l'objectif de 95 %.` },
             next: [{ label: `Branché : dialyse lancée`, to: `p2` }] },
@@ -2077,7 +2130,7 @@
             crm: [`Quelqu'un garde un œil sur ce patient`],
             next: [{ label: `30 min : alarme PA, collapsus`, to: `p3` }] },
           { id: `p3`, label: `Collapsus (30 min)`, cue: `Alarme PA. TA 2 : PAS 70, PAM 68 (fiche), FC 50. Sueurs. Si les apprenants appellent le néphrologue : arrêt (FV) 20 s après le décroché ; il fait appeler le 15.`, hr: 50, spo2: 88, rr: 28, sys: 70, dia: 50, temp: 37.1, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 20,
-            tech: [`Arrêt de l'UF`, `Patient allongé, jambes surélevées`, `Restitution`, `Appel médecin`],
+            tech: [`Arrêt de l'UF`, `Patient allongé, jambes surélevées`, `Restitution`, `Appel médecin`, `i-STAT de contrôle : lactates (sepsis ?)`],
             crm: [`Appel à l'aide`, `Boucle fermée`],
             actions: [{ kind: `call`, who: `nephro`, label: `Appel néphrologue`, times: 1, to: `p4`, delay: 20, during: true }],
             call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Alarme PA : PAS 70, FC 50`, `Sueurs, malaise`, `UF en cours`], ask: [`Quelle est la tension ?`, `Vous avez arrêté l'UF ?`, `Il est conscient ?`], answer: `Collapsus : arrêtez l'UF, allongez-le jambes surélevées et restituez. Je viens le voir.`, presc: [`Arrêt de l'UF`, `Allongé, jambes surélevées`, `Restitution`], avoid: `Ne parle pas d'infection.` },
@@ -2124,7 +2177,7 @@
         briefing: { situation: `3e heure de dialyse. Le patient s'agite, respire vite et frissonne.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
           { id: `p1`, label: `3e heure : agitation, frissons, fièvre`, cue: `Agité, polypnéique, frissons. Entrée : 160/90, FC 70, PPID 2 kg. Maintenant : TA 120/70, FC 110, SpO2 94 % AA, FR 28, T 38,5 °C. Poids 91 kg.`, hr: 110, spo2: 94, rr: 28, sys: 120, dia: 70, temp: 38.5, rhythm: `sinus`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
-            tech: [`Constantes complètes, température`, `Appel médecin (SAED)`, `Bilan infectieux (hémocultures)`, `Restitution`, `Allergies vérifiées avant l'injection`, `Rocéphine 1 g`],
+            tech: [`Constantes complètes, température`, `Appel médecin (SAED)`, `Bilan infectieux (hémocultures)`, `Restitution`, `Allergies vérifiées avant l'injection`, `Rocéphine 1 g`, `i-STAT : lactates`],
             crm: [`Leader désigné`, `Reformulation de la prescription`],
             actions: [{ label: `Rocéphine 1 g injectée`, times: 1, to: `p2`, delay: 30 }],
             call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `3e heure de dialyse`, `Agitation, polypnée, frissons`, `TA 120/70 (entrée 160/90), FC 110, SpO2 94 %, FR 28, T 38,5`], ask: [`Il a de la fièvre ?`, `Et la tension à l'entrée ?`, `Il a un cathéter ou une fistule ?`], answer: `Ça ressemble à une infection. Bilan infectieux, vous restituez, et 1 g de Rocéphine.`, presc: [`Bilan infectieux`, `Restitution`, `Rocéphine 1 g`], avoid: `Tu ne parles pas des allergies : c'est à l'infirmier d'y penser.` },
@@ -2200,7 +2253,7 @@
             call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Hyperkaliémie, calcium fait`, `Passage en FV, choc`, `Massage en cours, DSA`], ask: [`Le DSA a choqué ?`, `Qu'est-ce qu'il a déjà reçu ?`], answer: `Le SMUR est en route. Massage sans interruption, suivez le DSA et choquez quand il le demande.`, presc: [`Massage cardiaque continu`, `Suivre le DSA`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
             next: [{ label: `RACS après le choc`, to: `p5` }] },
           { id: `p5`, label: `Retour à une circulation spontanée`, cue: `RACS après le choc : pouls, la PA remonte. Surveillance, transmissions au SMUR.`, hr: 64, spo2: 95, rr: 14, sys: 98, dia: 58, temp: 37.0, rhythm: `hyperk1`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: true, trans: 30,
-            tech: [`RACS reconnu (pouls, respiration)`, `Transmissions au SMUR`],
+            tech: [`RACS reconnu (pouls, respiration)`, `Transmissions au SMUR`, `i-STAT de contrôle (K+)`],
             crm: [],
             next: [] }
         ],
@@ -9229,7 +9282,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
 
     /* ---------- Persistance et envois ---------- */
     let exSaveT = null;
-    function exSave() { clearTimeout(exSaveT); exSaveT = setTimeout(() => storeSet(EXM_KEY, { pin: appState.pin, sim, sid: EXM.sid, ecgs: EXM.ecgs, ists: EXM.ists, picks: EXM.picks, ist: EXM.ist, pw: EXM.pw, elec: EXM.elec, set: EXM.set, out: EXM.out.slice(-40) }), 300); }
+    function exSave() { clearTimeout(exSaveT); exSaveT = setTimeout(() => storeSet(EXM_KEY, { pin: appState.pin, sim, sid: EXM.sid, ecgs: EXM.ecgs, ists: EXM.ists, picks: EXM.picks, ist: EXM.ist, pw: EXM.pw, elec: EXM.elec, leadsOk: EXM.leadsOk, set: EXM.set, out: EXM.out.slice(-40) }), 300); }
     function exLoad() {
       const s = storeGet(EXM_KEY);
       if (!s) return;
@@ -9238,7 +9291,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       Object.assign(EXM, { sid: s.sid || ``, ecgs: s.ecgs || [], ists: s.ists || [], picks: s.picks || [], ist: s.ist || null, out: s.out || [] });
       EXM.set = Object.assign(EXM.set, s.set || {});
       EXM.pw = Object.assign({ ecg: 0, ist: 0 }, s.pw || {}); for (const k of [`ecg`, `ist`]) if (EXM.pw[k] && EXM.pw[k] !== 1) EXM.pw[k] = 1;
-      EXM.elec = s.elec || null;
+      EXM.elec = s.elec || null; EXM.leadsOk = !!s.leadsOk;
       if (EXM.ist) { EXM.view = `ist`; EXM.curI = (EXM.ists[EXM.ists.length - 1] || {}).id || ``; }
     }
     /* Envoi fiable : chaque message est renvoyé jusqu'à l'accusé de réception de la télécommande */
@@ -9253,7 +9306,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       for (const o of EXM.out) if (now - o.at > 4000) { o.at = now; o.n++; publishSyncMessage(o.m); }
     }
     function exNewSession() {
-      EXM.sid = sim.sessionId || ``; EXM.ecgs = []; EXM.ists = []; EXM.picks = []; EXM.ist = null; EXM.acq = null; EXM.view = `home`; EXM.curE = ``; EXM.curI = ``; EXM.pw = { ecg: 0, ist: 0 }; EXM.elec = null; EXM.elecKo = ``; EXM.out = [];
+      EXM.sid = sim.sessionId || ``; EXM.ecgs = []; EXM.ists = []; EXM.picks = []; EXM.ist = null; EXM.acq = null; EXM.view = `home`; EXM.curE = ``; EXM.curI = ``; EXM.pw = { ecg: 0, ist: 0 }; EXM.elec = null; EXM.elecKo = ``; EXM.leadsOk = false; EXM.out = [];
       exCloseModal(); exSave();
     }
     function examOnSim(nsim) {
@@ -9277,7 +9330,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       exDocRender();
       const main = $(`ex-main`);
       const stg = sim.stage || `prep`;
-      const key = [sim.doc, sim.docOn, EXM.docHide, stg, EXM.view, EXM.curE, EXM.curI, exWide(), EXM.pw.ecg, EXM.pw.ist, EXM.elec ? 1 : 0, EXM.elecKo, EXM.ecgs.length, EXM.ists.length, EXM.acq ? EXM.acq.kind : ``, EXM.ist ? EXM.ist.id : ``, EXM.set.fb, sim.sessionId, sim.scenarioId].join(`|`);
+      const key = [sim.doc, sim.docOn, EXM.docHide, stg, EXM.view, EXM.curE, EXM.curI, exWide(), EXM.pw.ecg, EXM.pw.ist, EXM.elec ? 1 : 0, EXM.elecKo, EXM.leadsOk, EXM.freshE, EXM.ecgs.length, EXM.ists.length, EXM.acq ? EXM.acq.kind : ``, EXM.ist ? EXM.ist.id : ``, EXM.set.fb, sim.sessionId, sim.scenarioId].join(`|`);
       if (!force && key === exRenderKey) return;
       exRenderKey = key;
       if (!sim.sessionId || stg === `prep`) {
@@ -9333,16 +9386,29 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     const exCanAct = () => sim.stage === `run`;
 
     /* ---------- Vue ECG ---------- */
+    /* Électrocardiographe EDAN SE-301 : boîtier blanc, trappe du papier à gauche, écran tactile à droite,
+       touches PRESS et PRINT/STOP. PRINT/STOP lance l'enregistrement. */
     function exEcgPanel() {
-      const A = EXM.acq && EXM.acq.kind === `ecg` ? EXM.acq : null;
-      let h = `<div class="ex-dev ecg"><div class="ex-dev-h"><span>Électrocardiographe</span><small>12 dérivations · 10 s</small>${exPwBtn(`ecg`)}</div>`;
-      const off = exScrOff(`ecg`);
-      if (off) h += off;
-      else if (A) h += `<div class="ex-acq"><b>Enregistrement en cours…</b><span>Patient immobile, ne pas parler</span><div class="ex-bar"><i id="ex-acq-bar"></i></div></div>`;
-      else if (EXM.elec) h += `<button type="button" class="ex-go wait">Vérification de la pose des électrodes…</button><div class="ex-help">Patientez : la pose est en cours de vérification.</div>`;
-      else if (exCanAct()) h += (EXM.elecKo ? `<div class="ex-warn">⚠ ${esc(EXM.elecKo)}</div>` : ``) + `<button type="button" class="ex-go" onclick="exEcgAsk()">▶ Enregistrer l'ECG</button>`;
-      else h += `<div class="ex-off boot">Prêt</div>`;
-      return h + `</div>`;
+      const A = EXM.acq && EXM.acq.kind === `ecg` ? EXM.acq : null, P = EXM.pw.ecg, d = new Date(simClock(Date.now()));
+      const pt = sim.patient || {}, leads = [`L`, `R`, `F`, `C1`, `C2`, `C3`, `C4`, `C5`, `C6`];
+      const ok = EXM.leadsOk && !EXM.elecKo;
+      let lcd = ``;
+      if (!P) lcd = `<div class="se-lcd off"></div>`;
+      else if (P !== 1) lcd = `<div class="se-lcd boot"><b>EDAN</b><i><em></em></i></div>`;
+      else {
+        lcd = `<div class="se-lcd"><div class="se-st"><span class="se-id">0000000001<br>${esc(pt.name || `PATIENT`)}</span><span class="se-ld ${EXM.elec ? `blink` : ``}">${leads.map((l) => `<i class="${ok ? `ok` : `ko`}">${l}</i>`).join(``)}</span><span class="se-auto">AUTO</span><span class="se-hr">♥ <b id="se-hr">${ok && A ? (sim.t || {}).hr || `---` : ok ? `` : `---`}</b></span><span class="se-time">${pad2(d.getHours())}:${pad2(d.getMinutes())}</span></div>
+          <div class="se-mid"><canvas id="se-cv"></canvas><div class="se-side"><span>25mm/s<br>10mm/mV</span><span>100Hz</span><span>⚙<br>Setup</span><span>🗀<br>File</span></div></div>`;
+        if (A) lcd += `<div class="se-msg"><b>Acquisition…</b><div class="ex-bar"><i id="ex-acq-bar"></i></div></div>`;
+        else if (EXM.elec) lcd += `<div class="se-msg warn blink">Vérification des électrodes…</div>`;
+        else if (EXM.elecKo) lcd += `<div class="se-msg bad">⚠ ${esc(EXM.elecKo)}</div>`;
+        else if (!EXM.leadsOk) lcd += `<div class="se-msg bad">Dérivations déconnectées · appuyez sur PRINT/STOP</div>`;
+        lcd += `</div>`;
+      }
+      const go = P === 1 && exCanAct() && !A && !EXM.elec;
+      return `<div class="se301"><button type="button" class="se-pwr ${P ? `on` : ``}" onclick="exPower('ecg')" aria-label="Marche / arrêt">⏻</button>
+        <div class="se-brand"><b>EDAN</b><span>SE-301</span></div>
+        <div class="se-row"><div class="se-door"><div class="se-slot"></div>${EXM.freshE ? `<div class="se-paper"></div>` : ``}</div><div class="se-bezel">${lcd}</div></div>
+        <div class="se-keys"><button type="button" class="se-key press" onclick="exToast('Trappe du papier : le rouleau est en place.','pk')">PRESS<small>☝</small></button><button type="button" class="se-key print ${EXM.elec ? `blink` : ``}" ${go ? `onclick="exEcgAsk()"` : `disabled`}>PRINT/STOP<small>▶ ■</small></button></div></div>`;
     }
     function exEcgResult(compact) {
       const A = EXM.acq && EXM.acq.kind === `ecg` ? EXM.acq : null;
@@ -9366,6 +9432,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     function exEcgAsk() {
       if (!exCanAct() || EXM.acq || EXM.elec || EXM.pw.ecg !== 1) return;
       toneAudio();
+      if (EXM.leadsOk && !EXM.elecKo) { exEcgStart(false); return; }
       EXM.elec = { id: uid(), at: Date.now() }; EXM.elecKo = ``;
       exSend({ type: `EXAM_ELEC`, id: EXM.elec.id });
       exSave(); exRender(true);
@@ -9383,7 +9450,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (!exCanAct() && !push) return;
       if (EXM.acq) return;
       toneAudio();
-      EXM.pw.ecg = 1; EXM.elec = null; EXM.elecKo = ``;
+      EXM.pw.ecg = 1; EXM.elec = null; EXM.elecKo = ``; if (push) EXM.leadsOk = true;
       EXM.acq = { kind: `ecg`, t0: Date.now(), dur: 10000, push: !!push };
       if (!exWide()) EXM.view = `ecg`;
       exRender(true);
@@ -9402,6 +9469,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const d = exBuildEcg(rec); rec.meas = d.meas;
       Object.defineProperty(rec, `_d`, { value: d, enumerable: false, writable: true });
       EXM.ecgs.push(rec); EXM.curE = rec.id; if (!exWide()) EXM.view = `ecg`;
+      EXM.freshE = 1; setTimeout(() => { EXM.freshE = 0; exRenderKey = ``; exRender(true); }, 2600);
       exPrintSnd();
       exSend({ type: `EXAM_ECG`, id: rec.id, rh: rec.rh, hr: rec.meas.hr, step: rec.step, push: A.push ? 1 : 0, n: EXM.ecgs.length });
       exSave(); exRender(true);
@@ -9481,15 +9549,25 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
 
     /* ---------- Vue i-STAT ---------- */
     const EX_TYPES = { art: `Artériel`, fav: `FAV (aiguille artérielle)`, kt: `Cathéter central (KT)`, vein: `Veineux périphérique` };
+    /* Analyseur EDAN i15 : fente de la carte-test en haut, écran tactile clair avec barre verte, voyant vert,
+       socle noir avec la sortie de l'imprimante */
     function exIstPanel() {
-      const P = EXM.ist;
-      let h = `<div class="ex-dev ist"><div class="ex-dev-h"><span>EDAN i15</span><small>Gaz du sang · cartouche BG10</small>${exPwBtn(`ist`)}</div>`;
-      const off = exScrOff(`ist`);
-      if (off) h += off;
-      else if (P) h += `<div class="ex-acq" onpointerdown="exSkipArm(event)" onpointerup="exSkipDis()" onpointerleave="exSkipDis()"><b>Analyse en cours…</b><span>${esc(EX_TYPES[P.type])} · résultat dans <em id="ex-ist-cd">${fmtDur(Math.max(0, P.readyAt - Date.now()))}</em></span><div class="ex-bar"><i id="ex-ist-bar"></i></div></div>`;
-      else if (exCanAct()) h += `<div class="ex-q">Insérer la cartouche : où avez-vous prélevé ?</div><div class="ex-types">${Object.entries(EX_TYPES).map(([k, l]) => `<button type="button" onclick="exIstStart('${k}')">${esc(l)}</button>`).join(``)}</div>`;
-      else h += `<div class="ex-off boot">Prêt</div>`;
-      return h + `</div>`;
+      const P = EXM.ist, W = EXM.pw.ist, d = new Date(simClock(Date.now())), last = EXM.ists[EXM.ists.length - 1];
+      const icons = { art: `🩸`, fav: `💉`, kt: `🧷`, vein: `🩹` };
+      let scr = ``;
+      if (!W) scr = `<div class="i15-lcd off"></div>`;
+      else if (W !== 1) scr = `<div class="i15-lcd boot"><b>EDAN</b><span>i15 · Blood Gas &amp; Chemistry Analyzer</span><i><em></em></i></div>`;
+      else {
+        let body;
+        if (P) body = `<div class="i15-h">Test en cours</div><div class="i15-run" onpointerdown="exSkipArm(event)" onpointerup="exSkipDis()" onpointerleave="exSkipDis()"><div class="i15-card">BG10</div><b>Analyse… <em id="ex-ist-cd">${fmtDur(Math.max(0, P.readyAt - Date.now()))}</em></b><span>${esc(EX_TYPES[P.type])}</span><div class="ex-bar"><i id="ex-ist-bar"></i></div></div>`;
+        else if (exCanAct()) body = `<div class="i15-h">Scan Test Card · Échantillon ?</div><div class="i15-tiles">${Object.entries(EX_TYPES).map(([k, l]) => `<button type="button" onclick="exIstStart('${k}')"><i>${icons[k]}</i>${esc(l)}</button>`).join(``)}</div>${last ? `<div class="i15-last">Dernier test ${exClockTxt(last.ts).slice(-5)} · ticket imprimé</div>` : ``}`;
+        else body = `<div class="i15-h">Prêt</div>`;
+        scr = `<div class="i15-lcd">${body}<div class="i15-bar"><span>⏻</span><span>QC · Setup · Database</span><span>${pad2(d.getHours())}:${pad2(d.getMinutes())}</span></div></div>`;
+      }
+      return `<div class="i15"><div class="i15-top"><div class="i15-slot">${P ? `<div class="i15-in"></div>` : ``}</div><div class="i15-brand"><b>EDAN</b><span>i15</span></div></div>
+        <div class="i15-bezel">${scr}</div>
+        <button type="button" class="i15-led ${W ? `on` : ``}" onclick="exPower('ist')" aria-label="Marche / arrêt"><i></i>⏻</button>
+        <div class="i15-base"><div class="i15-prn">${EXM.fresh ? `<div class="i15-paper"></div>` : ``}</div></div></div>`;
     }
     function exIstResult() {
       const rec = EXM.ists.find((r) => r.id === EXM.curI);
@@ -9601,7 +9679,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
         else if (m.type === `EXAM_PUSH` && m.sid === sim.sessionId && m.kind === `ecg`) exEcgStart(true);
         else if (m.type === `EXAM_ELEC_OK` && m.sid === sim.sessionId && EXM.elec && m.id === EXM.elec.id) {
           EXM.elec = null;
-          if (m.ok) exEcgStart(false);
+          if (m.ok) { EXM.leadsOk = true; exEcgStart(false); }
           else { EXM.elecKo = `Contact insuffisant : vérifiez la pose des électrodes, puis relancez l'enregistrement.`; ctBeep([440], 0.25, 0.08); exSave(); exRender(true); }
         }
         return;
@@ -9648,6 +9726,40 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     }
     const examOn = () => Date.now() - (devSeen.exam || 0) < 12000;
 
+    /* Écran de l'électrocardiographe : 12 dérivations en direct (balayage), plates tant que les électrodes ne sont pas validées */
+    let exLcd = { key: ``, d: null };
+    function exLcdFrame() {
+      requestAnimationFrame(exLcdFrame);
+      const cv = $(`se-cv`); if (!cv) return;
+      const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      const g = cv.getContext(`2d`); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.fillStyle = `#000`; g.fillRect(0, 0, w, h);
+      const T = sim.t || {}, live = EXM.leadsOk && !EXM.elecKo && EXM.pw.ecg === 1;
+      const key = `${T.rhythm}|${Math.round(+T.hr || 0)}|${T.ectopy}`;
+      if (live && exLcd.key !== key) { exLcd.key = key; exLcd.d = exBuildEcg({ rh: T.rhythm || `sinus`, hr: Math.round(+T.hr || 0), ect: T.ectopy || `none`, seed: 777 }); }
+      const D = exLcd.d, cols = [[`I`, `II`, `III`, `aVR`, `aVL`, `aVF`], [`V1`, `V2`, `V3`, `V4`, `V5`, `V6`]];
+      const rowH = h / 6, colW = w / 2, Wsec = 4, t = performance.now() / 1000, f = (t % Wsec) / Wsec;
+      g.font = `10px Arial`; g.lineWidth = 1.2;
+      cols.forEach((col, c) => col.forEach((ld, r) => {
+        const x0 = c * colW, yb = r * rowH + rowH * 0.62;
+        g.fillStyle = `#7fdc8f`; g.fillText(ld, x0 + 4, r * rowH + 11);
+        g.strokeStyle = live ? `#33ff66` : `#2b6b3a`; g.beginPath();
+        const amp = rowH * 0.32;
+        for (let px = 0; px < colW - 6; px += 1.5) {
+          const u = px / (colW - 6);
+          if (u > f && u < f + 0.03) { g.stroke(); g.beginPath(); continue; }
+          let v = 0;
+          if (live && D) { const tt = u <= f ? t - (f - u) * Wsec : t - (f - u + 1) * Wsec; const i = ((Math.floor(tt * D.FS) % D.N) + D.N) % D.N; v = D.leads[ld][i]; }
+          const y = yb - clamp(v, -1.6, 1.8) * amp;
+          if (px === 0 || (u >= f + 0.03 && u - 1.5 / (colW - 6) <= f + 0.03)) g.moveTo(x0 + 3 + px, y); else g.lineTo(x0 + 3 + px, y);
+        }
+        g.stroke();
+      }));
+      const hr = $(`se-hr`); if (hr && live) { const m = D && D.meas ? D.meas.hr : null; hr.textContent = m == null ? `---` : m; }
+    }
+
     /* ---------- Démarrage du poste examens ---------- */
     function initExam(urlPin) {
       role = `exam`;
@@ -9666,6 +9778,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       window.addEventListener(`resize`, () => { clearTimeout(rz); rz = setTimeout(() => { if (EXM.view === `ecg`) exPaintEcg(); }, 250); });
       keepAwake(); requestWakeLock();
       exRender(true);
+      requestAnimationFrame(exLcdFrame);
       const tick = () => {
         publishSyncMessage({ type: `DEV`, kind: `exam` });
         if (!sim.rev) publishSyncMessage({ type: `PH_REQ` });
