@@ -910,6 +910,82 @@
     .fm-box .fm-st.ko { border-color: var(--warn); color: var(--warn); }
     .fm-box .fm-mods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .fm-box .fm-mods .btn { min-height: 56px; font-size: 17px; }
+
+    /* ===== v24 : poste examens (ECG 12 dérivations + i-STAT) ===== */
+    body.exam-body { background: #e9edf0; color: #17212a; }
+    #view-exam { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; font-family: var(--font-ui); color: #17212a; }
+    .ex-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px; min-height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0; background: #243240; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+    .ex-hb { flex: none; width: 44px; height: 40px; border-radius: 10px; border: 1px solid #4d6273; background: #314454; color: #fff; font-size: 20px; cursor: pointer; }
+    .ex-pt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+    .ex-pt b { font-size: 15px; } .ex-pt span { font-size: 12.5px; color: #b9c7d2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ex-clock { font: 700 20px/1 var(--font-lcd); font-variant-numeric: tabular-nums; padding: 6px 4px; user-select: none; -webkit-user-select: none; touch-action: none; }
+    .ex-main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+    .ex-wait { margin: 12vh auto 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: #4b5b68; }
+    .ex-wait-ic { font-size: 54px; } .ex-wait b { font-size: 22px; color: #17212a; } .ex-wait small { margin-top: 10px; font-size: 14px; }
+    .ex-pause, .ex-endbar { padding: 8px 12px; border-radius: 10px; font-weight: 700; text-align: center; }
+    .ex-pause { background: #ffe9a8; color: #5a4300; } .ex-endbar { background: #d9eefc; color: #0d4466; }
+    .ex-home { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 4vh; }
+    .ex-tile { min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 18px; border: 1px solid #c7d1d9; background: #fff; box-shadow: 0 4px 14px rgba(20,40,60,.10); cursor: pointer; color: #17212a; }
+    .ex-tile:active { transform: translateY(1px); }
+    .ex-tile b { font-size: 21px; } .ex-tile small { font-size: 13.5px; color: #5a6a77; } .ex-ti { font-size: 54px; line-height: 1; }
+    .ex-tile.ecg { border-top: 6px solid #d23c3c; } .ex-tile.ist { border-top: 6px solid #2e7fbf; }
+    .ex-dev { border-radius: 16px; background: #2b3a47; color: #fff; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .ex-dev-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .ex-dev-h span { font-weight: 700; font-size: 17px; } .ex-dev-h small { color: #b9c7d2; font-size: 12.5px; }
+    .ex-go { min-height: 60px; border-radius: 12px; border: 0; background: #3fbf6a; color: #062611; font-size: 19px; font-weight: 800; cursor: pointer; }
+    .ex-acq { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 10px; background: #1d2832; user-select: none; -webkit-user-select: none; touch-action: none; }
+    .ex-acq b { font-size: 17px; } .ex-acq span { color: #b9c7d2; font-size: 14px; } .ex-acq em { font-style: normal; font: 700 15px var(--font-lcd); color: #fff; }
+    .ex-bar { height: 10px; border-radius: 5px; background: #0f161c; overflow: hidden; }
+    .ex-bar i { display: block; height: 100%; width: 0; background: #3fbf6a; transition: width .2s linear; }
+    .ex-hist { display: flex; gap: 6px; overflow-x: auto; }
+    .ex-hist button { flex: none; min-height: 38px; padding: 4px 12px; border-radius: 99px; border: 1px solid #b9c5ce; background: #fff; font-weight: 600; font-size: 13.5px; cursor: pointer; color: #17212a; }
+    .ex-hist button.sel { background: #243240; color: #fff; border-color: #243240; }
+    .ex-empty { text-align: center; color: #66757f; padding: 18px; }
+    .ex-paper-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .ex-paper-h > div:first-child { display: flex; flex-direction: column; line-height: 1.2; } .ex-paper-h span { color: #5a6a77; font-size: 13px; }
+    .ex-mss { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-ms { min-height: 46px; padding: 3px 10px; border-radius: 10px; border: 1px solid #c7d1d9; background: #fff; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; cursor: pointer; color: #17212a; }
+    .ex-ms small { font-size: 11px; color: #5a6a77; } .ex-ms b { font: 700 15px var(--font-lcd); font-variant-numeric: tabular-nums; }
+    .ex-paper { overflow-x: auto; border-radius: 6px; border: 1px solid #e2b9b2; background: #fff6f4; box-shadow: 0 3px 10px rgba(80,30,20,.12); -webkit-overflow-scrolling: touch; }
+    .ex-paper canvas { display: block; cursor: zoom-in; }
+    .ex-help { font-size: 13px; color: #5a6a77; text-align: center; }
+    .ex-find-btn { min-height: 52px; border-radius: 12px; border: 2px solid #243240; background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; color: #17212a; }
+    .ex-picks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .ex-picks small { color: #5a6a77; }
+    .ex-pk { padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; background: #eef1f3; }
+    .ex-pk.ok, .ex-opt.ok, .ex-ms.ok, .ex-tr.ok { background: #dff5e6; border-color: #2f9e57; color: #155c2f; }
+    .ex-pk.ko, .ex-opt.ko, .ex-ms.ko, .ex-tr.ko { background: #fde4e1; border-color: #d0574a; color: #8b2418; }
+    .ex-pk.mid, .ex-opt.mid, .ex-ms.mid, .ex-tr.mid { background: #fff2cc; border-color: #c99a1a; color: #6b4e00; }
+    .ex-pk.pk, .ex-opt.pk, .ex-ms.pk, .ex-tr.pk { background: #e3edf6; border-color: #4b7ea8; color: #1d4466; }
+    .ex-modal { position: fixed; inset: 0; z-index: 60; background: rgba(10,18,24,.6); display: flex; align-items: flex-end; justify-content: center; }
+    .ex-sheet { width: 100%; max-width: 1000px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; padding: 14px 14px calc(18px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: #f5f7f8; display: flex; flex-direction: column; gap: 10px; animation: sheetUp .18s ease-out; color: #17212a; }
+    .ex-sh-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .ex-sh-h b { font-size: 18px; }
+    .ex-sh-h button { width: 44px; height: 40px; border-radius: 10px; border: 1px solid #b9c5ce; background: #fff; font-size: 18px; cursor: pointer; }
+    .ex-lead { overflow-x: auto; border-radius: 6px; border: 1px solid #e2b9b2; } .ex-lead canvas { display: block; }
+    .ex-q { font-weight: 700; font-size: 16px; }
+    .ex-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+    .ex-opt { min-height: 52px; padding: 8px 12px; border-radius: 12px; border: 1px solid #b9c5ce; background: #fff; text-align: left; font-size: 15px; font-weight: 600; cursor: pointer; color: #17212a; }
+    .ex-fb { min-height: 24px; padding: 8px 10px; border-radius: 10px; font-size: 15px; }
+    .ex-fb:empty { display: none; }
+    .ex-fb.ok { background: #dff5e6; color: #155c2f; } .ex-fb.ko { background: #fde4e1; color: #8b2418; } .ex-fb.mid { background: #fff2cc; color: #6b4e00; } .ex-fb.pk { background: #e3edf6; color: #1d4466; }
+    .ex-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+    .ex-types button { min-height: 56px; border-radius: 12px; border: 1px solid #5d7486; background: #354757; color: #fff; font-size: 15.5px; font-weight: 700; cursor: pointer; }
+    .ex-dev .ex-help { color: #b9c7d2; }
+    .ex-tk { align-self: center; width: min(430px, 100%); padding: 16px 14px 20px; background: #fdfdf8; border: 1px solid #dad8cc; border-radius: 3px 3px 14px 14px; box-shadow: 0 6px 18px rgba(0,0,0,.14); font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; color: #1d2026; }
+    .ex-tk.print { animation: exPrint 1.2s ease-out; }
+    @keyframes exPrint { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+    .ex-tk-h { display: flex; flex-direction: column; align-items: center; border-bottom: 1px dashed #9a9a90; padding-bottom: 8px; margin-bottom: 6px; } .ex-tk-h b { font-size: 18px; letter-spacing: .06em; } .ex-tk-h span { font-size: 13px; }
+    .ex-tk-m { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; font-size: 12.5px; padding-bottom: 6px; border-bottom: 1px dashed #9a9a90; } .ex-tk-m b { font-weight: 600; text-align: right; }
+    .ex-tk-s { margin: 8px 0 2px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #55574f; }
+    .ex-tr { width: 100%; display: grid; grid-template-columns: 4.6em 4.2em 1.8em 4.6em 1fr; align-items: baseline; gap: 4px; min-height: 36px; padding: 3px 6px; border: 1px solid transparent; border-radius: 6px; background: none; font: inherit; font-size: 15px; text-align: left; cursor: pointer; color: inherit; }
+    .ex-tr .v { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; } .ex-tr .f { font-weight: 800; color: #b3261e; } .ex-tr .u { font-size: 12px; color: #55574f; } .ex-tr .n { font-size: 12px; color: #6d6f66; text-align: right; white-space: nowrap; }
+    .ex-tr.flag:not(.ok):not(.ko):not(.mid):not(.pk) { outline: 2px dashed #c99a1a; }
+    .ex-ans { padding: 10px 12px; border-radius: 10px; background: #d9eefc; color: #0d4466; font-size: 14.5px; }
+    .ex-tk-f { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #9a9a90; font-size: 11.5px; color: #55574f; text-align: center; }
+    .ex-set-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 50px; border-bottom: 1px solid #dfe5e8; }
+    .ex-seg { display: inline-flex; border: 1px solid #b9c5ce; border-radius: 10px; overflow: hidden; }
+    .ex-seg button { min-height: 40px; padding: 0 12px; border: 0; border-right: 1px solid #b9c5ce; background: #fff; font-weight: 700; cursor: pointer; } .ex-seg button:last-child { border-right: 0; } .ex-seg button.sel { background: #243240; color: #fff; }
+    .ex-toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 80; width: min(560px, 92vw); padding: 12px 14px; border-radius: 12px; font-size: 15px; box-shadow: 0 8px 24px rgba(0,0,0,.25); background: #fff; }
+    .ex-toast.ok { background: #dff5e6; color: #155c2f; } .ex-toast.ko { background: #fde4e1; color: #8b2418; } .ex-toast.mid { background: #fff2cc; color: #6b4e00; } .ex-toast.pk { background: #e3edf6; color: #1d4466; }
   </style>
 </head>
 <body>
@@ -1205,6 +1281,13 @@
     </div>
 
     <div class="card">
+      <h2>Poste examens <span class="muted">facultatif</span></h2>
+      <div class="muted">Un autre appareil posé près du chariot : ECG 12 dérivations et i-STAT. Les apprenants font l'examen, puis touchent la donnée qui les intéresse ; tout arrive ici dans le journal. Réglages sur le poste : appui long 3 s sur l'heure.</div>
+      <div id="exam-dev" class="muted"></div>
+      <button type="button" class="btn" onclick="showQrSheet('exam')">QR poste examens</button>
+    </div>
+
+    <div class="card">
       <h2>Briefings sur la tablette</h2>
       <div class="muted">La tablette affiche le briefing à l'intérieur du scope éteint. Commencez entre formateurs, puis passez au briefing des apprenants. Les écrans des apprenants défilent d'ici ou directement sur la tablette ; le dernier écran de la tablette porte le bouton « Lancer la simulation ».</div>
       <div class="seg-r" id="brief-seg"></div>
@@ -1331,6 +1414,11 @@
   <div id="ph-main" class="ph-main"></div>
   <div id="dr-main" class="dr-main"></div>
   <div id="ph-set" class="ph-set hidden"></div>
+</section>
+<section id="view-exam" class="hidden" aria-label="Poste examens">
+  <header class="ex-top"><button type="button" id="ex-home" class="ex-hb hidden" onclick="exGo('home')" aria-label="Accueil du poste examens">⌂</button><div class="ex-pt"><b id="ex-bed">LIT</b><span id="ex-name"></span></div><span id="ex-clock" class="ex-clock" title="Appui long 3 s : réglages formateur">--:--</span></header>
+  <main id="ex-main" class="ex-main"></main>
+  <div id="ex-modal" class="ex-modal hidden" onclick="if(event.target===this)exCloseModal()"></div>
 </section>
 <audio id="call-audio" autoplay playsinline></audio>
 <div id="toast" class="toast hidden"></div>
@@ -2370,7 +2458,8 @@
         silence: s.silence || ``, o2: s.o2 === `` || s.o2 == null ? null : +s.o2 || 0,
         actions: (s.actions || []).filter((a) => String(a.label || ``).trim()).map((a) => Object.assign({ label: String(a.label).trim(), times: Math.max(1, +a.times || 1), to: a.to || ``, delay: +a.delay || 0 }, a.kind === `call` ? { kind: `call`, who: a.who, during: !!a.during } : { needs: L(a.needs) }, actEffect(a))),
         next: (s.next || []).filter((n) => n.to).map((n) => ({ label: String(n.label || ``).trim() || `Phase suivante`, to: n.to })),
-        calls: (s.calls || []).filter((c) => c && c.who)
+        calls: (s.calls || []).filter((c) => c && c.who),
+        istat: s.istat && typeof s.istat === `object` ? s.istat : null
       }));
       const tech = [], crm = [];
       /* v11 : la pose du monitorage n'est plus un geste à cocher (elle est notée à part : allumage, 5 dérivations, SpO2, PNI, T°) */
@@ -3937,7 +4026,8 @@
     const MAINT_QR = {
       remote: [`Télécommande formateur`, `Scannez ce QR code avec l'appareil photo du smartphone du formateur : la télécommande s'ouvre déjà connectée à cette tablette.`],
       phone: [`Téléphone d'appel`, `Le téléphone posé sur la table pour les apprenants (« Appel médecin »). Selon le réglage de la télécommande (Préparation › Téléphone d'appel), l'appel arrive sur la télécommande, sur le poste médecin, sur un vrai numéro ou sur l'IA.`],
-      doctor: [`Poste médecin`, `Pour le formateur qui joue le médecin sur un autre téléphone : il reçoit les appels des apprenants, décroche et voit la fiche de l'appel de la phase en cours.`]
+      doctor: [`Poste médecin`, `Pour le formateur qui joue le médecin sur un autre téléphone : il reçoit les appels des apprenants, décroche et voit la fiche de l'appel de la phase en cours.`],
+      exam: [`Poste examens`, `Tablette ou téléphone posé près du chariot : les apprenants y font l'ECG 12 dérivations et passent la cartouche i-STAT, puis touchent la donnée qui les intéresse. Facultatif.`]
     };
     function setMaintQr(k) { maintQr = k; renderMenu(); }
     function setStageQr(k) { maintQr = k; stageKey = ``; renderStage(); }
@@ -4410,7 +4500,7 @@
         renderHeader();
       } else {
         stageKey = ``; renderStage(); renderDoc();
-        if (role === `phone` && !call) renderPhone(); else if (role === `doctor`) renderCallUi();
+        if (role === `phone` && !call) renderPhone(); else if (role === `doctor`) renderCallUi(); else if (role === `exam`) { exRenderKey = ``; exRender(true); }
       }
     }
     /* La télécommande envoie au scope le scénario reçu de l'éditeur (le scope en a besoin pour les briefings et les documents) */
@@ -4819,6 +4909,7 @@
       el.innerHTML = `Téléphone d'appel : <b class="${on(`phone`) ? `ok-t` : `ko-t blink`}">${on(`phone`) ? `connecté ✓` : `pas connecté`}</b>` +
         (callCfg().mode === `doctor` || callCfg().mode === `ia` ? ` · Poste médecin : <b class="${on(`doctor`) ? `ok-t` : callCfg().mode === `doctor` ? `ko-t blink` : ``}">${on(`doctor`) ? `connecté ✓` : `pas connecté`}</b>` : ``) +
         (devTest.txt ? `<br>Appel test : <b class="${devTest.ok ? `ok-t` : ``}">${esc(devTest.txt)}</b>` : ``);
+      const xd = $(`exam-dev`); if (xd) xd.innerHTML = `Poste examens : <b class="${on(`exam`) ? `ok-t` : ``}">${on(`exam`) ? `connecté ✓` : `pas connecté`}</b>`;
       const tb = $(`btn-testcall`); if (tb) tb.classList.toggle(`blink`, !devTest.ok && on(`phone`) && sim.stage === `prep`);
       renderPrepChecks();
     }
@@ -5068,12 +5159,13 @@
     const devOn = (k) => Date.now() - (devSeen[k] || 0) < 12000;
     const devNeed = () => [[`remote`, `Télécommande`], [`phone`, `Téléphone d'appel`]].concat(callCfg().mode === `doctor` ? [[`doctor`, `Poste médecin`]] : []);
     const devState = (k) => (k === `remote` ? Date.now() - mon.remoteAt < 12000 : devOn(k));
-    const devKey = () => devNeed().map(([k]) => (devState(k) ? 1 : 0)).join(``);
+    const devKey = () => devNeed().map(([k]) => (devState(k) ? 1 : 0)).join(``) + (devOn(`exam`) ? `x` : ``);
     let briefQr = ``;
     function monShowQr(k) { briefQr = briefQr === k ? `` : k; stageKey = ``; renderStage(); }
     function devHtml() {
       const rows = devNeed().map(([k, l]) => { const ok = devState(k);
-        return `<span class="stg-dev ${ok ? `ok` : `ko`}">${ok ? `✓` : `✗`} ${l}${ok ? `` : ` : pas connecté`}${ok || k === `remote` ? `` : ` <button type="button" class="m-btn ghost sm" onclick="event.stopPropagation();monShowQr('${k}')">QR</button>`}</span>`; }).join(``);
+        return `<span class="stg-dev ${ok ? `ok` : `ko`}">${ok ? `✓` : `✗`} ${l}${ok ? `` : ` : pas connecté`}${ok || k === `remote` ? `` : ` <button type="button" class="m-btn ghost sm" onclick="event.stopPropagation();monShowQr('${k}')">QR</button>`}</span>`; }).join(``) +
+        `<span class="stg-dev ${devOn(`exam`) ? `ok` : ``}">${devOn(`exam`) ? `✓ Poste examens` : `Poste examens (facultatif) <button type="button" class="m-btn ghost sm" onclick="event.stopPropagation();monShowQr('exam')">QR</button>`}</span>`;
       const Q = briefQr && MAINT_QR[briefQr];
       return `<div><span>Appareils</span><b>${rows}${Q ? `<span class="stg-qrpop"><span class="bp-qr">${createQrSvg(getPairingUrl(briefQr), 170)}</span><small>${esc(Q[0])} · PIN ${appState.pin}<br>Scannez avec l'appareil photo du téléphone.</small></span>` : ``}</b></div>`;
     }
@@ -6078,6 +6170,7 @@
       remEvent(`action`, `📋 ECG 12 dérivations réalisé${first ? `` : ` (nouveau tracé)`}`, { act: `ECG 12 dérivations` });
       autoTick(/./, (it) => it.ph === sim.stepIdx && /ECG\s*12/i.test(it.t));
       saveRemote(); renderRows();
+      if (examOn()) { publishSyncMessage({ type: `EXAM_PUSH`, kind: `ecg`, sid: sim.sessionId }); toast(`📋 Tracé envoyé au poste examens`); return; }
       const sc = scenarioById(sim.scenarioId), docs = (sc.documents || []).map((d, i) => [d, i]).filter(([d]) => /ECG/i.test(d.name));
       if (docs.length) openSheet(`ecg12`, shHead(`📋 ECG 12 dérivations`, `Afficher le tracé sur la tablette ?`) + `<div class="doc-list">${docs.map(([d, i]) => `<button type="button" class="btn" onclick="showDoc(${i})"><b>${esc(d.name)}</b><small>${esc(d.when || ``)}</small></button>`).join(``)}</div><button type="button" class="btn" onclick="closeSheet()">Plus tard</button>`);
       else toast(`ECG 12 dérivations noté`);
@@ -6496,6 +6589,7 @@
       const first = (pred) => events.find(pred);
       const add = (label, ev) => rows.push({ label, ev, step: ev ? stepAt(ev.ts) : null });
       add(`ECG 12 dérivations`, first((e) => e.cat === `action` && /^📋 ECG 12 dérivations/.test(e.text)));
+      add(`i-STAT : cartouche insérée`, first((e) => e.cat === `action` && /^🧪 i-STAT : cartouche/.test(e.text)));
       add(`1er massage cardiaque`, first((e) => e.cat === `action` && /^(RCP : début|Reprise du massage)/.test(e.text)));
       add(`1er choc`, first((e) => e.cat === `action` && /^⚡ Choc/.test(e.text)));
       add(`1re pause d'alarme`, first((e) => e.cat === `learner` && /Pause alarme \d/.test(e.text)));
@@ -7118,7 +7212,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v24.1`;
+    const APP_VER = `v25`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
@@ -8533,6 +8627,708 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       setInterval(() => { const st = $(`ph-st`); if (st && call && call.state === `live` && !call.thinking && call.mode !== `ia` && call.stage !== `hold`) st.textContent = fmtDur(Date.now() - call.liveAt); callTick(); }, 1000);
     }
 
+
+    /* =====================================================================
+       v24 — POSTE EXAMENS (?role=exam) : ECG 12 dérivations + i-STAT
+       Un 5e appareil sur le même PIN (tablette d'appoint ou téléphone posé
+       près du chariot). Les apprenants font l'ECG et passent la cartouche ;
+       ils touchent ensuite la donnée qui les intéresse (une dérivation, une
+       mesure, une ligne du ticket). Tout part dans le journal de la télécommande.
+       ===================================================================== */
+    const EXM_KEY = `im60x1`;
+    const EXM = { pin: ``, sid: ``, ecgs: [], ists: [], picks: [], acq: null, ist: null, view: `home`, cur: ``, set: { fb: true, delay: 90 }, out: [] };
+    const exNf = (v, d) => (v == null || isNaN(v) ? `---` : Number(v).toFixed(d).replace(`.`, `,`));
+    const exMrng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+    const exRun = () => sim.stage === `run` || sim.stage === `pause`;
+
+    /* ---------- ECG 12 dérivations : modèle ----------
+       Membres : projection frontale (même modèle que le scope).
+       Précordiales : gabarit de progression de l'onde R (r, s, q par dérivation)
+       et projection horizontale du ST et de l'onde T. */
+    const EX_LEADS = [`I`, `II`, `III`, `aVR`, `aVL`, `aVF`, `V1`, `V2`, `V3`, `V4`, `V5`, `V6`];
+    const EX_PREC = {
+      V1: { a: 115, p: 0.5, q: 0, r: 0.22, s: 3.6, t: 0.7, st: 0.8, f: 2 },
+      V2: { a: 90, p: 0.7, q: 0, r: 0.45, s: 4.2, t: 1.4, st: 1, f: 1.3 },
+      V3: { a: 70, p: 0.7, q: 0.2, r: 0.8, s: 3.0, t: 1.5, st: 1, f: 1 },
+      V4: { a: 50, p: 0.7, q: 0.6, r: 1.25, s: 1.6, t: 1.3, st: 0.9, f: 0.9 },
+      V5: { a: 30, p: 0.6, q: 1, r: 1.35, s: 0.8, t: 1.1, st: 0.8, f: 0.8 },
+      V6: { a: 10, p: 0.5, q: 1, r: 1.1, s: 0.3, t: 0.9, st: 0.7, f: 0.7 }
+    };
+    const EX_HV = { lvh: { st: 200, t: 200 }, stemi: { st: 300, t: 30 }, stemi_early: { st: 60, t: 60 }, hyperk1: { t: 70 }, hyperk2: { t: 70 }, hyperk3: { t: 70 }, hyperk_sine: { t: 70 }, bav3: { t: 230 }, vt: { st: 230, t: 230 }, vt_pulse: { st: 230, t: 230 } };
+    const EX_H0 = { st: 50, t: 50 };
+    function exQt(p, rr) { return clamp(0.40 * Math.sqrt(Math.min(rr, 1.6)), 0.26, 0.5) + (p.qrsd - 0.09) * 0.8; }
+    function exBeatV(b, tau, L) {
+      const p = b.p, h = b.h, c = (ang) => Math.cos((L.a - ang) * DEG);
+      let v = 0;
+      if (p.pAmp) v += p.pAmp * L.p * gauss(tau, 0.06, p.pSig);
+      const x = tau - (0.01 + p.pr), d = p.qrsd, w = p.wide;
+      if (x < -0.06 || x > d + 0.75) return v;
+      let qv = p.qAmp * L.q * gauss(x, 0.12 * d, (0.07 + 0.04 * w) * d) +
+               p.rAmp * L.r * gauss(x, (0.42 + 0.05 * w) * d, (0.12 + 0.10 * w) * d) +
+               p.sAmp * L.s * gauss(x, 0.78 * d, (0.12 + 0.12 * w) * d);
+      if (p.sine > 0) {
+        const Ls = clamp(0.62 * b.rr, 0.38, 0.85);
+        let sv = 0;
+        if (x >= 0 && x <= Ls) sv = 0.95 * Math.sin(2 * Math.PI * x / Ls) * Math.pow(Math.sin(Math.PI * x / Ls), 0.35);
+        qv = qv * (1 - p.sine) + sv * (L.r >= 0.8 ? 1.15 : -0.9) * p.sine;
+      }
+      v += qv;
+      const tPeak = exQt(p, b.rr) - 2.0 * p.tSig;
+      if (p.stAmp) v += p.stAmp * L.st * sigm((x - d) / 0.006) * (1 - sigm((x - (tPeak + 0.5 * p.tSig)) / 0.025)) * c(h.st);
+      v += p.tAmp * L.t * (1 - 0.85 * p.sine) * gauss(x, tPeak, p.tSig) * c(h.t);
+      return v;
+    }
+    /* Membres : comme le scope, mais l'onde R est faite de deux vecteurs (début à −30°, fin à +30° de l'axe) :
+       une dérivation perpendiculaire à l'axe montre un petit complexe diphasique au lieu d'un trait plat. */
+    function exBeatL(b, tau, la) {
+      const p = b.p, c = (ang) => Math.cos(ang * DEG - la);
+      let v = 0;
+      if (p.pAmp) v += p.pAmp * gauss(tau, 0.06, p.pSig) * c(p.pAng);
+      const x = tau - (0.01 + p.pr), d = p.qrsd, w = p.wide;
+      if (x < -0.06 || x > d + 0.75) return v;
+      const rs = (0.10 + 0.08 * w) * d;
+      let qv = p.qAmp * gauss(x, 0.12 * d, (0.07 + 0.04 * w) * d) * c(p.qrsAng) +
+               0.58 * p.rAmp * gauss(x, (0.34 + 0.05 * w) * d, rs) * c(p.qrsAng - 30) +
+               0.58 * p.rAmp * gauss(x, (0.50 + 0.05 * w) * d, rs) * c(p.qrsAng + 30) +
+               p.sAmp * gauss(x, 0.78 * d, (0.12 + 0.12 * w) * d) * c(p.qrsAng);
+      if (p.sine > 0) {
+        const Ls = clamp(0.62 * b.rr, 0.38, 0.85);
+        let sv = 0;
+        if (x >= 0 && x <= Ls) sv = 0.95 * Math.sin(2 * Math.PI * x / Ls) * Math.pow(Math.sin(Math.PI * x / Ls), 0.35);
+        qv = qv * (1 - p.sine) + sv * c(p.qrsAng) * p.sine;
+      }
+      v += qv;
+      const tPeak = exQt(p, b.rr) - 2.0 * p.tSig;
+      if (p.stAmp) v += p.stAmp * sigm((x - d) / 0.006) * (1 - sigm((x - (tPeak + 0.5 * p.tSig)) / 0.025)) * c(p.stAng);
+      v += p.tAmp * (1 - 0.85 * p.sine) * gauss(x, tPeak, p.tSig) * c(p.tAng);
+      return v;
+    }
+    /* Tracé de 10 s, 250 Hz, reproductible (même graine = même tracé) */
+    function exBuildEcg(rec) {
+      const rnd = exMrng(rec.seed), rn = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+      const R = RHYTHMS[rec.rh] || RHYTHMS.sinus, p0 = rhythmParams(rec.rh), h0 = Object.assign({}, EX_H0, EX_HV[rec.rh] || {});
+      const FS = 250, N = 2500, beats = [], pw = [];
+      const hr = Math.max(0, +rec.hr || 0);
+      if (R.mode === `beats` && hr >= 4) {
+        let t = -1.8, g = 0;
+        while (t < 10.4 && g++ < 400) {
+          let rr = 60 / hr;
+          if (R.irregular) rr *= 0.62 + rnd() * 0.76; else rr *= 1 + rn() * 0.012;
+          beats.push({ t0: t, rr, p: p0, h: h0 });
+          const ect = rec.ect || `none`, okPvc = ![`vt`, `vt_pulse`, `pea`].includes(rec.rh);
+          const pvc = okPvc && (ect === `bigem` || (ect === `freq` && rnd() < 0.2) || (ect === `rare` && rnd() < 0.05));
+          if (pvc) { beats.push({ t0: t + rr * 0.6, rr: rr * 1.4, p: Object.assign({}, PVC_P, { pr: p0.pr }), h: { st: 230, t: 230 }, pvc: true }); t += rr * 2; }
+          else t += rr;
+        }
+      }
+      if (R.pIndep) { let t = -1.5 + rnd() * 0.5; while (t < 10.4) { pw.push(t); t += (60 / R.pIndep) * (1 + rn() * 0.02); } }
+      const leads = {};
+      EX_LEADS.forEach((ld, li) => {
+        const prec = EX_PREC[ld], la = (LEAD_ANGLE[ld] ?? 0) * DEG, gain = LEAD_GAIN[ld] || 1;
+        const arr = new Float32Array(N);
+        const wPh = rnd() * 6, wF = 0.15 + rnd() * 0.12;
+        let bi = 0;
+        for (let i = 0; i < N; i++) {
+          const t = i / FS;
+          let v = 0;
+          if (R.mode === `vf`) {
+            const A = R.vfAmp || 1, lf = prec ? 0.7 + prec.r * 0.5 : [0.7, 1, 0.85, 0.8, 0.6, 0.9][li];
+            const env = 0.75 + 0.25 * Math.sin(2 * Math.PI * 0.23 * t) + 0.15 * Math.sin(2 * Math.PI * 0.61 * t + 1);
+            const ph = 2 * Math.PI * (4.7 * t + 0.35 * Math.sin(2 * Math.PI * 0.4 * t)) + li * 0.9;
+            v += A * lf * env * (0.55 * Math.sin(ph) + 0.25 * Math.sin(2.1 * ph + 0.8 * Math.sin(t * 1.7)) + 0.12 * Math.sin(3.3 * ph + 2));
+          }
+          while (bi < beats.length && beats[bi].t0 < t - 2.4) bi++;
+          for (let k = bi; k < beats.length; k++) {
+            const b = beats[k], tau = t - b.t0;
+            if (tau < 0) break;
+            v += prec ? exBeatV(b, tau, prec) : exBeatL(b, tau, la) * gain;
+          }
+          for (const tp of pw) { const tau = t - tp; if (tau >= 0 && tau < 0.3) v += 0.15 * gauss(tau, 0.06, 0.022) * (prec ? prec.p : Math.cos(55 * DEG - la)); }
+          if (R.mode === `beats` && p0.fAmp) v += p0.fAmp * (prec ? prec.f : 1) * (Math.sin(2 * Math.PI * 5.3 * t + li) + 0.6 * Math.sin(2 * Math.PI * 7.1 * t + 1.3) + 0.4 * Math.sin(2 * Math.PI * 4.1 * t + 2.2));
+          v += 0.04 * Math.sin(2 * Math.PI * wF * t + wPh) + (rnd() - 0.5) * 0.018;
+          arr[i] = v;
+        }
+        leads[ld] = arr;
+      });
+      return { FS, N, leads, meas: exMeas(rec, beats) };
+    }
+    function exMeas(rec, beats) {
+      const R = RHYTHMS[rec.rh] || RHYTHMS.sinus, p = rhythmParams(rec.rh);
+      if (R.mode === `vf`) return { hr: null, pr: null, qrs: null, qt: null, qtc: null, ax: null };
+      if (R.mode === `asys` || !beats.length) return { hr: 0, pr: null, qrs: null, qt: null, qtc: null, ax: null };
+      const main = beats.filter((b) => !b.pvc && b.t0 >= 0 && b.t0 < 10);
+      const rr = main.length > 1 ? (main[main.length - 1].t0 - main[0].t0) / (main.length - 1) : 60 / rec.hr;
+      const qt = exQt(p, rr), hasP = p.pAmp > 0.02 && !R.pIndep;
+      return { hr: Math.round(60 / rr), pr: hasP ? Math.round(p.pr * 1000) : null, qrs: Math.round(p.qrsd * 1000), qt: Math.round(qt * 1000), qtc: Math.round(qt / Math.sqrt(rr) * 1000), ax: Math.round(((p.qrsAng + 540) % 360) - 180) };
+    }
+
+    /* ---------- ECG : dessin sur papier millimétré ---------- */
+    const EX_MM = { W: 266, H: 134, left: 9, col: 62.5, row: 31, top: 4 };
+    const EX_GRID = [[`I`, `aVR`, `V1`, `V4`], [`II`, `aVL`, `V2`, `V5`], [`III`, `aVF`, `V3`, `V6`]];
+    function exDrawEcg(cv, rec, data, cssW) {
+      const M = EX_MM, dpr = window.devicePixelRatio || 1, k = cssW / M.W, cssH = M.H * k;
+      cv.style.width = cssW + `px`; cv.style.height = cssH + `px`;
+      cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+      const g = cv.getContext(`2d`);
+      g.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+      g.fillStyle = `#fff6f4`; g.fillRect(0, 0, M.W, M.H);
+      if (k >= 2) { g.strokeStyle = `#f6cfc8`; g.lineWidth = 0.08; g.beginPath(); for (let x = 0; x <= M.W; x++) { g.moveTo(x, 0); g.lineTo(x, M.H); } for (let y = 0; y <= M.H; y++) { g.moveTo(0, y); g.lineTo(M.W, y); } g.stroke(); }
+      g.strokeStyle = `#e79a8f`; g.lineWidth = 0.18; g.beginPath(); for (let x = 0; x <= M.W; x += 5) { g.moveTo(x, 0); g.lineTo(x, M.H); } for (let y = 0; y <= M.H; y += 5) { g.moveTo(0, y); g.lineTo(M.W, y); } g.stroke();
+      const mmS = 25, mmV = 10, FS = data.FS;
+      const trace = (arr, x0, t0, t1, yb) => {
+        g.beginPath();
+        const i0 = Math.round(t0 * FS), i1 = Math.min(data.N - 1, Math.round(t1 * FS));
+        for (let i = i0; i <= i1; i++) { const x = x0 + (i - i0) / FS * mmS, y = yb - clamp(arr[i], -2.4, 2.8) * mmV; if (i === i0) g.moveTo(x, y); else g.lineTo(x, y); }
+        g.stroke();
+      };
+      const cal = (yb) => { g.beginPath(); g.moveTo(1.5, yb); g.lineTo(3, yb); g.lineTo(3, yb - mmV); g.lineTo(8, yb - mmV); g.lineTo(8, yb); g.lineTo(M.left, yb); g.stroke(); };
+      g.lineJoin = `round`; g.lineCap = `round`;
+      const lbl = (txt, x, y) => { g.fillStyle = `#1a1a1a`; g.font = `700 3.4px Arial, sans-serif`; g.fillText(txt, x, y); };
+      for (let r = 0; r < 4; r++) {
+        const yb = M.top + r * M.row + M.row * 0.62;
+        g.strokeStyle = `#141414`; g.lineWidth = 0.32; cal(yb);
+        if (r < 3) {
+          EX_GRID[r].forEach((ld, c) => {
+            const x0 = M.left + c * M.col;
+            g.strokeStyle = `#141414`; g.lineWidth = 0.3;
+            trace(data.leads[ld], x0, c * 2.5, c * 2.5 + 2.5, yb);
+            lbl(ld, x0 + 1.2, M.top + r * M.row + 5);
+            if (c) { g.strokeStyle = `#141414`; g.lineWidth = 0.3; g.beginPath(); g.moveTo(x0, yb - 3); g.lineTo(x0, yb + 3); g.stroke(); }
+          });
+        } else {
+          g.strokeStyle = `#141414`; g.lineWidth = 0.3;
+          trace(data.leads.II, M.left, 0, 10, yb);
+          lbl(`II`, M.left + 1.2, M.top + r * M.row + 5);
+        }
+      }
+      g.fillStyle = `#5a3530`; g.font = `2.6px Arial, sans-serif`;
+      g.fillText(`25 mm/s   10 mm/mV   0,05–150 Hz   ~50 Hz`, M.left, M.H - 1.2);
+      g.fillText(`ECG 12 dérivations · ${rec.bed || ``}`, M.W - 62, M.H - 1.2);
+    }
+    function exLeadAt(rec, px, py, cssW) {
+      const M = EX_MM, k = cssW / M.W, x = px / k, y = py / k;
+      const r = Math.floor((y - M.top) / M.row);
+      if (r === 3) return `II`;
+      if (r < 0 || r > 2 || x < M.left) return ``;
+      const c = Math.floor((x - M.left) / M.col);
+      return (EX_GRID[r] || [])[c] || ``;
+    }
+    function exDrawLead(cv, data, ld, cssW) {
+      const mmW = 262, mmH = 36, k = cssW / mmW, dpr = window.devicePixelRatio || 1;
+      cv.style.width = cssW + `px`; cv.style.height = mmH * k + `px`;
+      cv.width = Math.round(cssW * dpr); cv.height = Math.round(mmH * k * dpr);
+      const g = cv.getContext(`2d`);
+      g.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+      g.fillStyle = `#fff6f4`; g.fillRect(0, 0, mmW, mmH);
+      g.strokeStyle = `#f6cfc8`; g.lineWidth = 0.08; g.beginPath(); for (let x = 0; x <= mmW; x++) { g.moveTo(x, 0); g.lineTo(x, mmH); } for (let y = 0; y <= mmH; y++) { g.moveTo(0, y); g.lineTo(mmW, y); } g.stroke();
+      g.strokeStyle = `#e79a8f`; g.lineWidth = 0.18; g.beginPath(); for (let x = 0; x <= mmW; x += 5) { g.moveTo(x, 0); g.lineTo(x, mmH); } for (let y = 0; y <= mmH; y += 5) { g.moveTo(0, y); g.lineTo(mmW, y); } g.stroke();
+      const yb = mmH * 0.6, arr = data.leads[ld];
+      g.strokeStyle = `#141414`; g.lineWidth = 0.3; g.lineJoin = `round`;
+      g.beginPath(); g.moveTo(1, yb); g.lineTo(2.5, yb); g.lineTo(2.5, yb - 10); g.lineTo(7.5, yb - 10); g.lineTo(7.5, yb); g.lineTo(10, yb);
+      for (let i = 0; i < data.N; i++) { const x = 10 + i / data.FS * 25, y = yb - clamp(arr[i], -2.1, 2.1) * 10; if (x > mmW) break; g.lineTo(x, y); }
+      g.stroke();
+      g.fillStyle = `#1a1a1a`; g.font = `700 4px Arial, sans-serif`; g.fillText(ld, 11, 5);
+    }
+
+    /* ---------- ECG : ce qu'il y a à repérer ---------- */
+    const EX_FIND = {
+      normal: [`ECG normal`, `Pas d'anomalie sur ce tracé.`],
+      sinus: [`Rythme sinusal (une P avant chaque QRS)`, `Une onde P avant chaque QRS, à intervalles réguliers.`],
+      brady: [`Bradycardie (FC < 50 /min)`, `FC sous 50 /min. Chez le dialysé : penser d'abord à l'hyperkaliémie.`],
+      tachy: [`Tachycardie (FC > 100 /min)`, `FC au-dessus de 100 /min.`],
+      tpeak: [`Ondes T amples, pointues, symétriques`, `Premier signe d'hyperkaliémie : T hautes, pointues, à base étroite, surtout de V2 à V4.`],
+      pflat: [`Ondes P aplaties ou absentes`, `Quand le potassium monte, les oreillettes se dépolarisent mal : P aplaties puis absentes.`],
+      prlong: [`PR allongé (> 200 ms)`, `PR au-delà de 200 ms (5 petits carreaux) : la conduction ralentit.`],
+      qrswide: [`QRS larges (≥ 120 ms)`, `QRS d'au moins 120 ms (3 petits carreaux) : conduction ventriculaire ralentie, stade avancé.`],
+      sine: [`Aspect sinusoïdal (QRS et T fusionnés)`, `Stade ultime de l'hyperkaliémie : l'arrêt est imminent.`],
+      stup: [`Sus-décalage du ST en DII, DIII, aVF`, `Infarctus inférieur en cours : alerte immédiate, ECG à transmettre.`],
+      mirror: [`Sous-décalage en miroir (DI, aVL, V1-V3)`, `L'image en miroir confirme le sus-décalage inférieur.`],
+      thyper: [`Ondes T géantes « hyperaiguës »`, `Premières minutes d'un infarctus possible : refaire l'ECG quelques minutes plus tard.`],
+      lvh: [`Hypertrophie ventriculaire gauche`, `Grands QRS et ST-T « de surcharge » en V5-V6 : cœur épaissi par l'hypertension, fréquent chez le dialysé.`],
+      af: [`Fibrillation atriale (irrégulier, pas de P)`, `Pas d'onde P, QRS à intervalles irréguliers.`],
+      bav3: [`BAV complet (P et QRS sans lien)`, `Les oreillettes et les ventricules battent chacun à leur rythme.`],
+      pvc: [`Extrasystoles ventriculaires`, `Battements larges et prématurés : surveiller, électrodes du DSA s'ils se multiplient.`],
+      tv: [`Tachycardie ventriculaire`, `QRS larges et rapides. Pouls ? S'il est absent : RCP et choc.`],
+      fv: [`Fibrillation ventriculaire`, `Arrêt cardiaque : RCP et choc sans délai.`],
+      asys: [`Asystolie (tracé plat)`, `Arrêt cardiaque : RCP. Vérifier électrodes et gain.`]
+    };
+    const EX_POOL = [`normal`, `sinus`, `brady`, `tachy`, `tpeak`, `pflat`, `prlong`, `qrswide`, `stup`, `mirror`, `af`, `pvc`, `sine`, `lvh`, `thyper`, `bav3`, `tv`, `fv`, `asys`];
+    function exExpect(rec) {
+      const R = RHYTHMS[rec.rh] || RHYTHMS.sinus, hr = rec.meas && rec.meas.hr != null ? rec.meas.hr : +rec.hr || 0;
+      const base = { sinus: [`sinus`], lvh: [`sinus`, `lvh`], af: [`af`], bav3: [`bav3`, `qrswide`], hyperk1: [`sinus`, `tpeak`], hyperk2: [`tpeak`, `pflat`, `prlong`, `qrswide`], hyperk3: [`tpeak`, `pflat`, `qrswide`], hyperk_sine: [`sine`, `qrswide`, `pflat`], stemi_early: [`sinus`, `thyper`], stemi: [`sinus`, `stup`, `mirror`], vt: [`tv`, `qrswide`], vt_pulse: [`tv`, `qrswide`], pea: [`qrswide`], vf: [`fv`], vf_fine: [`fv`], asystole: [`asys`] }[rec.rh] || [`sinus`];
+      const ok = new Set(base), neutral = new Set({ hyperk2: [`sinus`, `brady`], hyperk1: [`brady`], pea: [`sinus`, `brady`, `tachy`], bav3: [`brady`] }[rec.rh] || []);
+      if (R.mode === `beats` && ![`vt`, `vt_pulse`].includes(rec.rh)) { if (hr < 50) ok.add(`brady`); if (hr > 100) ok.add(`tachy`); }
+      if (R.mode === `beats` && rec.ect && rec.ect !== `none`) ok.add(`pvc`);
+      if (rec.rh === `sinus` && hr >= 50 && hr <= 100 && !ok.has(`pvc`)) ok.add(`normal`);
+      return { ok, neutral };
+    }
+    function exOptions(rec) {
+      const E = exExpect(rec), rnd = exMrng(rec.seed ^ 0x5bd1e995);
+      const pick = [...E.ok];
+      const rest = EX_POOL.filter((k) => !E.ok.has(k));
+      while (pick.length < 9 && rest.length) pick.push(rest.splice(Math.floor(rnd() * rest.length), 1)[0]);
+      for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pick[i], pick[j]] = [pick[j], pick[i]]; }
+      return pick;
+    }
+
+    /* ---------- i-STAT : valeurs du ticket ----------
+       Valeurs par défaut calculées d'après la phase (constantes, rythme, HGT du texte),
+       puis valeurs propres au scénario (à valider par le médecin), puis valeurs de l'éditeur (st.istat). */
+    const EX_IST = {
+      sc1: { _: { k: 5.1, hco3: 22, pco2: 38, lac: 1.3, hct: 31 }, p3: { pco2: 47, po2: 72 }, p4: { pco2: 44 } },
+      sc2: { p1: { k: 7.9, hco3: 15, pco2: 33, lac: 1.6, hct: 30, ica: 1.02, na: 134 }, p2: { k: 8.4, hco3: 13, pco2: 34, lac: 3.2, hct: 30, ica: 1.0 }, p3: { k: 8.6, hco3: 11, pco2: 52, po2: 48, lac: 6.5 }, p4: { k: 8.6, hco3: 11, pco2: 52, po2: 48, lac: 7.0 }, p5: { k: 7.4, hco3: 12, pco2: 40, lac: 5.8 }, p6: { k: 6.0, hco3: 16, pco2: 36, lac: 2.4, glu: 4.9 } },
+      m1c5: { p1: { k: 7.9, hco3: 15, pco2: 33, lac: 1.5, hct: 31, ica: 1.04, na: 135 }, p2: { k: 8.1, hco3: 14, pco2: 33, lac: 2.0 }, p3: { k: 8.4, hco3: 11, pco2: 52, po2: 50, lac: 6.2 }, p4: { k: 8.4, hco3: 11, pco2: 54, po2: 46, lac: 6.8 }, p5: { k: 7.0, hco3: 13, pco2: 38, lac: 5.0 } },
+      sc3: { p1: { k: 5.6, hco3: 24, pco2: 52, po2: 55, lac: 2.6, hct: 34 }, p2: { k: 5.5, hco3: 24, pco2: 50, po2: 66, lac: 2.4 }, p3: { k: 5.5, hco3: 23, pco2: 50, po2: 66, lac: 3.0 }, p4: { k: 5.4, hco3: 22, pco2: 48, po2: 64, lac: 3.6 }, p5: { k: 5.8, hco3: 19, pco2: 62, po2: 46, lac: 7.0 }, p6: { k: 5.3, hco3: 18, pco2: 48, po2: 72, lac: 5.2 } },
+      sc4: { p1: { hct: 30, lac: 1.8 }, p2: { hct: 24, lac: 3.4, hco3: 19, pco2: 33 }, p3: { hct: 21, lac: 5.1, hco3: 16, pco2: 30 }, p4: { hct: 19, lac: 8.0, hco3: 12, pco2: 48, po2: 50 }, p5: { hct: 20, lac: 6.4, hco3: 14, pco2: 34 } },
+      m1c1: { p1: { k: 5.6, hco3: 17, pco2: 31, lac: 3.9 }, p2: { k: 5.9, hco3: 12, pco2: 55, po2: 48, lac: 7.5 } },
+      m1c2: { p1: { hco3: 23, pco2: 56, po2: 50, lac: 2.2 }, p2: { hco3: 22, pco2: 68, po2: 38, lac: 3.6 }, p3: { hco3: 18, pco2: 75, po2: 32, lac: 6.5 } },
+      m1c3: { p1: { k: 6.1, hco3: 19, pco2: 33, po2: 58, lac: 2.1 }, p2: { k: 5.8, hco3: 18, pco2: 33, po2: 62, lac: 3.2 }, p3: { k: 5.6, hco3: 14, pco2: 30, po2: 55, lac: 5.6 }, p4: { k: 5.9, hco3: 11, pco2: 55, po2: 45, lac: 8.0 } },
+      m1c4: { p1: { hco3: 21, pco2: 32, lac: 2.4 }, p2: { hco3: 17, pco2: 30, po2: 62, lac: 4.6 }, p3: { hco3: 12, pco2: 56, po2: 44, lac: 7.8 } },
+      m1c6: { p1: { hct: 22, lac: 3.8, hco3: 18, pco2: 32 }, p2: { hct: 19, lac: 7.5, hco3: 12, pco2: 52, po2: 46 } }
+    };
+    const EX_HK = { hyperk1: 6.6, hyperk2: 7.6, hyperk3: 8.2, hyperk_sine: 8.6 };
+    const exHill = (po2, ph) => { const p50 = 26.8 * Math.pow(10, 0.48 * (7.4 - ph)); return 100 * Math.pow(po2, 2.7) / (Math.pow(po2, 2.7) + Math.pow(p50, 2.7)); };
+    function exGluOf(sc) {
+      const sts = sc.steps || [];
+      for (const st of [sts[sim.stepIdx]].concat(sts.slice(0, Math.max(0, sim.stepIdx)).reverse())) {
+        const m = st && /\b(?:HGT|glyc[ée]mie|dextro)\s*:?\s*(\d+(?:[.,]\d+)?)\s*(g\/L|mmol)?/i.exec(st.cue || ``);
+        if (m) { const v = parseFloat(m[1].replace(`,`, `.`)); return m[2] && /mmol/i.test(m[2]) ? v : v * 5.55; }
+      }
+      return null;
+    }
+    function exIstVals(type, seed) {
+      const sc = scenarioById(sim.scenarioId), st = (sc.steps || [])[sim.stepIdx] || {}, T = sim.t || {};
+      const rnd = exMrng(seed), jit = (a) => (rnd() - 0.5) * 2 * a;
+      const R = RHYTHMS[T.rhythm] || RHYTHMS.sinus, arrest = !R.pulse || (+T.hr || 0) === 0 || (+T.sys || 0) < 30;
+      const v = { pco2: 38, po2: null, hco3: 21.5, k: 5.2, na: 138, cl: 101, ica: 1.12, glu: 6.0, lac: 1.2, hct: 32 };
+      if (EX_HK[T.rhythm]) { v.k = EX_HK[T.rhythm]; v.hco3 = 16; v.pco2 = 34; }
+      if ((+T.rr || 0) > 26) v.pco2 = 32; else if ((+T.rr || 0) > 0 && T.rr < 10) v.pco2 = 50;
+      if (!arrest && +T.sys > 0 && +T.sys < 90) { v.lac = 3.6; v.hco3 = Math.min(v.hco3, 18); }
+      if (arrest) Object.assign(v, { pco2: 58, po2: 45, hco3: 15, lac: 8 });
+      const g0 = exGluOf(sc); if (g0) v.glu = g0;
+      const O = EX_IST[sc.id] || {};
+      Object.assign(v, O._ || {}, O[st.id] || {}, st.istat || {});
+      if (v.po2 == null) { const s = clamp(+T.spo2 || 0, 60, 97.6); v.po2 = s ? 26.8 * Math.pow(s / (100 - s), 1 / 2.7) : 45; }
+      if (type === `kt` || type === `vein`) { v.po2 = Math.min(v.po2, (type === `kt` ? 40 : 35) + jit(3)); v.pco2 += 6; v.hco3 += 1; }
+      const r = { pco2: Math.round(v.pco2 + jit(1)), po2: Math.round(clamp(v.po2 + jit(2), 18, 160)), hco3: v.hco3 + jit(0.3), k: +(v.k + jit(0.05)).toFixed(1), na: Math.round(v.na + jit(1)), cl: Math.round(v.cl + jit(1)), ica: +(v.ica + jit(0.02)).toFixed(2), glu: +(v.glu + jit(0.1)).toFixed(1), lac: +(v.lac + jit(0.1)).toFixed(1), hct: Math.round(v.hct + jit(0.6)) };
+      r.ph = 6.1 + Math.log10(r.hco3 / (0.03 * r.pco2));
+      r.be = 0.93 * (r.hco3 - 24.4 + 14.8 * (r.ph - 7.4));
+      r.thb = r.hct * 0.34;
+      r.so2 = exHill(r.po2, r.ph);
+      return r;
+    }
+    function exIstRows(rec) {
+      const v = rec.v, ven = rec.type === `kt` || rec.type === `vein`;
+      const rows = [
+        [`ph`, `pH`, exNf(v.ph, 2), ``, 7.35, 7.45, 7.20, 7.60],
+        [`pco2`, `pCO₂`, exNf(v.pco2, 0), `mmHg`, ven ? 41 : 35, ven ? 51 : 45, 20, 60],
+        [`po2`, `pO₂`, exNf(v.po2, 0), `mmHg`, ven ? 30 : 80, ven ? 50 : 100, ven ? 0 : 50, 999, true],
+        [`na`, `Na⁺`, exNf(v.na, 0), `mmol/L`, 135, 145, 120, 160],
+        [`k`, `K⁺`, exNf(v.k, 1), `mmol/L`, 3.5, 5.1, 2.8, 6.4],
+        [`cl`, `Cl⁻`, exNf(v.cl, 0), `mmol/L`, 98, 107, 80, 120],
+        [`ica`, `Ca²⁺`, exNf(v.ica, 2), `mmol/L`, 1.12, 1.32, 0.8, 1.6],
+        [`glu`, `Glu`, exNf(v.glu, 1), `mmol/L`, 3.9, 7.8, 2.8, 22],
+        [`lac`, `Lac`, exNf(v.lac, 1), `mmol/L`, 0.5, 1.9, 0, 3.9],
+        [`hct`, `Hct`, exNf(v.hct, 0), `%`, 35, 50, 21, 60],
+        [`hco3`, `HCO₃⁻`, exNf(v.hco3, 1), `mmol/L`, 22, 26, 10, 40, false, true],
+        [`be`, `BE(ecf)`, exNf(v.be, 1), `mmol/L`, -2, 3, -15, 15, false, true],
+        [`thb`, `tHb`, exNf(v.thb, 1), `g/dL`, 12, 17, 7, 20, false, true],
+        [`so2`, `sO₂`, exNf(v.so2, 0), `%`, ven ? 60 : 95, ven ? 85 : 100, ven ? 0 : 85, 101, true, true]
+      ];
+      return rows.map(([key, lab, txt, unit, lo, hi, clo, chi, noHigh, calc]) => {
+        const val = v[key];
+        let fl = ``;
+        if (val < lo) fl = val < clo ? `LL` : `L`;
+        else if (val > hi && !noHigh) fl = val > chi ? `HH` : `H`;
+        return { key, lab, txt, unit, rng: `${exNf(lo, key === `ph` || key === `ica` ? 2 : lo % 1 ? 1 : 0)}–${exNf(hi, key === `ph` || key === `ica` ? 2 : hi % 1 ? 1 : 0)}`, fl, calc: !!calc };
+      });
+    }
+    /* true : la donnée qui compte ; null : hors normes mais secondaire ; false : dans les normes */
+    function exRowLevel(rec, r) {
+      if (!r.fl) return false;
+      if (r.fl.length === 2) return true;
+      if ([`ph`, `pco2`, `po2`, `lac`, `hco3`, `so2`].includes(r.key)) return true;
+      if (r.key === `glu` && r.fl === `L`) return true;
+      if (r.key === `hct` && rec.v.hct < 26) return true;
+      return null;
+    }
+    function exRowWhy(rec, r) {
+      const ven = rec.type === `kt` || rec.type === `vein`, up = r.fl === `H` || r.fl === `HH`, crit = r.fl.length === 2;
+      if (!r.fl) {
+        if ((r.key === `po2` || r.key === `so2`) && ven) return `Prélèvement veineux : une pO₂ basse est normale ici. Pour juger l'oxygénation : la SpO₂, ou un prélèvement artériel / sur la FAV.`;
+        return `Dans les normes.`;
+      }
+      const T = {
+        ph: up ? `Alcalose (pH haut).` : `Acidose (pH bas). Regardez le CO₂ et le bicarbonate : respiratoire ou métabolique ?`,
+        pco2: up ? `CO₂ élevé : le patient ne ventile pas assez (épuisement, obstruction, BPCO).` : `CO₂ bas : le patient respire vite (hyperventilation, ou compensation d'une acidose).`,
+        po2: `Oxygène bas : hypoxémie. Oxygéner, chercher la cause (OAP, obstruction…).`,
+        na: up ? `Natrémie un peu haute : pas l'urgence ici.` : `Natrémie un peu basse : fréquente chez le dialysé, pas l'urgence ici.`,
+        k: up ? (crit ? `K⁺ ≥ 6,5 : hyperkaliémie menaçante. ECG 12 dérivations, alerte immédiate, protocole hyperkaliémie.` : `K⁺ un peu élevé : fréquent avant la séance chez le dialysé, à surveiller.`) : `Hypokaliémie.`,
+        cl: up ? `Chlore un peu haut : secondaire.` : `Chlore un peu bas : secondaire.`,
+        ica: up ? `Calcium ionisé haut.` : `Calcium ionisé un peu bas : fréquent chez le dialysé.`,
+        glu: up ? `Glycémie haute.` : `Hypoglycémie : resucrer (attention après l'insuline du protocole).`,
+        lac: `Lactates élevés : les tissus manquent d'oxygène (choc, hémorragie, sepsis, arrêt).`,
+        hct: crit ? `Hématocrite très bas : saignement important ?` : up ? `Hématocrite haut.` : `Hématocrite bas : anémie ou saignement. Comparer à la valeur habituelle du patient.`,
+        hco3: up ? `Bicarbonate haut.` : `Bicarbonate bas : acidose métabolique (acides non épurés, lactates).`,
+        be: up ? `Excès de base positif.` : `Déficit de base : acidose métabolique (même information que le bicarbonate).`,
+        thb: up ? `Hémoglobine haute.` : `Hémoglobine basse (calculée depuis l'hématocrite) : comparer à la valeur habituelle du patient.`,
+        so2: `Saturation basse.`
+      };
+      return T[r.key] || ``;
+    }
+
+    /* ---------- Persistance et envois ---------- */
+    let exSaveT = null;
+    function exSave() { clearTimeout(exSaveT); exSaveT = setTimeout(() => storeSet(EXM_KEY, { pin: appState.pin, sim, sid: EXM.sid, ecgs: EXM.ecgs, ists: EXM.ists, picks: EXM.picks, ist: EXM.ist, set: EXM.set, out: EXM.out.slice(-40) }), 300); }
+    function exLoad() {
+      const s = storeGet(EXM_KEY);
+      if (!s) return;
+      if (s.pin) appState.pin = s.pin;
+      if (s.sim) sim = Object.assign(deep(SIM_DEFAULT), s.sim);
+      Object.assign(EXM, { sid: s.sid || ``, ecgs: s.ecgs || [], ists: s.ists || [], picks: s.picks || [], ist: s.ist || null, out: s.out || [] });
+      EXM.set = Object.assign(EXM.set, s.set || {});
+      if (EXM.ist) { EXM.view = `ist`; EXM.cur = (EXM.ists[EXM.ists.length - 1] || {}).id || ``; }
+    }
+    /* Envoi fiable : chaque message est renvoyé jusqu'à l'accusé de réception de la télécommande */
+    function exSend(msg) {
+      const m = Object.assign({ xid: uid(), sid: sim.sessionId || ``, sts: simClock(Date.now()) }, msg);
+      EXM.out.push({ m, n: 0, at: 0 });
+      exFlush(); exSave();
+    }
+    function exFlush() {
+      const now = Date.now();
+      EXM.out = EXM.out.filter((o) => o.n < 12 && o.m.sid === (sim.sessionId || ``));
+      for (const o of EXM.out) if (now - o.at > 4000) { o.at = now; o.n++; publishSyncMessage(o.m); }
+    }
+    function exNewSession() {
+      EXM.sid = sim.sessionId || ``; EXM.ecgs = []; EXM.ists = []; EXM.picks = []; EXM.ist = null; EXM.acq = null; EXM.view = `home`; EXM.cur = ``; EXM.out = [];
+      exCloseModal(); exSave();
+    }
+    function examOnSim(nsim) {
+      if (!nsim || !(nsim.rev > sim.rev)) return;
+      sim = Object.assign(deep(SIM_DEFAULT), nsim);
+      if ((sim.sessionId || ``) !== EXM.sid) exNewSession();
+      exSave(); exRender();
+    }
+
+    /* ---------- Rendu ---------- */
+    const exStepLbl = (i) => { const st = (scenarioById(sim.scenarioId).steps || [])[i]; return st ? `P${i + 1} ${st.label}` : ``; };
+    const exClockTxt = (ts) => { const d = new Date(simClock(ts)); return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+    function exHeader() {
+      setTxt(`ex-bed`, sim.patient && sim.patient.bed ? sim.patient.bed : `LIT`);
+      setTxt(`ex-name`, sim.patient && sim.patient.name ? sim.patient.name : ``);
+      $(`ex-home`).classList.toggle(`hidden`, EXM.view === `home`);
+    }
+    let exRenderKey = ``;
+    function exRender(force) {
+      exHeader();
+      const main = $(`ex-main`);
+      const stg = sim.stage || `prep`;
+      const key = [stg, EXM.view, EXM.cur, EXM.ecgs.length, EXM.ists.length, EXM.acq ? EXM.acq.kind : ``, EXM.ist ? EXM.ist.id : ``, EXM.set.fb, sim.sessionId, sim.scenarioId].join(`|`);
+      if (!force && key === exRenderKey) return;
+      exRenderKey = key;
+      if (!sim.sessionId || stg === `prep`) {
+        main.innerHTML = `<div class="ex-wait"><div class="ex-wait-ic">🩺</div><b>Poste examens</b><span>ECG 12 dérivations · i-STAT</span><small>En attente du lancement de la simulation · PIN ${esc(appState.pin)}</small></div>`;
+        return;
+      }
+      const ended = stg === `end`;
+      const pauseBar = stg === `pause` ? `<div class="ex-pause">⏸ Simulation en pause</div>` : ``;
+      const endBar = ended ? `<div class="ex-endbar">Simulation terminée : relecture avec la correction</div>` : ``;
+      if (EXM.view === `ecg`) main.innerHTML = pauseBar + endBar + exEcgView();
+      else if (EXM.view === `ist`) main.innerHTML = pauseBar + endBar + exIstView();
+      else main.innerHTML = pauseBar + endBar + exHomeView();
+      if (EXM.view === `ecg`) exPaintEcg();
+    }
+    function exHomeView() {
+      const lastE = EXM.ecgs[EXM.ecgs.length - 1], lastI = EXM.ists[EXM.ists.length - 1];
+      const ist = EXM.ist ? `analyse en cours…` : lastI ? `dernier ticket ${exClockTxt(lastI.ts).slice(-5)}` : `aucun ticket`;
+      return `<div class="ex-home">
+        <button type="button" class="ex-tile ecg" onclick="exGo('ecg')"><span class="ex-ti">📋</span><b>ECG 12 dérivations</b><small>${lastE ? `dernier tracé ${exClockTxt(lastE.ts).slice(-5)} · ${EXM.ecgs.length} tracé${EXM.ecgs.length > 1 ? `s` : ``}` : `aucun tracé`}</small></button>
+        <button type="button" class="ex-tile ist" onclick="exGo('ist')"><span class="ex-ti">🧪</span><b>i-STAT · gaz du sang</b><small>${esc(ist)}</small></button>
+      </div>`;
+    }
+    function exGo(v) {
+      EXM.view = v;
+      if (v === `ecg`) EXM.cur = (EXM.ecgs[EXM.ecgs.length - 1] || {}).id || ``;
+      if (v === `ist`) EXM.cur = (EXM.ists[EXM.ists.length - 1] || {}).id || ``;
+      exCloseModal(); exRender(true); window.scrollTo(0, 0);
+    }
+    const exCanAct = () => sim.stage === `run`;
+
+    /* ---------- Vue ECG ---------- */
+    function exEcgView() {
+      const A = EXM.acq && EXM.acq.kind === `ecg` ? EXM.acq : null;
+      const rec = EXM.ecgs.find((r) => r.id === EXM.cur);
+      const hist = EXM.ecgs.length > 1 ? `<div class="ex-hist">${EXM.ecgs.map((r, i) => `<button type="button" class="${r.id === EXM.cur ? `sel` : ``}" onclick="exShowEcg('${r.id}')">Tracé ${i + 1} · ${exClockTxt(r.ts).slice(-5)}</button>`).join(``)}</div>` : ``;
+      let h = `<div class="ex-dev ecg"><div class="ex-dev-h"><span>Électrocardiographe</span><small>12 dérivations · 10 s</small></div>`;
+      if (A) h += `<div class="ex-acq"><b>Acquisition en cours…</b><span>Patient immobile, ne pas parler</span><div class="ex-bar"><i id="ex-acq-bar"></i></div></div>`;
+      else if (exCanAct()) h += `<button type="button" class="ex-go" onclick="exEcgStart()">▶ Enregistrer l'ECG</button>`;
+      h += `</div>` + hist;
+      if (rec && !A) {
+        const M = rec.meas || {};
+        const ms = (k, l, txt) => `<button type="button" class="ex-ms ${exPickCls(`ecg`, rec.id, `m_` + k)}" onclick="exPickMeas('${rec.id}','${k}')"><small>${l}</small><b>${txt}</b></button>`;
+        h += `<div class="ex-paper-h"><div><b>${esc(rec.bed || ``)} ${esc(rec.name || ``)}</b><span>${exClockTxt(rec.ts)}</span></div>
+          <div class="ex-mss">${ms(`hr`, `FC`, M.hr == null ? `---` : `${M.hr} /min`)}${ms(`pr`, `PR`, M.pr == null ? `---` : `${M.pr} ms`)}${ms(`qrs`, `QRS`, M.qrs == null ? `---` : `${M.qrs} ms`)}${ms(`qt`, `QT/QTc`, M.qt == null ? `---` : `${M.qt}/${M.qtc} ms`)}${ms(`ax`, `Axe QRS`, M.ax == null ? `---` : `${M.ax}°`)}</div></div>
+          <div class="ex-paper" id="ex-paper"><canvas id="ex-cv" onclick="exEcgTap(event)"></canvas></div>
+          <div class="ex-help">Touchez une dérivation pour l'agrandir, ou une mesure au-dessus du tracé.</div>
+          <button type="button" class="ex-find-btn" onclick="exFindSheet('${rec.id}','')">🔎 Qu'est-ce que vous voyez sur cet ECG ?</button>
+          ${exPicksHtml(`ecg`, rec.id)}
+          ${sim.stage === `end` ? `<div class="ex-ans"><b>À repérer sur ce tracé :</b> ${[...exExpect(rec).ok].map((k) => esc(EX_FIND[k][0])).join(` · `)}</div>` : ``}`;
+      } else if (!A && !EXM.ecgs.length) h += `<div class="ex-empty">Aucun tracé pour l'instant.</div>`;
+      return h;
+    }
+    function exShowEcg(id) { EXM.cur = id; exRender(true); }
+    function exPaintEcg() {
+      const rec = EXM.ecgs.find((r) => r.id === EXM.cur), cv = $(`ex-cv`), box = $(`ex-paper`);
+      if (!rec || !cv || !box) return;
+      if (!rec._d) Object.defineProperty(rec, `_d`, { value: exBuildEcg(rec), enumerable: false, writable: true });
+      const w = Math.max(720, box.clientWidth - 2);
+      exDrawEcg(cv, rec, rec._d, w);
+      cv.dataset.w = w;
+    }
+    function exEcgStart(push) {
+      if (!exCanAct() && !push) return;
+      if (EXM.acq) return;
+      toneAudio();
+      EXM.acq = { kind: `ecg`, t0: Date.now(), dur: 10000, push: !!push };
+      EXM.view = `ecg`; exRender(true);
+      exAcqTick();
+    }
+    function exAcqTick() {
+      const A = EXM.acq; if (!A) return;
+      const k = clamp((Date.now() - A.t0) / A.dur, 0, 1);
+      const b = $(`ex-acq-bar`); if (b) b.style.width = (k * 100).toFixed(1) + `%`;
+      if (k >= 1) { EXM.acq = null; exEcgDone(A); return; }
+      setTimeout(exAcqTick, 200);
+    }
+    function exEcgDone(A) {
+      const T = sim.t || {};
+      const rec = { id: uid(), ts: Date.now(), step: sim.stepIdx, rh: T.rhythm || `sinus`, hr: Math.round(+T.hr || 0), ect: T.ectopy || `none`, seed: (Math.random() * 2 ** 31) | 0, bed: (sim.patient || {}).bed || ``, name: (sim.patient || {}).name || `` };
+      const d = exBuildEcg(rec); rec.meas = d.meas;
+      Object.defineProperty(rec, `_d`, { value: d, enumerable: false, writable: true });
+      EXM.ecgs.push(rec); EXM.cur = rec.id; EXM.view = `ecg`;
+      ctBeep([1046], 0.18, 0.1);
+      exSend({ type: `EXAM_ECG`, id: rec.id, rh: rec.rh, hr: rec.meas.hr, step: rec.step, push: A.push ? 1 : 0, n: EXM.ecgs.length });
+      exSave(); exRender(true);
+    }
+    function exEcgTap(ev) {
+      const rec = EXM.ecgs.find((r) => r.id === EXM.cur), cv = ev.currentTarget;
+      if (!rec) return;
+      const r = cv.getBoundingClientRect(), ld = exLeadAt(rec, ev.clientX - r.left, ev.clientY - r.top, r.width);
+      if (ld) exFindSheet(rec.id, ld);
+    }
+    function exFindSheet(id, ld) {
+      const rec = EXM.ecgs.find((r) => r.id === id); if (!rec) return;
+      const opts = exOptions(rec);
+      const box = $(`ex-modal`);
+      box.innerHTML = `<div class="ex-sheet"><div class="ex-sh-h"><b>${ld ? `Dérivation ${esc(ld)}` : `Tracé complet`}</b><button type="button" onclick="exCloseModal()" aria-label="Fermer">✕</button></div>
+        ${ld ? `<div class="ex-lead"><canvas id="ex-lcv"></canvas></div>` : ``}
+        <div class="ex-q">Qu'est-ce que vous voyez ?</div>
+        <div class="ex-opts">${opts.map((k) => `<button type="button" class="ex-opt ${exPickCls(`ecg`, id, k)}" onclick="exPickFind('${id}','${k}','${esc(ld)}')">${esc(EX_FIND[k][0])}</button>`).join(``)}</div>
+        <div id="ex-fb" class="ex-fb"></div></div>`;
+      box.classList.remove(`hidden`);
+      if (ld) { if (!rec._d) Object.defineProperty(rec, `_d`, { value: exBuildEcg(rec), enumerable: false, writable: true }); const lb = box.querySelector(`.ex-lead`); exDrawLead($(`ex-lcv`), rec._d, ld, Math.max(lb.clientWidth - 2, 900)); }
+    }
+    function exCloseModal() {
+      const b = $(`ex-modal`); if (!b || b.classList.contains(`hidden`)) return;
+      b.classList.add(`hidden`); b.innerHTML = ``;
+      if (role === `exam`) { exRenderKey = ``; exRender(true); }
+    }
+
+    /* ---------- Choix des apprenants (« la donnée intéressante ») ---------- */
+    const exShowFb = () => EXM.set.fb || sim.stage === `end`;
+    function exPickCls(kind, ref, item) {
+      const p = EXM.picks.find((x) => x.kind === kind && x.ref === ref && x.item === item);
+      if (!p) return ``;
+      if (!exShowFb()) return `pk`;
+      return p.ok === true ? `ok` : p.ok === false ? `ko` : `mid`;
+    }
+    function exAddPick(kind, ref, item, ok, label, where, why) {
+      let p = EXM.picks.find((x) => x.kind === kind && x.ref === ref && x.item === item);
+      const first = !p;
+      if (!p) { p = { id: uid(), ts: Date.now(), kind, ref, item, ok, label, where }; EXM.picks.push(p); }
+      if (first && sim.stage === `run`) exSend({ type: `EXAM_PICK`, kind, label, ok, where: where || `` });
+      exSave();
+      const fb = $(`ex-fb`), msg = exShowFb() ? `${ok === true ? `✓ ` : ok === false ? `✗ ` : `≈ `}${why}` : `✓ Noté pour le débriefing.`;
+      if (fb) { fb.className = `ex-fb ${exShowFb() ? (ok === true ? `ok` : ok === false ? `ko` : `mid`) : `pk`}`; fb.textContent = msg; }
+      else exToast(msg, exShowFb() ? (ok === true ? `ok` : ok === false ? `ko` : `mid`) : `pk`);
+    }
+    function exPickFind(id, k, ld) {
+      const rec = EXM.ecgs.find((r) => r.id === id); if (!rec || !EX_FIND[k]) return;
+      const E = exExpect(rec), ok = E.ok.has(k) ? true : E.neutral.has(k) ? null : false;
+      const why = ok === true ? EX_FIND[k][1] : ok === null ? `Discutable sur ce tracé : à reprendre au débriefing.` : `Pas sur ce tracé.`;
+      exAddPick(`ecg`, id, k, ok, EX_FIND[k][0], ld ? `ECG, ${ld}` : `ECG`, why);
+      const b = document.querySelector(`.ex-opt[onclick*="'${k}'"]`); if (b) b.className = `ex-opt ${exPickCls(`ecg`, id, k)}`;
+    }
+    function exPickMeas(id, key) {
+      const rec = EXM.ecgs.find((r) => r.id === id); if (!rec) return;
+      const M = rec.meas || {}, E = exExpect(rec);
+      let ok = false, why = `Valeur dans les normes.`, label = ``;
+      if (key === `hr`) { label = `FC ${M.hr == null ? `---` : M.hr}`; if (E.ok.has(`brady`)) { ok = true; why = EX_FIND.brady[1]; } else if (E.ok.has(`tachy`)) { ok = true; why = EX_FIND.tachy[1]; } else if (M.hr == null || M.hr === 0) { ok = true; why = `Pas de fréquence mesurable : arrêt cardiaque ?`; } }
+      if (key === `pr`) { label = `PR ${M.pr == null ? `---` : M.pr + ` ms`}`; if (M.pr == null) { ok = E.ok.has(`pflat`) || E.ok.has(`af`) || E.ok.has(`bav3`) ? true : null; why = ok ? `Pas de PR mesurable : pas d'onde P conduite.` : `Pas de PR mesurable.`; } else if (M.pr > 200) { ok = true; why = EX_FIND.prlong[1]; } }
+      if (key === `qrs`) { label = `QRS ${M.qrs == null ? `---` : M.qrs + ` ms`}`; if (M.qrs >= 120) { ok = true; why = EX_FIND.qrswide[1]; } }
+      if (key === `qt`) { label = `QT/QTc ${M.qt == null ? `---` : `${M.qt}/${M.qtc} ms`}`; if (M.qtc > 470) { ok = null; why = `QTc un peu long : à rediscuter, pas l'urgence ici.`; } }
+      if (key === `ax`) { label = `Axe ${M.ax == null ? `---` : M.ax + `°`}`; if (M.ax != null && (M.ax < -30 || M.ax > 100)) { ok = null; why = `Axe dévié : élément secondaire ici.`; } }
+      exAddPick(`ecg`, id, `m_` + key, ok, label, `ECG, mesures`, why);
+      exRenderKey = ``; exRender(true);
+    }
+    function exPicksHtml(kind, ref) {
+      const L = EXM.picks.filter((p) => p.kind === kind && p.ref === ref);
+      if (!L.length) return ``;
+      return `<div class="ex-picks"><small>Repéré par l'équipe :</small>${L.map((p) => `<span class="ex-pk ${exShowFb() ? (p.ok === true ? `ok` : p.ok === false ? `ko` : `mid`) : `pk`}">${exShowFb() ? (p.ok === true ? `✓ ` : p.ok === false ? `✗ ` : `≈ `) : ``}${esc(p.label)}</span>`).join(``)}</div>`;
+    }
+    function exToast(msg, cls) {
+      let t = $(`ex-toast`);
+      if (!t) { t = document.createElement(`div`); t.id = `ex-toast`; $(`view-exam`).appendChild(t); }
+      t.className = `ex-toast ${cls || ``}`; t.textContent = msg;
+      clearTimeout(t._t); t._t = setTimeout(() => t.classList.add(`hidden`), 4200);
+    }
+
+    /* ---------- Vue i-STAT ---------- */
+    const EX_TYPES = { art: `Artériel`, fav: `FAV (aiguille artérielle)`, kt: `Cathéter central (KT)`, vein: `Veineux périphérique` };
+    function exIstView() {
+      const P = EXM.ist, rec = EXM.ists.find((r) => r.id === EXM.cur);
+      const hist = EXM.ists.length > 1 ? `<div class="ex-hist">${EXM.ists.map((r, i) => `<button type="button" class="${r.id === EXM.cur ? `sel` : ``}" onclick="exShowIst('${r.id}')">Ticket ${i + 1} · ${exClockTxt(r.ts).slice(-5)}</button>`).join(``)}</div>` : ``;
+      let h = `<div class="ex-dev ist"><div class="ex-dev-h"><span>i-STAT</span><small>Analyseur EDAN i15 · cartouche BG10</small></div>`;
+      if (P) {
+        h += `<div class="ex-acq" onpointerdown="exSkipArm(event)" onpointerup="exSkipDis()" onpointerleave="exSkipDis()"><b>Analyse en cours…</b><span>${esc(EX_TYPES[P.type])} · résultat dans <em id="ex-ist-cd">${fmtDur(Math.max(0, P.readyAt - Date.now()))}</em></span><div class="ex-bar"><i id="ex-ist-bar"></i></div></div>`;
+      } else if (exCanAct()) {
+        h += `<div class="ex-q">Prélèvement : où avez-vous prélevé ?</div><div class="ex-types">${Object.entries(EX_TYPES).map(([k, l]) => `<button type="button" onclick="exIstStart('${k}')">${esc(l)}</button>`).join(``)}</div><div class="ex-help">Touchez le type de prélèvement pour insérer la cartouche.</div>`;
+      }
+      h += `</div>` + hist;
+      if (rec) h += exTicketHtml(rec) + `<div class="ex-help">Touchez la valeur qui vous inquiète.</div>` + exPicksHtml(`ist`, rec.id);
+      else if (!P) h += `<div class="ex-empty">Aucun ticket pour l'instant.</div>`;
+      return h;
+    }
+    function exShowIst(id) { EXM.cur = id; exRender(true); }
+    function exTicketHtml(rec) {
+      const rows = exIstRows(rec), O = rec.o2;
+      const row = (r) => `<button type="button" class="ex-tr ${exPickCls(`ist`, rec.id, r.key)} ${sim.stage === `end` && exRowLevel(rec, r) === true ? `flag` : ``}" onclick="exPickRow('${rec.id}','${r.key}')"><span class="l">${r.lab}</span><span class="v">${r.txt}</span><span class="f">${r.fl === `HH` ? `↑↑` : r.fl === `H` ? `↑` : r.fl === `LL` ? `↓↓` : r.fl === `L` ? `↓` : ``}</span><span class="u">${r.unit}</span><span class="n">${r.rng}</span></button>`;
+      const fresh = EXM.fresh === rec.id; if (fresh) EXM.fresh = ``;
+      return `<div class="ex-tk${fresh ? ` print` : ``}"><div class="ex-tk-h"><b>EDAN i15</b><span>Analyse de gaz du sang</span></div>
+        <div class="ex-tk-m"><span>Date</span><b>${exClockTxt(rec.ts)}</b><span>Patient</span><b>${esc(rec.bed || ``)} ${esc(rec.name || ``)}</b><span>Cartouche</span><b>BG10</b><span>Échantillon</span><b>${esc(EX_TYPES[rec.type] || ``)}</b><span>Temp.</span><b>37,0 °C</b><span>O₂</span><b>${O ? `${exNf(O, O % 1 ? 1 : 0)} L/min` : `air ambiant`}</b></div>
+        <div class="ex-tk-s">Mesurés</div>${rows.filter((r) => !r.calc).map(row).join(``)}
+        <div class="ex-tk-s">Calculés</div>${rows.filter((r) => r.calc).map(row).join(``)}
+        <div class="ex-tk-f">↑ ↓ hors normes · ↑↑ ↓↓ valeur critique<br>Normes ${rec.type === `kt` || rec.type === `vein` ? `veineuses` : `artérielles`} · Opérateur : IDE</div></div>`;
+    }
+    function exIstStart(type) {
+      if (!exCanAct() || EXM.ist) return;
+      toneAudio();
+      const seed = (Math.random() * 2 ** 31) | 0, now = Date.now();
+      EXM.ist = { id: uid(), type, ts: now, readyAt: now + (EXM.set.delay || 90) * 1000, step: sim.stepIdx, v: exIstVals(type, seed), o2: (sim.o2 && +sim.o2.flow) || 0, bed: (sim.patient || {}).bed || ``, name: (sim.patient || {}).name || `` };
+      exSend({ type: `EXAM_IST_GO`, id: EXM.ist.id, st: type, step: sim.stepIdx, delay: EXM.set.delay || 90 });
+      exSave(); exRender(true);
+    }
+    function exIstTick() {
+      const P = EXM.ist; if (!P) return;
+      const left = P.readyAt - Date.now();
+      const cd = $(`ex-ist-cd`); if (cd) cd.textContent = fmtDur(Math.max(0, left));
+      const b = $(`ex-ist-bar`); if (b) b.style.width = clamp(100 - left / ((EXM.set.delay || 90) * 10), 0, 100).toFixed(1) + `%`;
+      if (left <= 0) exIstDone();
+    }
+    function exIstDone() {
+      const P = EXM.ist; if (!P) return;
+      EXM.ist = null;
+      const rec = Object.assign({}, P, { ts: Date.now() });
+      EXM.ists.push(rec); EXM.cur = rec.id; EXM.view = `ist`; EXM.fresh = rec.id;
+      ctBeep([880], 0.12, 0.1); ctBeep([1175], 0.18, 0.1, 0.16);
+      const bad = exIstRows(rec).filter((r) => r.fl).map((r) => `${r.lab} ${r.txt}${r.fl.length === 2 ? ` !!` : ``}`);
+      exSend({ type: `EXAM_IST_RES`, id: rec.id, st: rec.type, step: rec.step, sum: `pH ${exNf(rec.v.ph, 2)} · pCO₂ ${exNf(rec.v.pco2, 0)} · pO₂ ${exNf(rec.v.po2, 0)} · K⁺ ${exNf(rec.v.k, 1)} · HCO₃⁻ ${exNf(rec.v.hco3, 1)} · Lac ${exNf(rec.v.lac, 1)} · Hct ${exNf(rec.v.hct, 0)} %`, bad: bad.join(` · `) });
+      exSave(); exRender(true);
+    }
+    let exSkipT = null;
+    function exSkipArm(ev) { clearTimeout(exSkipT); exSkipT = setTimeout(() => { if (EXM.ist) { EXM.ist.readyAt = Date.now(); exIstTick(); } }, 2500); }
+    function exSkipDis() { clearTimeout(exSkipT); }
+    function exPickRow(id, key) {
+      const rec = EXM.ists.find((r) => r.id === id); if (!rec) return;
+      const r = exIstRows(rec).find((x) => x.key === key); if (!r) return;
+      const ok = exRowLevel(rec, r);
+      exAddPick(`ist`, id, key, ok, `${r.lab} ${r.txt}${r.unit ? ` ${r.unit}` : ``}`, `i-STAT`, exRowWhy(rec, r));
+      exRenderKey = ``; exRender(true);
+    }
+
+    /* ---------- Réglages formateur (appui long 3 s sur l'heure) ---------- */
+    function exSettings() {
+      const S = EXM.set, box = $(`ex-modal`);
+      box.innerHTML = `<div class="ex-sheet"><div class="ex-sh-h"><b>Réglages formateur</b><button type="button" onclick="exCloseModal()" aria-label="Fermer">✕</button></div>
+        <div class="ex-set-row"><span>Correction pendant la simulation</span><div class="ex-seg">${[[true, `Oui`], [false, `Non`]].map(([v, l]) => `<button type="button" class="${S.fb === v ? `sel` : ``}" onclick="exSet('fb',${v})">${l}</button>`).join(``)}</div></div>
+        <div class="ex-help">« Non » : les apprenants voient seulement « noté ». La correction s'affiche à la fin de la simulation et tout arrive dans le journal de la télécommande.</div>
+        <div class="ex-set-row"><span>Délai du résultat i-STAT</span><div class="ex-seg">${[[30, `30 s`], [90, `1 min 30`], [120, `2 min`]].map(([v, l]) => `<button type="button" class="${S.delay === v ? `sel` : ``}" onclick="exSet('delay',${v})">${l}</button>`).join(``)}</div></div>
+        <div class="ex-help">Pendant l'analyse, un appui long (3 s) sur la barre de progression donne le résultat tout de suite.</div>
+        <div class="ex-set-row"><span>PIN de la tablette</span><b>${esc(appState.pin)}</b></div>
+        <div class="ex-set-row"><span>Connexion</span><b id="ex-conn">${esc(($(`remote-sync-label`) || {}).textContent || `—`)}</b></div>
+        <div class="ex-help">Scénario : ${esc(scenarioById(sim.scenarioId).short)}${sim.stepIdx >= 0 ? ` · ${esc(exStepLbl(sim.stepIdx))}` : ``}</div></div>`;
+      box.classList.remove(`hidden`);
+    }
+    function exSet(k, v) { EXM.set[k] = v; exSave(); exRender(true); exSettings(); }
+
+    /* ---------- Messages ---------- */
+    function examMsg(m) {
+      if (role === `exam`) {
+        if (m.type === `EXAM_ACK`) { const n = EXM.out.length; EXM.out = EXM.out.filter((o) => o.m.xid !== m.xid); if (n !== EXM.out.length) exSave(); }
+        else if (m.type === `EXAM_PUSH` && m.sid === sim.sessionId && m.kind === `ecg`) exEcgStart(true);
+        return;
+      }
+      if (role !== `remote`) return;
+      if (!m.xid || m.type === `EXAM_ACK` || m.type === `EXAM_PUSH`) return;
+      publishSyncMessage({ type: `EXAM_ACK`, xid: m.xid });
+      if (!sim.sessionId || m.sid !== sim.sessionId || exSeenIds.has(m.xid)) return;
+      exSeenIds.add(m.xid);
+      if (m.type === `EXAM_ECG`) {
+        const first = !sim.ecg12At;
+        if (first) sim.ecg12At = Date.now();
+        if (m.push) remEvent(`system`, `📋 Tracé ECG affiché sur le poste examens`);
+        else {
+          remEvent(`action`, `📋 ECG 12 dérivations réalisé sur le poste examens${first ? `` : ` (tracé n° ${m.n || 2})`}`, { act: `ECG 12 dérivations`, detail: `${(RHYTHMS[m.rh] || {}).label || m.rh}${m.hr != null ? ` · FC ${m.hr}` : ``}` });
+          autoTick(/./, (it) => it.ph === sim.stepIdx && /ECG\s*12/i.test(it.t));
+          toast(`📋 L'équipe a fait l'ECG 12 dérivations`);
+        }
+        saveRemote(); if (curTab === `live`) renderRows();
+      } else if (m.type === `EXAM_IST_GO`) {
+        remEvent(`action`, `🧪 i-STAT : cartouche insérée (prélèvement ${{ art: `artériel`, fav: `sur la FAV`, kt: `sur le KT`, vein: `veineux` }[m.st] || ``})`, { detail: `Résultat dans ${fmtDur((m.delay || 90) * 1000)}` });
+        autoTick(/./, (it) => (it.ph == null || it.ph === sim.stepIdx) && /i-?stat|gaz du sang|kali[ée]mie/i.test(it.t));
+        toast(`🧪 i-STAT en cours d'analyse`);
+      } else if (m.type === `EXAM_IST_RES`) {
+        remEvent(`action`, `🧪 i-STAT : résultat affiché sur le poste examens`, { detail: `${m.sum}${m.bad ? `\nHors normes : ${m.bad}` : ``}` });
+        toast(`🧪 Ticket i-STAT sorti`);
+      } else if (m.type === `EXAM_PICK`) {
+        const mark = m.ok === true ? ` ✓ attendu` : m.ok === false ? (m.kind === `ist` ? ` ✗ dans les normes` : ` ✗ non attendu`) : (m.kind === `ist` ? ` ≈ hors normes mais secondaire` : ` ≈ discutable`);
+        remEvent(`action`, `🔎 Repéré par l'équipe (${m.where || m.kind}) : ${m.label}${mark}`);
+      }
+    }
+    const exSeenIds = new Set();
+    const examOn = () => Date.now() - (devSeen.exam || 0) < 12000;
+
+    /* ---------- Démarrage du poste examens ---------- */
+    function initExam(urlPin) {
+      role = `exam`;
+      exLoad();
+      if (urlPin && /^\d{4}$/.test(urlPin) && urlPin !== appState.pin) { appState.pin = urlPin; sim = deep(SIM_DEFAULT); exNewSession(); }
+      [`view-monitor`, `view-remote`, `view-phone`].forEach((k) => { const el = $(k); if (el) el.classList.add(`hidden`); });
+      $(`view-exam`).classList.remove(`hidden`);
+      document.body.classList.add(`exam-body`);
+      document.title = `Poste examens`;
+      initSyncChannels();
+      const ck = $(`ex-clock`); let t = null;
+      ck.addEventListener(`pointerdown`, () => { t = setTimeout(exSettings, 3000); });
+      [`pointerup`, `pointerleave`, `pointercancel`].forEach((k) => ck.addEventListener(k, () => clearTimeout(t)));
+      document.addEventListener(`pointerdown`, () => { toneAudio(); }, { once: true });
+      let rz = null;
+      window.addEventListener(`resize`, () => { clearTimeout(rz); rz = setTimeout(() => { if (EXM.view === `ecg`) exPaintEcg(); }, 250); });
+      keepAwake(); requestWakeLock();
+      exRender(true);
+      const tick = () => {
+        publishSyncMessage({ type: `DEV`, kind: `exam` });
+        if (!sim.rev) publishSyncMessage({ type: `PH_REQ` });
+        if (sim.scenarioId && sim.scenarioId !== `free` && !SCENARIOS.some((x) => x.id === sim.scenarioId) && Date.now() - devScnAt > 8000) { devScnAt = Date.now(); publishSyncMessage({ type: `SCN_REQ`, id: sim.scenarioId }); }
+      };
+      tick(); setInterval(tick, 3000);
+      setInterval(() => {
+        const d = new Date(simClock(Date.now())); setTxt(`ex-clock`, `${pad2(d.getHours())}:${pad2(d.getMinutes())}`);
+        exIstTick(); exFlush(); exRender();
+      }, 1000);
+    }
+
     /* =====================================================================
        18. AIGUILLAGE DES MESSAGES + INITIALISATION
        ===================================================================== */
@@ -8548,6 +9344,12 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (!msg || !msg.type) return;
       if (handleCallMsg(msg)) return;
       if (msg.type === `PH_REQ`) { if (role === `monitor`) publishSyncMessage({ type: `SIM_STATE`, sim }); else if (role === `remote` && sim.rev) publishSyncMessage({ type: `SIM`, sim }); return; }
+      if (/^EXAM_/.test(msg.type)) { examMsg(msg); return; }
+      if (role === `exam`) {
+        if (msg.type === `SCN_CHUNK`) onScnChunk(msg);
+        else if ((msg.type === `SIM` || msg.type === `SIM_STATE`) && msg.sim) examOnSim(msg.sim);
+        return;
+      }
       if (role === `phone` || role === `doctor`) {
         if (msg.type === `SCN_CHUNK`) onScnChunk(msg);
         else if ((msg.type === `SIM` || msg.type === `SIM_STATE`) && msg.sim) deviceOnSim(msg.sim);
@@ -8636,6 +9438,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const urlPin = params.get(`pin`);
       EMBED = params.get(`embed`) === `1`;
       if (urlRole === `split`) { initSplit(urlPin && /^\d{4}$/.test(urlPin) ? urlPin : appState.pin); return; }
+      if (urlRole === `exam`) { initExam(urlPin); return; }
       if (urlRole === `phone` || urlRole === `doctor`) {
         if (urlPin && /^\d{4}$/.test(urlPin)) { const s0 = storeGet(`im60p1`); if (!s0 || s0.pin !== urlPin) storeSet(`im60p1`, { pin: urlPin, sim: null }); }
         initDevice(urlRole);
