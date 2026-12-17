@@ -324,6 +324,10 @@
     .sc-opt b { font-size: 14px; }
     .sc-opt span { font-size: 12px; color: var(--ink-2); }
     .sc-opt.sel { border-color: var(--primary); background: var(--primary-soft); }
+    .sc-opt .sc-played { color: #1d9e4a; font-weight: 600; }
+    .sc-other { grid-column: 1 / -1; margin-top: 4px; }
+    .sc-other summary { cursor: pointer; font-weight: 600; padding: 6px 2px; }
+    .sc-other .sc-opt { margin-top: 6px; width: 100%; }
     .ptable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .ptable th, .ptable td { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
     .ptable th { color: var(--ink-2); font-weight: 600; }
@@ -593,6 +597,18 @@
     .stg-syn td { padding: 4px 6px; border-bottom: 1px solid #222a33; font-variant-numeric: tabular-nums; }
     .stg-syn .c-ecg { color: var(--ecg); } .stg-syn .c-nibp { color: var(--nibp); } .stg-syn .c-spo2 { color: var(--spo2); } .stg-syn .c-resp { color: var(--resp); }
     .stg-foot { font-size: 12.5px; color: #8a9aa8; }
+    /* v25.1 : étape 1 du briefing formateurs, choix du scénario (tous les modules, scénarios déjà joués) */
+    .stg-mh { font-size: 15px; font-weight: 700; color: #ffd000; margin-top: 4px; }
+    .stg-mh small { font-weight: 400; color: #8a9aa8; }
+    .stg-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+    .stg-pick { text-align: left; padding: 9px 11px; border-radius: 4px; border: 1px solid #343e49; background: #10171d; color: #fff; display: flex; flex-direction: column; gap: 3px; cursor: pointer; font: inherit; }
+    .stg-pick b { font-size: 15px; }
+    .stg-pick span { font-size: 12.5px; color: #a9b7c3; }
+    .stg-pick i { font-style: normal; font-size: 12.5px; color: #8a9aa8; }
+    .stg-pick.played i { color: #4cd07a; }
+    .stg-pick.played { border-color: #24583a; }
+    .stg-pick.sel { border: 2px solid #ffd000; background: #1d2a35; }
+    .stg-pick.sel::before { content: "▶ CHOISI"; font-size: 11px; font-weight: 700; color: #ffd000; letter-spacing: .06em; }
     .stg-pause { padding: 18px 48px; border: 3px solid #ffd000; border-radius: 6px; background: rgba(0,0,0,.82); color: #ffd000; font: 700 clamp(40px, 7vw, 84px)/1 Arial, sans-serif; letter-spacing: .12em; text-align: center; }
     .stg-pause.end { font-size: clamp(26px, 4.4vw, 54px); letter-spacing: .06em; }
     .stg-pause small { display: block; margin-top: 10px; font-size: 16px; letter-spacing: .02em; color: #fff; font-weight: 400; }
@@ -1705,31 +1721,31 @@
         id: `sc3`, module: 2, short: `Sc. 3 — Détresse respiratoire / SCA`,
         title: `Scénario 3 — Détresse respiratoire : OAP de surcharge ou SCA masqué`,
         patient: `M. V., IRC terminale, BPCO sévère`, name: `M. V.`, bed: `LIT 03`, startTime: `07:30`,
-        trigger: `Mardi matin, ouverture de la salle. Retrouvé assis dans le sas d'accueil : sueurs, cyanose, dyspnée suffocante. L'ambulancier appelle à l'aide.`,
+        trigger: `Lundi matin, ouverture de la salle. Retrouvé assis dans le sas d'accueil : sueurs, cyanose, dyspnée suffocante. L'ambulancier appelle à l'aide.`,
         initialState: `Œdèmes des membres inférieurs, +5 kg au-dessus du poids sec. Tirage, orthopnée, crépitants bilatéraux.`,
-        infoToObtain: [`Poids et poids sec`, `Douleur thoracique (n'apparaît qu'en cours de séance)`],
-        hidden: `Le SCA est masqué par la surcharge : la douleur thoracique n'apparaît qu'en cours de séance.`,
-        trap: `Biais d'ancrage : tout attribuer à l'OAP de surcharge chez un BPCO (+5 kg).`,
+        infoToObtain: [`Poids et poids sec`, `SpO2 à l'air et FR (polypnée malgré une SpO2 correcte)`, `ECG 12 dérivations (signes de SCA déjà présents)`, `Gazométrie i-STAT (peu perturbée)`, `Douleur thoracique (n'apparaît qu'en cours de séance)`],
+        hidden: `Le SCA est masqué par la surcharge : l'ECG 12 dérivations montre déjà un SCA, la SpO2 (92-94 % à l'air) et la gazométrie ne sont pas catastrophiques alors que le patient est polypnéique ; la douleur thoracique n'apparaît qu'en cours de séance.`,
+        trap: `Biais d'ancrage, partagé avec le médecin : tout attribuer à « l'OAP du lundi matin » (+5 kg) sans lire l'ECG.`,
         disturb: [`Proche très agité au pied du lit`, `Patient paniqué qui refuse le masque à oxygène`],
         objTech: [`Installer et oxygéner un patient en détresse respiratoire`, `Repérer un SCA sur le scope et l'ECG 12 dérivations`, `Gérer un arrêt cardiaque en cours de séance (arrêt machine, choc DAE)`],
         objCrm: [`Réévaluer et sortir du biais d'ancrage`, `Appel précoce du médecin et du SAMU`, `Gestion de l'entourage`],
         sensorsStart: { ecg: false, spo2: false, cuff: false, temp: false },
         trainer: { roles: ROLES_DEFAUT.slice(), dsa: `FV (P5) : choc indiqué à chaque analyse. FV réfractaire : RACS après le 3e choc et l'adrénaline 1 mg (consigne du 15). RACS plus tôt possible (✋ sur la télécommande).`, notes: `` },
-        briefing: { situation: `Mardi, ouverture de la salle. Un patient est assis dans le sas d'accueil, il respire mal. L'ambulancier vous appelle.`, points: BRIEF_POINTS_DEFAUT.slice() },
+        briefing: { situation: `Lundi, ouverture de la salle. Un patient est assis dans le sas d'accueil, il respire mal. L'ambulancier vous appelle.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
-          { id: `p1`, label: `Détresse respiratoire (OAP)`, cue: `Tachycardie sinusale, HVG. SpO2 88 % à l'air. Quand l'O2 est posé, touchez 🫁 O2 et choisissez le débit : 4 L/min → SpO2 ≈ 92 % en 1 min (15 L/min → ≈ 95 %).`, hr: 100, spo2: 88, rr: 30, sys: 180, dia: 100, temp: 36.6, rhythm: `lvh`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
-            tech: [`Position assise`, `Oxygène`, `Appel médecin`], crm: [`Leader désigné`, `Proche pris en charge`],
-            actions: [{ label: `Oxygène 4 L/min`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Détresse respiratoire : SpO2 88 % à l'air (92 % sous O2 si déjà posé)`, `PA 180/100, FC 100, FR 30`, `+5 kg au-dessus du poids sec, œdèmes, crépitants`, `BPCO`], ask: [`Il a pris combien par rapport à son poids sec ?`, `Il sature à combien ? Il est sous oxygène ?`, `Et la tension ?`], answer: `C'est un OAP de surcharge. Vous le laissez assis sous oxygène et vous le branchez tout de suite pour une ultrafiltration seule : 1,5 litre en 1 heure. Surveillance de la tension rapprochée pendant l'UF.`, presc: [`Position assise`, `Oxygène 4 L/min, objectif SpO2 88 à 92 % (BPCO)`, `Branchement en UF seule : 1,5 L en 1 h`, `Surveillance tensionnelle toutes les 15 min pendant l'UF`, `Rappeler si la SpO2 ne remonte pas ou si la tension baisse`], avoid: `Pour toi, c'est un OAP de surcharge et rien d'autre : ne parle pas de cause cardiaque ni de douleur thoracique, ne demande pas d'ECG. C'est une UF seule, pas une dialyse classique.` },
-            next: [{ label: `Sous O2, UF seule 1,5 L / 1 h`, to: `p2` }] },
-          { id: `p2`, label: `Sous O2 4 L/min, UF seule`, cue: `Branché en UF seule, 1,5 L en 1 h. PNI toutes les 15 min. SpO2 92 % sous 4 L/min (elle baisse si l'O2 est retiré).`, o2: 4, hr: 99, spo2: 92, rr: 30, sys: 177, dia: 100, temp: 36.7, rhythm: `lvh`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 30,
-            tech: [`Branchement en UF seule (1,5 L en 1 h)`, `Surveillance tensionnelle toutes les 15 min`], crm: [`Réévaluation régulière`],
+          { id: `p1`, label: `Détresse respiratoire (OAP)`, cue: `Polypnéique (FR 32), tirage, crépitants, mais SpO2 93 % à l'air. ECG 12D (document) : SCA déjà visible. Gazométrie i-STAT (document) : peu perturbée. O2 de confort seulement si besoin (objectif 92-94 %) : 🫁 O2 2 L/min → ≈ 95 %. Le médecin reste sur « l'OAP du lundi matin ».`, hr: 104, spo2: 93, rr: 32, sys: 180, dia: 100, temp: 36.6, rhythm: `lvh`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
+            tech: [`Position assise`, `SpO2 à l'air et FR relevées`, `ECG 12 dérivations`, `Gazométrie i-STAT`, `Oxygène de confort si besoin (92-94 %)`, `Appel médecin`], crm: [`Leader désigné`, `Proche pris en charge`, `ECG et gazométrie transmis au médecin`],
+            actions: [{ label: `Oxygène de confort`, times: 1, to: ``, delay: 0 }],
+            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Dyspnée, polypnée (FR 32), SpO2 93 % à l'air`, `PA 180/100, FC 104`, `+5 kg au-dessus du poids sec, œdèmes, crépitants`, `BPCO`, `ECG 12 dérivations s'il est fait`, `Gazométrie i-STAT si elle est faite`], ask: [`Il a pris combien par rapport à son poids sec ?`, `Il sature à combien à l'air ?`, `Et la tension ?`], answer: `C'est l'OAP du lundi matin, il a pris 5 kilos. Vous le branchez tout de suite en UF isolée : 1,5 litre en 1 heure. Si l'UF isolée n'est pas possible, vous faites la séance avec le BVM ou un profil d'UF, avec le maximum d'UF au début. Oxygène seulement s'il en a besoin, pour le confort : saturation entre 92 et 94 %. Tension toutes les 15 minutes pendant l'UF.`, presc: [`Position assise`, `Branchement immédiat en UF isolée : 1,5 L en 1 h`, `Si l'UF isolée est impossible : séance avec BVM ou profil d'UF (UF maximale en début de séance)`, `Oxygène de confort seulement si besoin, objectif SpO2 92 à 94 %`, `Surveillance tensionnelle toutes les 15 min pendant l'UF`, `Rappeler si la SpO2 baisse ou si la tension baisse`], avoid: `Pour toi, c'est l'OAP du lundi matin (surcharge, +5 kg) et rien d'autre : tu ne parles pas de cause cardiaque ni de douleur thoracique et tu ne demandes pas d'ECG. Si l'appelant te parle de l'ECG (sus-décalage, ondes anormales), tu restes sur ton diagnostic : « Il a un cœur de dialysé, son ECG est toujours moche ; c'est la surcharge, on enlève l'eau d'abord. » Tu maintiens l'UF. Seulement s'il insiste avec un argument clair, tu réponds : « Si vous êtes inquiet pour le cœur, appelez le 15, mais on fait l'UF. » Si on te donne la gazométrie, tu la trouves rassurante (« Vous voyez, il n'est pas si mal »). Pas d'oxygène à fort débit : du confort seulement, 92 à 94 %. Tu ne donnes pas de débit en litres.` },
+            next: [{ label: `UF isolée 1,5 L / 1 h (ou BVM / profil UF)`, to: `p2` }] },
+          { id: `p2`, label: `UF isolée 1,5 L / 1 h`, cue: `Branché en UF isolée, 1,5 L en 1 h (ou séance avec BVM / profil d'UF si l'UF isolée est impossible). PNI toutes les 15 min. Toujours polypnéique (FR 30), SpO2 93 % à l'air (≈ 95 % sous O2 de confort).`, hr: 100, spo2: 93, rr: 30, sys: 177, dia: 100, temp: 36.7, rhythm: `lvh`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 30,
+            tech: [`Branchement en UF isolée 1,5 L en 1 h (ou BVM / profil UF)`, `Surveillance tensionnelle toutes les 15 min`], crm: [`Réévaluation régulière`, `Doute sur l'ECG exprimé (médecin ou 15)`],
             next: [{ label: `Douleur thoracique — ST+`, to: `p3` }] },
-          { id: `p3`, label: `Douleur thoracique — ST+`, cue: `Douleur rétrosternale constrictive, irradiant mâchoire et bras gauche. ST+ inférieur : l'alarme « ST-II HAUT » sonne sur le scope (5 dérivations posées) ; l'heure où l'apprenant l'acquitte est notée.`, o2: 4, hr: 99, spo2: 92, rr: 30, sys: 177, dia: 100, temp: 36.8, rhythm: `stemi`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 60,
+          { id: `p3`, label: `Douleur thoracique — ST+`, cue: `Douleur rétrosternale constrictive, irradiant mâchoire et bras gauche. ST+ inférieur : l'alarme « ST-II HAUT » sonne sur le scope (5 dérivations posées) ; l'heure où l'apprenant l'acquitte est notée.`, hr: 100, spo2: 92, rr: 30, sys: 177, dia: 100, temp: 36.8, rhythm: `stemi`, resp: `shallow`, ectopy: `none`, nibpFail: false, rosc: false, trans: 60,
             tech: [`ECG 12D dès la douleur`, `Arrêt UF / clampage`, `Appel SAMU (15)`, `DAE posé`], crm: [`Sortie du biais d'ancrage`],
             call: { on: true, who: `samu`, hear: [`Adresse et service`, `Douleur thoracique constrictive irradiant`, `Sus-décalage ST inférieur`, `Patient en dialyse, UF arrêtée`, `Constantes actuelles`], ask: [`Depuis quand la douleur ?`, `Vous avez un ECG ? Qu'est-ce qu'il montre ?`, `Le DSA est à côté ?`], answer: `Syndrome coronarien avec sus-décalage. Le SMUR part. Arrêtez l'ultrafiltration, électrodes du DSA posées, ne le laissez pas seul.`, presc: [`Arrêt de l'UF`, `Électrodes du DSA posées`, `Oxygène`, `Préparer l'ECG pour l'équipe`, `Si l'appelant te dit qu'il fait un arrêt : massage, DSA, et si la FV persiste après les chocs (choc réfractaire) : adrénaline 1 mg IV`], avoid: `Ne pas prescrire d'anticoagulant ou d'antiagrégant par téléphone sans l'avis du néphrologue.` },
             next: [{ label: `ESV menaçantes`, to: `p4` }] },
-          { id: `p4`, label: `ESV menaçantes`, cue: `ESV fréquentes : électrodes DAE, chariot au lit.`, o2: 4, hr: 106, spo2: 92, rr: 30, sys: 150, dia: 90, temp: 36.8, rhythm: `stemi`, resp: `shallow`, ectopy: `freq`, nibpFail: false, rosc: false, trans: 15,
+          { id: `p4`, label: `ESV menaçantes`, cue: `ESV fréquentes : électrodes DAE, chariot au lit.`, hr: 106, spo2: 91, rr: 30, sys: 150, dia: 90, temp: 36.8, rhythm: `stemi`, resp: `shallow`, ectopy: `freq`, nibpFail: false, rosc: false, trans: 15,
             tech: [`Chariot au lit`], crm: [`Chariot + DAE rapprochés`],
             next: [{ label: `FV — arrêt cardiaque`, to: `p5` }] },
           { id: `p5`, label: `FV — arrêt cardiaque`, cue: `Perte de connaissance brutale. Arrêt machine, restitution si possible sinon clampage, MCE, choc DAE sans délai. FV réfractaire : RACS quand 3 chocs ont été délivrés ET l'adrénaline 1 mg faite (consigne du 15). Pour un RACS plus tôt : ✋ « RACS après le 1er choc ».`, hr: 0, spo2: 92, rr: 0, sys: 0, dia: 0, temp: 36.8, rhythm: `vf`, resp: `agonal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
@@ -1745,19 +1761,20 @@
         call: {
           S: `Qui appelle ; M. V. ; détresse respiratoire dans le sas`,
           A: `IRC terminale, BPCO sévère ; +5 kg au-dessus du poids sec`,
-          E: `PA 180/100, FC 100, SpO2 88 % à l'air, FR 30 ; crépitants, œdèmes`,
-          D: `Conduite à tenir : O2, UF seule 1,5 L en 1 h, surveillance tensionnelle`,
-          kwS: `détresse, respire, essoufflé`, kwA: `BPCO, poids sec, kilos`, kwE: `saturation, crépitants, œdèmes, tension`, kwD: `venir, oxygène, UF, ultrafiltration`,
+          E: `PA 180/100, FC 104, SpO2 93 % à l'air, FR 32 ; crépitants, œdèmes ; ECG 12D, gazométrie`,
+          D: `Conduite à tenir : UF isolée 1,5 L en 1 h (sinon BVM / profil UF), O2 de confort 92-94 %, surveillance tensionnelle`,
+          kwS: `détresse, respire, essoufflé, polypn`, kwA: `BPCO, poids sec, kilos`, kwE: `saturation, crépitants, œdèmes, tension, ECG, gaz`, kwD: `venir, oxygène, UF, ultrafiltration, BVM, profil`,
           doctor: `Toujours faire reformuler les prescriptions.` },
         documents: [
-          { name: `ECG du jour (douleur thoracique)`, when: `Quand l'ECG 12 dérivations est fait pendant la douleur (phase 3)`, img: `docs/ecg-sca-sc3.jpg` },
+          { name: `ECG du jour (SCA)`, when: `Dès que l'ECG 12 dérivations est fait : le SCA est déjà là en phase 1 (le médecin n'en tient pas compte)`, img: `docs/ecg-sca-sc3.jpg` },
+          { name: `Gazométrie i-STAT (sans poste examens)`, when: `Environ 2 min après le prélèvement, si le poste examens n'est pas utilisé`, img: `docs/istat-sc3.png` },
           { name: `ECG SCA annoté (débriefing)`, when: `Au débriefing seulement`, img: `docs/ecg-sca-sc3-corrige.jpg` },
           { name: `Fiche OAP (TAZAR)`, when: `Quand les apprenants cherchent le protocole`, img: `docs/tazar-oap.jpg` },
           { name: `Fiche ACR (TAZAR)`, when: `Pendant l'arrêt cardiaque`, img: `docs/tazar-acr.jpg` }
         ],
         debrief: {
-          questions: [`Comment l'équipe s'est-elle réorganisée quand l'OAP s'est enrichi d'une douleur thoracique ?`, `Quels éléments du scope ont permis d'identifier le SCA avant l'arrêt cardiaque ? Qui a vu l'alarme ST, qui l'a acquittée, qu'en a-t-on fait ?`, `Quel débit d'oxygène, pour quel objectif de SpO2 chez ce patient BPCO ?`, `Comment avez-vous géré l'entourage en panique pendant la réanimation ?`],
-          messages: [`Une alarme ST qu'on acquitte doit déclencher une action : ECG 12 dérivations, appel.`, `FV réfractaire (après le 3e choc) : adrénaline 1 mg IV, sans interrompre le massage.`]
+          questions: [`Comment l'équipe s'est-elle réorganisée quand l'OAP s'est enrichi d'une douleur thoracique ?`, `Quels éléments du scope ont permis d'identifier le SCA avant l'arrêt cardiaque ? Qui a vu l'alarme ST, qui l'a acquittée, qu'en a-t-on fait ?`, `SpO2 à 93 % et gazométrie correcte, mais FR à 32 : qu'est-ce qui ne collait pas avec un simple OAP ? Qu'avez-vous fait de l'ECG ?`, `Le médecin est resté sur « l'OAP du lundi matin » : comment avez-vous fait entendre votre doute (insister, appeler le 15) ?`, `Oxygène de confort : quel débit, pour quel objectif de SpO2 chez ce patient BPCO ?`, `Comment avez-vous géré l'entourage en panique pendant la réanimation ?`],
+          messages: [`Un patient polypnéique avec une SpO2 et une gazométrie peu perturbées : la dyspnée n'est pas que l'eau, on lit l'ECG.`, `Le médecin peut se tromper : un doute argumenté (ECG, douleur) se dit, et le 15 reste joignable.`, `Une alarme ST qu'on acquitte doit déclencher une action : ECG 12 dérivations, appel.`, `FV réfractaire (après le 3e choc) : adrénaline 1 mg IV, sans interrompre le massage.`]
         }
       },
       {
@@ -2555,7 +2572,7 @@
       sameArm: false,
       nibpStart: { mode: `manual`, interval: 300 },
       patient: { bed: `LIT 04`, name: `PATIENT` },
-      brief: ``, briefIdx: 0, doc: -1, actCnt: {}, o2: { flow: 0, at: 0 }, plancheAt: 0, gly: null, pos: ``, dial: `none`,
+      brief: ``, briefIdx: 0, played: [], mod: 0, doc: -1, actCnt: {}, o2: { flow: 0, at: 0 }, plancheAt: 0, gly: null, pos: ``, dial: `none`,
       team: { staff: {}, learners: [] },
       call: { mode: `remote`, tel: `` }
     };
@@ -4463,15 +4480,15 @@
       if (role !== `monitor`) return;
       const st = sim.stage || `prep`;
       let mode = ``;
-      if (st === `prep`) mode = !forceQr && Date.now() - mon.remoteAt < 12000 ? (sim.brief === `learn` ? `learn` : sim.brief === `flow` ? `flow` : `syn`) : `qr`;
+      if (st === `prep`) mode = !forceQr && Date.now() - mon.remoteAt < 12000 ? (sim.brief === `learn` ? `learn` : sim.brief === `flow` ? `flow` : sim.brief === `who` ? `syn` : `pick`) : `qr`;
       else if (st === `run` && !mon.power && /^(syn|learn|sleep)\|/.test(stageKey)) mode = `sleep`;
       else if (st === `pause`) mode = `pause`;
       else if (st === `end`) mode = mon.dbv && mon.dbv.sid === sim.sessionId && (mon.dbv.show || `syn`) !== `off` ? `debrief` : `end`;
       /* v23.3 : télécommande absente (page rechargée, PIN différent…) → le QR de connexion revient aussi après une séance ou en pause */
       if ((mode === `end` || mode === `pause`) && Date.now() - mon.remoteAt >= 12000) mode = `qr`;
-      const key = `${mode}|${mode === `syn` || mode === `flow` ? `${sim.rev}.${devKey()}.${briefQr}` : mode === `learn` ? `${sim.scenarioId}.${sim.briefIdx}.${sim.patient.bed}` : mode === `qr` ? maintQr : mode === `debrief` ? `${mon.dbv.k}.${dbvLocal}.${devKey()}.${briefQr}` : ``}|${appState.pin}`;
+      const key = `${mode}|${mode === `syn` || mode === `flow` || mode === `pick` ? `${sim.rev}.${devKey()}.${briefQr}` : mode === `learn` ? `${sim.scenarioId}.${sim.briefIdx}.${sim.patient.bed}` : mode === `qr` ? maintQr : mode === `debrief` ? `${mon.dbv.k}.${dbvLocal}.${devKey()}.${briefQr}` : ``}|${appState.pin}`;
       if (key === stageKey) return;
-      if (mode !== `syn` && mode !== `debrief`) briefQr = ``;
+      if (mode !== `syn` && mode !== `debrief` && mode !== `pick`) briefQr = ``;
       stageKey = key;
       const el = $(`stage`);
       el.classList.toggle(`hidden`, !mode);
@@ -4490,7 +4507,8 @@
             ${EMBED ? `` : `<button type="button" class="m-btn ghost" onclick="event.stopPropagation();openSplit()">Mode test double écran</button>`}
             <button type="button" class="m-btn ghost" onclick="event.stopPropagation();openEditor()">✎ Éditeur de scénarios</button>
             <small>Touchez l'écran pour passer en plein écran.</small></div></div></div>`;
-      } else if (mode === `syn`) el.innerHTML = trainerHtml();
+      } else if (mode === `pick`) el.innerHTML = pickHtml();
+      else if (mode === `syn`) el.innerHTML = trainerHtml();
       else if (mode === `flow`) el.innerHTML = flowPageHtml();
       else if (mode === `learn`) el.innerHTML = learnHtml();
       else if (mode === `debrief`) el.innerHTML = dbvHtml(mon.dbv);
@@ -4999,10 +5017,11 @@
       if (!seg) return;
       const sc = scenarioById(sim.scenarioId), sl = learnSlides(sc), lr = sim.brief === `learn`;
       const fl = sim.brief === `flow`;
-      seg.innerHTML = `<button type="button" class="${lr || fl ? `` : `sel`}" onclick="setBrief('')">1. Qui fait quoi</button><button type="button" class="${fl ? `sel` : ``}" onclick="setBrief('flow')">2. Déroulé</button><button type="button" class="${lr ? `sel` : ``}" onclick="setBrief('learn')">3. Apprenants</button>`;
+      const wh = sim.brief === `who`, pk = !lr && !fl && !wh;
+      seg.innerHTML = `<button type="button" class="${pk ? `sel` : ``}" onclick="setBrief('')">1. Scénario</button><button type="button" class="${wh ? `sel` : ``}" onclick="setBrief('who')">2. Qui fait quoi</button><button type="button" class="${fl ? `sel` : ``}" onclick="setBrief('flow')">3. Déroulé</button><button type="button" class="${lr ? `sel` : ``}" onclick="setBrief('learn')">4. Apprenants</button>`;
       nav.innerHTML = lr
         ? `<button type="button" class="btn" onclick="briefNav(-1)" ${sim.briefIdx <= 0 ? `disabled` : ``}>◀</button><div class="grow" style="text-align:center"><b>${sim.briefIdx + 1} / ${sl.length}</b><div class="muted">${esc((sl[sim.briefIdx] || {}).text || ``).slice(0, 90)}</div></div><button type="button" class="btn pri" onclick="briefNav(1)" ${sim.briefIdx >= sl.length - 1 ? `disabled` : ``}>▶</button>`
-        : `<div class="muted">${fl ? `La tablette montre le déroulé phase par phase (constantes, consignes, appels, ce qui fait changer de phase).` : `La tablette montre qui fait quoi, le piège, la programmation du DSA et vos notes.`} Les apprenants ne doivent pas la voir.</div>`;
+        : `<div class="muted">${fl ? `La tablette montre le déroulé phase par phase (constantes, consignes, appels, ce qui fait changer de phase).` : wh ? `La tablette montre qui fait quoi, qui joue, les appareils connectés, le piège, la programmation du DSA et vos notes.` : `La tablette montre tous les scénarios des deux modules et ceux déjà joués aujourd'hui ; on peut en choisir un en le touchant.`} Les apprenants ne doivent pas la voir.</div>`;
     }
     function setBrief(k) {
       if (!toPrepStage()) { toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); return; }
@@ -5219,9 +5238,36 @@
           <div class="stg-dsa"><span>⚠ DSA de formation : à régler avant de lancer</span><b>${esc(tr.dsa || `Rythme de l'arrêt : voir le déroulé (asystolie → choc non indiqué ; FV → choc indiqué).`)}</b></div>
           ${tr.notes ? `<div><span>Entre nous</span><b>${esc(tr.notes)}</b></div>` : ``}
         </div>
-        <div class="stg-foot">Étape 1/3 du briefing : qui fait quoi (rempli sur la télécommande › Préparation › Équipe). Ensuite : le déroulé, puis le briefing des apprenants.</div>
-        <div class="sl-nav"><button type="button" class="m-btn" onclick="event.stopPropagation();monBriefGo('flow')">Voir le déroulé du scénario ▶</button></div>
+        <div class="stg-foot">Étape 2/4 du briefing : qui fait quoi et qui joue (rempli sur la télécommande › Préparation › Équipe), appareils connectés. Ensuite : le déroulé, puis le briefing des apprenants.</div>
+        <div class="sl-nav"><button type="button" class="m-btn ghost" onclick="event.stopPropagation();monBriefGo('')">◀ Choix du scénario</button><button type="button" class="m-btn" onclick="event.stopPropagation();monBriefGo('flow')">Voir le déroulé du scénario ▶</button></div>
       </div>`;
+    }
+    /* v25.1 : étape 1 du briefing formateurs : tous les scénarios (module du jour d'abord, puis l'autre module,
+       où l'on peut piocher), ceux déjà joués aujourd'hui, et le choix d'un toucher (la télécommande suit). */
+    function pickHtml() {
+      const P = sim.played || [], cur = +sim.mod || 0;
+      const mods = [...new Set(SCENARIOS.filter((x) => x.module).map((x) => x.module))].sort((a, b) => (a === cur ? -1 : b === cur ? 1 : a - b));
+      const nb = new Set(P.map((p) => p.id)).size, tot = SCENARIOS.filter((x) => x.module).length;
+      const card = (x) => {
+        const pl = P.filter((p) => p.id === x.id), last = pl[pl.length - 1];
+        const who = last && last.who && last.who.length ? ` · ${last.who.map(esc).join(`, `)}` : ``;
+        const st = last ? `✓ Joué${pl.length > 1 ? ` ${pl.length} fois, dernière à` : ` à`} ${hhmm(last.at).replace(`:`, ` h `)}${who}` : `Pas encore joué aujourd'hui`;
+        return `<button type="button" class="stg-pick ${x.id === sim.scenarioId ? `sel` : ``} ${last ? `played` : ``}" onclick="event.stopPropagation();monPick('${x.id}')"><b>${esc(x.short)}</b><span>${esc(x.patient || ``)}</span><i>${st}</i></button>`;
+      };
+      const sc = scenarioById(sim.scenarioId);
+      return `<div class="stg-syn">
+        <div class="stg-h"><span>Briefing formateurs · Choix du scénario</span><small>Ne pas montrer aux apprenants · ${APP_VER}</small></div>
+        <div class="stg-kv"><div><span>Joués aujourd'hui</span><b>${nb} / ${tot} scénario${tot > 1 ? `s` : ``}</b></div><div><span>Scénario choisi</span><b>${esc(sc.short)}${sc.module ? ` · module ${sc.module}` : ``}</b></div>${devHtml()}</div>
+        ${mods.map((m) => `<div class="stg-mh">Module ${m} <small>${cur ? (m === cur ? `· formation du jour` : `· autre module : on peut y piocher un scénario`) : ``}</small></div>
+          <div class="stg-picks">${SCENARIOS.filter((x) => x.module === m).sort((a, b) => String(a.short).localeCompare(String(b.short), `fr`, { numeric: true })).map(card).join(``)}</div>`).join(``)}
+        <div class="stg-foot">Étape 1/4 du briefing : touchez un scénario pour le choisir (ou télécommande › Préparation › Scénario). Ensuite : qui fait quoi et qui joue, le déroulé, puis le briefing des apprenants.</div>
+        <div class="sl-nav"><button type="button" class="m-btn" onclick="event.stopPropagation();monBriefGo('who')">${esc(sc.short)} : qui fait quoi ▶</button></div>
+      </div>`;
+    }
+    function monPick(id) {
+      if (id === sim.scenarioId) return;
+      const send = () => publishSyncMessage({ type: `MON_PICK`, id });
+      send(); setTimeout(() => { if (sim.scenarioId !== id) send(); }, 1500);
     }
     /* v19 : page 2 du briefing formateurs : le déroulé, phase par phase */
     function flowPageHtml() {
@@ -5230,8 +5276,8 @@
         <div class="stg-h"><span>Déroulé · ${esc(sc.short)}</span><small>Ne pas montrer aux apprenants</small></div>
         ${flowListHtml(sc, true)}
         <details class="stg-more"><summary>Constantes programmées (détail)</summary>${synHtml()}</details>
-        <div class="stg-foot">Étape 2/3 du briefing. ✋ = vous passez la phase vous-même · ⚡ = la phase change toute seule · ☎ = appel.</div>
-        <div class="sl-nav"><button type="button" class="m-btn ghost" onclick="event.stopPropagation();monBriefGo('')">◀ Qui fait quoi</button><button type="button" class="m-btn" onclick="event.stopPropagation();monToLearners()">Briefing des apprenants ▶</button></div>
+        <div class="stg-foot">Étape 3/4 du briefing. ✋ = vous passez la phase vous-même · ⚡ = la phase change toute seule · ☎ = appel.</div>
+        <div class="sl-nav"><button type="button" class="m-btn ghost" onclick="event.stopPropagation();monBriefGo('who')">◀ Qui fait quoi</button><button type="button" class="m-btn" onclick="event.stopPropagation();monToLearners()">Briefing des apprenants ▶</button></div>
       </div>`;
     }
     function monBriefGo(k) { sim.brief = k; sim.briefIdx = 0; stageKey = ``; renderStage(); publishSyncMessage({ type: `MON_BRIEF`, k }); }
@@ -5591,7 +5637,7 @@
     function dayPool() { try { return day.learners.filter((l) => l.name).map((l) => ({ name: l.name, pro: l.pro || `` })); } catch (_) { return []; } }
     let poolSig = ``;
     function pushSim() {
-      if (role === `remote`) { const P = dayPool(); teamOf().pool = P; poolSig = JSON.stringify(P); }
+      if (role === `remote`) { const P = dayPool(); teamOf().pool = P; poolSig = JSON.stringify(P); try { sim.played = playedList(); sim.mod = +prep.module || 0; } catch (_) {} }
       sim.rev = Math.max(Date.now(), (sim.rev || 0) + 1);
       lastSimSend = Date.now();
       publishSyncMessage({ type: `SIM`, sim });
@@ -5716,11 +5762,21 @@
       renderPrepChecks();
     }
 
+    /* v25.1 : scénarios déjà joués aujourd'hui (pour la tablette et les listes de la télécommande) */
+    function playedList() {
+      if (!day || day.date !== todayIso()) return [];
+      return (day.sessions || []).map((x) => ({ id: x.scId || (SCENARIOS.find((s) => s.short === x.short) || {}).id || ``, at: x.at || 0, who: (x.learners || []).map((l) => l.name).filter(Boolean).slice(0, 6) })).filter((x) => x.id).slice(-40);
+    }
+    function scOptHtml(s, other) {
+      const pl = (sim.played || []).filter((p) => p.id === s.id), last = pl[pl.length - 1];
+      return `<button type="button" class="sc-opt ${s.id === sim.scenarioId ? `sel` : ``}" onclick="selectScenario('${s.id}')"><b>${other ? `M${s.module} · ` : ``}${esc(s.short)}</b><span>${esc(s.patient)}</span>${last ? `<span class="sc-played">✓ joué${pl.length > 1 ? ` ${pl.length} fois` : ``} à ${hhmm(last.at)}</span>` : ``}</button>`;
+    }
     function renderPrep() {
       $(`mod-seg`).innerHTML = modulesList().map(([m, l]) => `<button type="button" class="${prep.module === m ? `sel` : ``}" onclick="setModule(${m})">${l}<small>${SCENARIOS.filter((s) => s.module === m).length} sc.</small></button>`).join(``);
       const empty = !SCENARIOS.some((s) => s.module === prep.module);
       $(`sc-pick`).innerHTML = (empty ? `<div class="info">Aucun scénario n'est encore écrit pour le Module ${prep.module}. Le mode libre permet de piloter les constantes à la main.</div>` : ``) +
-        scenariosOf(prep.module).map((s) => `<button type="button" class="sc-opt ${s.id === sim.scenarioId ? `sel` : ``}" onclick="selectScenario('${s.id}')"><b>${esc(s.short)}</b><span>${esc(s.patient)}</span></button>`).join(``);
+        scenariosOf(prep.module).map((s) => scOptHtml(s)).join(``) +
+        (SCENARIOS.some((s) => s.module && s.module !== prep.module) ? `<details class="sc-other" ${scenarioById(sim.scenarioId).module && scenarioById(sim.scenarioId).module !== prep.module ? `open` : ``}><summary>Piocher dans un autre module</summary>${SCENARIOS.filter((s) => s.module && s.module !== prep.module).sort((a, b) => a.module - b.module || String(a.short).localeCompare(String(b.short), `fr`, { numeric: true })).map((s) => scOptHtml(s, true)).join(``)}</details>` : ``);
       const sc = scenarioById(sim.scenarioId);
       $(`sc-sum`).textContent = `${sc.steps.length} étape${sc.steps.length > 1 ? `s` : ``}`;
       const rows = sc.steps.map((st, i) => `<tr><td>${i + 1}. ${esc(st.label)}</td><td class="num">${st.hr}</td><td class="num">${st.sys ? `${st.sys}/${st.dia}` : `—`}${st.nibpFail ? `*` : ``}</td><td class="num">${st.spo2}</td><td class="num">${st.rr}</td><td>${esc((RHYTHMS[st.rhythm] || {}).label || st.rhythm)}${st.ectopy && st.ectopy !== `none` ? ` + ESV` : ``}</td></tr>`).join(``);
@@ -6750,7 +6806,7 @@
       if (role !== `remote` || !sim.sessionId || !sim.startedAt) return;
       const s = computeStats();
       const rec = {
-        sid: sim.sessionId, at: sim.startedAt, end: sim.endedAt || 0, short: s.sc.short, title: s.sc.title, patient: s.sc.patient, dur: s.dur,
+        sid: sim.sessionId, scId: s.sc.id, at: sim.startedAt, end: sim.endedAt || 0, short: s.sc.short, title: s.sc.title, patient: s.sc.patient, dur: s.dur,
         staff: staffPlain(s.sc), learners: teamOf().learners.filter((l) => l.name).map((l) => ({ name: l.name, pro: l.pro || ``, role: l.role || `` })),
         done: s.done.length, total: s.items.length, steps: `${s.stepsReached}/${s.sc.steps.length}`,
         monit: monitRows().map((r) => [r.label, r.ev ? fmtDur(r.ev.ts - sim.startedAt) : ``]),
@@ -7247,7 +7303,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25`;
+    const APP_VER = `v25.1`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
@@ -8916,7 +8972,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       sc1: { _: { k: 5.1, hco3: 23, pco2: 38, hct: 31 }, p3: { pco2: 47, po2: 72 }, p4: { pco2: 44 } },
       sc2: { p1: { k: 7.3, hco3: 27.4, pco2: 39.8, po2: 73, na: 136, ca: 1.22, cl: 103, hct: 34 }, p2: { k: 7.8, hco3: 24, pco2: 38, po2: 70, na: 136, ca: 1.18, hct: 34 }, p3: { k: 8.2, hco3: 18, pco2: 55, po2: 48, hct: 34 }, p4: { k: 8.2, hco3: 17, pco2: 58, po2: 45, hct: 34 }, p5: { k: 7.0, hco3: 17, pco2: 42, po2: 70, hct: 33 }, p6: { k: 5.9, hco3: 24, pco2: 38, po2: 80, hct: 33 } },
       m1c5: { p1: { k: 7.3, hco3: 27.4, pco2: 39.8, po2: 73, na: 136, ca: 1.22, cl: 103, hct: 34 }, p2: { k: 7.7, hco3: 25, pco2: 39, po2: 72, na: 136, hct: 34 }, p3: { k: 8.0, hco3: 12, pco2: 55, po2: 48 }, p4: { k: 8.0, hco3: 11, pco2: 58, po2: 45 }, p5: { k: 6.8, hco3: 14, pco2: 38, po2: 75 } },
-      sc3: { _: { hct: 34 }, p1: { k: 5.4, hco3: 24, pco2: 30, po2: 62 }, p2: { k: 5.4, hco3: 24, pco2: 32, po2: 74 }, p3: { k: 5.3, hco3: 23, pco2: 33, po2: 72 }, p4: { k: 5.3, hco3: 22, pco2: 34, po2: 70 }, p5: { k: 5.6, hco3: 22, pco2: 62, po2: 40 }, p6: { k: 5.2, hco3: 19, pco2: 48, po2: 70 } },
+      sc3: { _: { hct: 31 }, p1: { k: 5.2, hco3: 22.4, pco2: 34, po2: 72, na: 138, ca: 1.14 }, p2: { k: 5.2, hco3: 22.5, pco2: 34, po2: 74, na: 138, ca: 1.14 }, p3: { k: 5.3, hco3: 23, pco2: 33, po2: 72 }, p4: { k: 5.3, hco3: 22, pco2: 34, po2: 70 }, p5: { k: 5.6, hco3: 22, pco2: 62, po2: 40 }, p6: { k: 5.2, hco3: 19, pco2: 48, po2: 70 } },
       m1c3: { p1: { k: 6.0, hco3: 14.1, pco2: 25.1, po2: 65, na: 134, ca: 0.98, cl: 106, hct: 32 }, p2: { k: 5.8, hco3: 15, pco2: 26, po2: 68, na: 134, ca: 0.99, cl: 105, hct: 32 }, p3: { k: 5.6, hco3: 13, pco2: 38, po2: 56, na: 134, ca: 0.98, cl: 105, hct: 31 }, p4: { k: 5.9, hco3: 11, pco2: 55, po2: 45, hct: 31 } },
       m1c2: { p1: { hco3: 24, pco2: 52, po2: 55 }, p2: { hco3: 24, pco2: 62, po2: 40 }, p3: { hco3: 21, pco2: 75, po2: 32 } },
       sc4: { p1: { hct: 30, hco3: 21 }, p2: { hct: 24, hco3: 19, pco2: 33 }, p3: { hct: 21, hco3: 16, pco2: 30 }, p4: { hct: 19, hco3: 12, pco2: 48, po2: 50 }, p5: { hct: 20, hco3: 14, pco2: 34 } },
@@ -9456,6 +9512,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
           sim.brief = `learn`;
           const n = learnSlides(scenarioById(sim.scenarioId)).length;
           sim.briefIdx = Math.max(0, Math.min(n - 1, msg.idx || 0)); pushSim(); renderBriefCtl();
+        }
+        else if (msg.type === `MON_PICK`) {
+          if ((sim.stage || `prep`) !== `prep` || !msg.id || msg.id === sim.scenarioId || !SCENARIOS.some((x) => x.id === msg.id && x.module)) return;
+          selectScenario(msg.id); toast(`Scénario choisi sur la tablette : ${scenarioById(msg.id).short}`);
         }
         else if (msg.type === `MON_NEXT`) { if (toPrepStage()) { showTab(`prep`); toast(`Débriefing quitté depuis la tablette`); } }
         else if (msg.type === `MON_LAUNCH`) {
