@@ -1062,6 +1062,20 @@ const esc = (s) => String(s == null ? `` : s).replace(/[&<>"']/g, (c) => ({ '&':
 const deep = (o) => JSON.parse(JSON.stringify(o));
 const uid = (p) => p + Math.random().toString(36).slice(2, 8);
 
+const scSig = (o0) => {
+  const o = Object.assign({}, o0); [`format`, `version`, `savedAt`, `mailTo`].forEach((k) => delete o[k]);
+  const c = (v) => {
+    if (Array.isArray(v)) { const a = v.map(c).filter((x) => x !== undefined); return a.length ? a : undefined; }
+    if (v && typeof v === `object`) { const r = {}; let n = 0; Object.keys(v).sort().forEach((k) => { const x = c(v[k]); if (x !== undefined) { r[k] = x; n++; } }); return n ? r : undefined; }
+    return v === `` || v == null || v === false || v === 0 ? undefined : typeof v === `number` ? String(v) : v;
+  };
+  const s = JSON.stringify(c(o)) || ``; let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36) + `.` + s.length.toString(36);
+};
+/* empreintes de toutes les versions d'origine déjà publiées (écrites par outils/empreintes.py) */
+const SCN_ORIG = new Set((/*ORIG*/`1059g9w.6zu 106eafc.527 109so8m.71l 10bywv5.5wv 11ac5rs.5j7 11ks7hg.6np 125sq03.75d 12udn1l.6q1 137uebb.a8o 13h4btz.5ck 13p56q8.7ad 1425i3h.9zk 149ew9z.84t 149zkew.7jg 14hlbci.4gn 15b3zba.5yr 16012ab.7cu 178gsxq.5zs 17ct7sk.8b7 17ei20v.6o6 18d9ydi.8re 18gpvr6.5zi 1925kd4.67p 19i38qz.bi9 19y4sgn.6ai 19ydp4e.64e 19z55h9.6s4 1a28ss5.7sy 1aa4ubc.8uj 1ae1m1j.b85 1ay8m2v.8al 1b0q3lj.8tt 1bd36c4.6l0 1bjtbh8.6gy 1c0azfm.5wy 1c93knz.4fr 1ci0ucj.6gs 1co6pr5.77f 1d27ds7.7ki 1d7k2zk.7q9 1dgri6n.7qv 1dkwdie.86h 1f7bxse.8ll 1fd46hj.5c3 1fkueb8.66b 1fzfx86.8ai 1g4rsvx.62q 1g858uy.d5i 1gff6q8.7y7 1gitu0h.777 1hbxpmj.568 1hvha48.5aq 1i1kg5k.6n3 1ibsjth.5uw 1jpsdj.5ex 1kazwox.8rh 1kykbso.5rs 1leyhne.6c1 1lfrmk2.4ki 1lip51q.6qf 1lv3g40.7o0 1lxswvm.6wn 1m8x8e5.8ca 1mp123e.7cr 1n1gxjw.661 1n6htup.b3k 1ndyug4.6ah 1ned5g6.aaw 1nekiyx.5zp 1niitpy.5ut 1o3mqey.b82 1ojffyz.6wk 1oncqov.b4c 1ot9zuu.5zs 1ppof3d.63j 1pvnzgy.btl 1q8honm.61k 1qly9sy.5qr 1qns2d5.54u 1rjxk32.83p 1rw6nu4.8ig 1s2ew7p.5q9 1s7qvwa.5ww 1s7xd9z.7aa 1s9i76x.5lk 1sk4zcp.71o 1ssx709.bgh 1t6m0yl.605 1tazcfd.524 1tg0gti.5ax 1th52sm.63g 1tluuer.air 1ui0v9v.74e 1v50dkg.6b0 1v6k9iu.4jj 1vbwyxz.8ij 1vv6n3l.6a3 1vvubd0.a7z 1w3nnbo.5ft 1wevhed.7px 1wjaree.5z9 1wps2b3.66e 1x0eh8q.875 1x5b6l5.59q 1xfkb22.63g 1xy4o9a.4hv 1yd98sr.8d7 23axgi.5kg 2hphag.75g 2q3qnr.6cb 3c09ct.5y1 3pe0o3.5d6 456kjw.ant 47da8v.5ku 4k3wrl.8kv 4lvgxc.8xn 4ufueh.4j3 5jcpwn.7w5 5w4zy0.5ho 6x6ybe.62m 6x9cvw.ak0 6xn7ac.57u 7theny.7pj 7tqtn5.5as 7xgsil.7m5 82mxhb.5zl 8dmo8d.700 8k31yd.664 8n9jyr.68s 8pyhj1.5fg 9dfcj0.6zd 9yy3rk.53s a097b6.5dt afn4h7.6ae b84cbf.8j5 bemjkk.54r bp9cju.av5 bum2zm.6hc canpiy.6b7 coauv8.brt cofzjh.5cm coj7tv.5m7 cojaxd.5ex ctjhzr.6dh cwnjxz.8cc d5kdk.7il d6tnok.5t5 dnvzwt.az5 duv2a9.5q5 dyg233.6ns e3kjq.5m2 e3w2u7.53c e9qtzl.6zr edh0hx.6ae ejayjf.7cd elrgsg.6o3 ewj7pe.6al f69j8j.6c4 fdohvq.5p5 fk2vf4.6d6 fk4dkg.6si gh4aee.6hc gifafz.7ar gwo05p.4lz gxn7i.bjh h4wqu7.bje hol3nq.77c hwzqb6.ajt i04omc.6hv i2i372.79f jc6jut.8q9 jdxoya.602 jo3j4d.6ea jx364c.53f kd3hpx.6l4 kvoizb.53v l5t278.8de l9so5e.7c8 le4knb.86e lwj07j.aby m9bwqq.63u mladpg.61q n7xu5s.56b nuvj9d.7k2 nvqrkv.5gk o9zvsi.5f9 okp2j.4i2 om480t.7nm oomeh0.615 pacmjk.65u pmaxzv.527 pndiod.5wt pun7ei.6zx qgv45z.8gl qnvynb.8xq qpnzfk.b3n r5ojpn.6g8 rbmocm.6f4 rptla0.b49 rqcq7x.ajb rttndw.8vx se4ggd.8jg sexkjc.7ao si1ex0.4fr sp62qd.8b4 sz6i2a.524 t2mzq.6de tytfz2.69u u1onrf.5z6 uo4uc6.ad0 v2me7t.6zg vaiz9u.68v vvqj4x.68t whb5dr.6fi whvscs.8f9 xc2e01.85o xlwmna.5ak xs2zb7.8w0 xunfop.av8 yjjlo5.4hv yprxjk.8da yyud68.6c9 z094jd.9lh z7vhi9.6b3 zmhrpe.7cg`).split(` `));
+const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && SCN_ORIG.has(scSig(s));
+
 let lib = [];
 let curId = null;
 let tab = `id`;
@@ -1075,10 +1089,26 @@ function load() {
      elle marquait les cas du module 1 comme vus même quand la bibliothèque n'avait pas été enregistrée. */
   let ajout = 0;
   try { const suppr = JSON.parse(localStorage.getItem(STORE + `_suppr`) || `[]`); SCENARIOS_DEFAUT.forEach((s) => { if (!suppr.includes(s.id) && !lib.some((x) => x.id === s.id)) { lib.push(deep(s)); ajout++; } }); } catch (_) {}
+  /* une remise en forme par une nouvelle version de l'éditeur n'est pas une modification du formateur :
+     sans cela, l'appareil renverrait ses vieux scénarios par-dessus ceux du collègue */
+  const st0 = gsLire(), av0 = {}; lib.forEach((s) => { av0[s.id] = gsHash(JSON.stringify(s)); });
   lib.forEach(normalize);
+  let m0 = 0; lib.forEach((s) => { if (st0.h[s.id] && st0.h[s.id] === av0[s.id]) { const h = gsHash(JSON.stringify(s)); if (h !== av0[s.id]) { st0.h[s.id] = h; m0++; } } });
+  if (m0) { gsEcrire(st0); ajout++; }
+  if (!gsCfg()) ajout += majOrig();
   if (!lib.find((s) => s.id === curId)) curId = lib[0].id;
   if (ajout) { try { localStorage.setItem(STORE, JSON.stringify({ lib, curId })); } catch (_) {} }
   try { const p = new URLSearchParams(location.search).get(`pin`) || localStorage.getItem(STORE + `_pin`); if (p) $(`pin`).value = p; } catch (_) {}
+}
+/* scénarios d'origine jamais modifiés : remplacés par la dernière version d'origine */
+function majOrig() {
+  let n = 0;
+  lib.forEach((s, i) => { const d = SCENARIOS_DEFAUT.find((x) => x.id === s.id); if (!d || !isOrig(s)) return; const z = normalize(deep(d)) || deep(d); if (scSig(z) !== scSig(s)) { lib[i] = z; n++; } });
+  return n;
+}
+function supprNote(id, on) {
+  if (!SCENARIOS_DEFAUT.some((s) => s.id === id)) return;
+  try { const k = STORE + `_suppr`, l = JSON.parse(localStorage.getItem(k) || `[]`).filter((x) => x !== id); if (on) l.push(id); localStorage.setItem(k, JSON.stringify(l)); } catch (_) {}
 }
 let saveT = null;
 function save() {
@@ -1747,6 +1777,7 @@ function gsRecoit(items, st, avant, garde) {
   items.forEach((z) => {
     const i = lib.findIndex((x) => x.id === z.id);
     if (i >= 0 && avant[z.id] && gsHash(JSON.stringify(lib[i])) !== avant[z.id]) return;   /* modifié ici pendant l'envoi : il repartira */
+    supprNote(z.id, !!z.del);
     if (z.del) { if (i >= 0) { lib.splice(i, 1); n++; } delete st.h[z.id]; st.v[z.id] = z.u; return; }
     const s = z.s; normalize(s);
     const js = JSON.stringify(s);
@@ -1770,6 +1801,14 @@ async function gsSync(main) {
       st.init = true; gsEcrire(st);
     }
     /* ce qui a changé ici depuis la dernière fois */
+    const change = (s) => st.h[s.id] !== gsHash(JSON.stringify(s));
+    if (lib.some(change) || Object.keys(st.h).some((id) => !lib.some((x) => x.id === id))) {
+      /* on lit toujours le tableau avant d'y écrire : ce qu'un collègue a changé entre-temps est pris,
+         sauf pour un scénario réellement modifié ici (la version la plus récente gagne) */
+      const j0 = await gsPost(cfg, { v: st.v, m: [] }), av = {};
+      const prendre = j0.sc.filter((z) => { const s = lib.find((x) => x.id === z.id); return s ? !change(s) || isOrig(s) : !st.h[z.id]; });
+      recu += gsRecoit(prendre, st, av, null); gsEcrire(st);
+    }
     const m = [], avant = {}, now = Date.now();
     lib.forEach((sc) => { const h = gsHash(JSON.stringify(sc)); avant[sc.id] = h; if (st.h[sc.id] !== h) m.push({ id: sc.id, u: Math.max(now, (st.v[sc.id] || 0) + 1), s: sc, h }); });
     Object.keys(st.h).forEach((id) => { if (!lib.some((x) => x.id === id)) m.push({ id, u: Math.max(now, (st.v[id] || 0) + 1), del: true }); });
@@ -1777,6 +1816,7 @@ async function gsSync(main) {
     m.forEach((z) => { if (z.del) delete st.h[z.id]; else st.h[z.id] = z.h; st.v[z.id] = z.u; });
     recu += gsRecoit(j.sc, st, avant, null);
     gsEcrire(st);
+    const maj = majOrig(); if (maj) { recu += maj; gsRe = true; }   /* le tableau recevra la dernière version d'origine */
     if (recu) {
       if (!lib.length) lib = deep(SCENARIOS_DEFAUT).map((x) => (normalize(x), x));
       if (!lib.some((x) => x.id === curId)) curId = lib[0].id;
