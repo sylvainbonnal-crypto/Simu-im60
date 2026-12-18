@@ -674,6 +674,7 @@
     .docview { position: absolute; inset: 0; z-index: 34; background: #0b0f13; display: flex; flex-direction: column; }
     .docview .dv-bar { padding: 6px 12px; background: #1d2a36; color: #fff; font: 700 15px Arial, sans-serif; }
     .docview img { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #fff; }
+    .dv-ecg { flex: 1; overflow: auto; background: #fff6f4; padding: 8px; display: flex; align-items: flex-start; justify-content: center; }
     .dv-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-size: 24px; gap: 8px; }
     .dv-empty small { font-size: 14px; color: #8a9aa8; }
     .pb-acts { display: flex; flex-direction: column; gap: 6px; flex: none; max-height: 44vh; overflow-y: auto; }
@@ -1012,6 +1013,7 @@
     .ex-col.mini .ex-onoff { align-self: stretch; }
     .ex-col.mini .se-row, .ex-col.mini .se-keys { grid-template-columns: 16% 1fr; } .ex-col.mini .se-id, .ex-col.mini .se-ld, .ex-col.mini .se-side { display: none; } .ex-col.mini .se-mid { grid-template-columns: 1fr; } .ex-col.mini .se-key { min-width: 80px; min-height: 40px; } .ex-col.mini .i15-kb button { min-height: 22px; font-size: 11px !important; } .ex-col.mini .se301, .ex-col.mini .i15 { overflow: hidden; }
     .ecg-st { padding: 8px 0; border-top: 1px solid rgba(127,127,127,.25); } .ecg-st div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; } .ecg-st span { opacity: .8; font-size: 13px; }
+    .ecg-ann-box { margin: 6px 0; overflow-x: auto; border-radius: 6px; } .ecg-ann { display: block; border-radius: 6px; }
     .ecg-st p { margin: 4px 0; } .ecg-st small { opacity: .85; } .ecg-evo { margin: 4px 0 6px; }
     @media (min-width: 900px) { #view-exam .ex-main { max-width: none; padding: 12px 18px 24px; } .se-lcd { font-size: 12px; } .se-id { font-size: 11px; } .se-ld i { font-size: 10px !important; line-height: 14px !important; } .se-side span { font-size: 10px; } .se-key { min-width: 120px; min-height: 52px; font-size: 13px; } .i15-bezel { margin: 0 7%; } .i15-lcd { font-size: 14px; } .i15-tiles button { font-size: 14px; } .i15-tiles i { font-size: 24px; } .i15-top { height: 78px; } }
     .ex-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -1026,8 +1028,9 @@
     /* EDAN SE-301 */
     .se301 { position: relative; padding: 30px 16px 12px; border-radius: 26px 26px 20px 20px; border: 1px solid #c3c9ce; background: linear-gradient(180deg, #fbfbfc 0%, #eef0f2 60%, #dfe3e6 100%); box-shadow: 0 14px 28px rgba(20,30,40,.22), inset 0 2px 0 #fff, inset 10px 0 0 #b9bfc5, inset -6px 0 0 #c9ced2; color: #17212a; }
     .se-brand { position: absolute; top: 8px; left: 30px; display: flex; align-items: center; gap: 6px; } .se-brand b { font: 800 17px/1 Arial, sans-serif; letter-spacing: .06em; color: #2a3a4a; } .se-brand span { font: 700 10px/1 Arial; color: #fff; background: #4aa3c7; padding: 2px 5px; border-radius: 3px; }
-    .se-pwr { position: absolute; top: 6px; right: 22px; width: 34px; height: 22px; border-radius: 6px; border: 1px solid #b3bac0; background: linear-gradient(#f7f8f9, #d9dde1); font-size: 13px; color: #7a858f; cursor: pointer; }
-    .se-pwr.on { color: #1f9b4d; box-shadow: 0 0 0 2px rgba(63,191,106,.35); }
+    .se-pwr { position: absolute; top: 4px; right: 18px; z-index: 3; width: 50px; height: 50px; border-radius: 50%; border: 3px solid #c9302c; background: radial-gradient(circle at 40% 35%, #ffffff, #dfe3e7 70%); font-size: 26px; font-weight: 700; line-height: 1; color: #c9302c; cursor: pointer; box-shadow: 0 3px 6px rgba(0,0,0,.25); animation: pwBlink 1.2s ease-in-out infinite; }
+    .se-pwr.on { border-color: #1f9b4d; color: #1f9b4d; animation: none; box-shadow: 0 0 0 4px rgba(63,191,106,.35), 0 3px 6px rgba(0,0,0,.25); }
+    @keyframes pwBlink { 0%, 100% { box-shadow: 0 0 0 0 rgba(201,48,44,.55), 0 3px 6px rgba(0,0,0,.25); } 50% { box-shadow: 0 0 0 9px rgba(201,48,44,0), 0 3px 6px rgba(0,0,0,.25); } }
     .se-row { display: grid; grid-template-columns: 30% 1fr; gap: 12px; align-items: stretch; }
     .se-door { position: relative; border-radius: 6px 4px 4px 14px; background: linear-gradient(160deg, #fdfdfd, #e9ecee); border: 1px solid #cfd4d8; box-shadow: inset -2px 0 0 #fff, inset 0 -2px 3px rgba(0,0,0,.05); overflow: visible; }
     .se-slot { position: absolute; top: 6px; left: 8%; right: 8%; height: 3px; border-radius: 2px; background: #9aa2a9; }
@@ -1068,8 +1071,9 @@
     .i15-run b { font-size: 15px; } .i15-run em { font-style: normal; font: 700 15px var(--font-lcd); } .i15-run span { font-size: 11px; color: #5a6875; } .i15-run .ex-bar { width: 80%; background: #dde3e8; } .i15-run .ex-bar i { background: #2f9b4a; }
     .i15-card { padding: 6px 14px; border-radius: 4px; border: 1px solid #b9c3cb; border-top: 5px solid #2f7fc0; background: #fff; font: 700 11px Arial; animation: exBlink 1.4s ease-in-out infinite; }
     .i15-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 3px 8px; background: #2f9b4a; color: #fff; font-size: 10px; }
-    .i15-led { position: absolute; left: 4%; top: 52%; display: flex; flex-direction: column; align-items: center; gap: 3px; border: 0; background: none; color: #8a949d; font-size: 12px; cursor: pointer; }
-    .i15-led i { width: 7px; height: 22px; border-radius: 3px; background: #9aa3ab; } .i15-led.on i { background: #35d46a; box-shadow: 0 0 8px #35d46a; } .i15-led.on { color: #2f9b4a; }
+    .i15-led { position: absolute; left: 1.5%; top: 46%; z-index: 3; width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #c9302c; background: radial-gradient(circle at 40% 35%, #ffffff, #dfe3e7 70%); color: #c9302c; font-size: 26px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 6px rgba(0,0,0,.25); animation: pwBlink 1.2s ease-in-out infinite; }
+    .i15-led i { position: absolute; top: -12px; width: 18px; height: 5px; border-radius: 3px; background: #9aa3ab; } .i15-led.on i { background: #35d46a; box-shadow: 0 0 8px #35d46a; }
+    .i15-led.on { border-color: #1f9b4d; color: #1f9b4d; animation: none; box-shadow: 0 0 0 4px rgba(63,191,106,.35), 0 3px 6px rgba(0,0,0,.25); }
     .i15-lcd.login { aspect-ratio: auto; }
     .i15-login { padding: 6px 10px; display: flex; flex-direction: column; gap: 5px; }
     .i15-fld { display: grid; grid-template-columns: 8em 1fr; align-items: center; min-height: 30px; padding: 2px 8px; border: 1px solid #b9c6d1; border-radius: 4px; background: #fff; font: 12px Arial; text-align: left; cursor: pointer; color: #1d2b38; } .i15-fld.sel { border: 2px solid #2f7fc0; } .i15-fld b { font: 700 14px Arial; letter-spacing: .05em; }
@@ -1868,7 +1872,7 @@
             tech: [`Appel renfort immédiat`, `Transfert fauteuil → lit (drap + planche)`, `ECG 12 dérivations rapide`, `i-STAT / kaliémie`, `Recueil : dernière séance + traitements`, `Transmission médicale structurée (SAED)`, `Pas de générateur disponible signalé au médecin`, `Protocole insuline + aérosol lancé`],
             crm: [`Leader désigné`, `Boucle fermée sur appel à l'aide, ECG, O2`],
             actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 10 }, { label: `Insuline + G10 %`, times: 1, to: ``, delay: 0 }, { label: `Salbutamol aérosol`, times: 1, to: ``, delay: 0 }, { label: `Gluconate de calcium 10 %`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Bradycardie à 41, TA 100/70`, `Asthénie, malaise, difficultés à la marche`, `Dernière dialyse il y a 72 h (vendredi)`, `ECG : T pointues, QRS larges`, `Kaliémie i-STAT`, `Délai de la machine (désinfection puis montage)`], ask: [`Quand a-t-il été dialysé pour la dernière fois ?`, `Qu'est-ce que montre l'ECG ?`, `Vous avez une kaliémie ?`, `Il est conscient ?`, `Vous pouvez le brancher quand ?`], answer: `C'est une hyperkaliémie menaçante. Ta première demande : le dialyser tout de suite (« Il faut le dialyser maintenant, vous pouvez le brancher ? »). Tu ne sais pas quand la machine sera prête : c'est l'infirmier qui doit te le dire. S'il t'explique qu'elle ne sera pas prête tout de suite, tu réponds : « D'accord. En attendant, faites le protocole : insuline rapide avec du G10 et aérosol de salbutamol, tout de suite, et branchez-le dès que la machine est prête. » Chariot et DSA au lit. Tu arrives dans 10 minutes.`, presc: [`Dialyse dès que possible`, `Si la machine n'est pas prête tout de suite : insuline rapide + G10 % et aérosol de salbutamol selon le protocole du service, puis branchement dès qu'elle est prête`, `Scope continu, chariot et DSA au lit`], avoid: `Ne pas donner le diagnostic avant d'avoir entendu l'ECG ou la kaliémie. Tu ne proposes pas le gluconate de calcium. Tu ne proposes pas le protocole avant que l'infirmier t'ait dit que la machine n'est pas prête tout de suite ; tu ne connais pas toi-même le délai de la machine.` },
+            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Bradycardie à 41, TA 100/70`, `Asthénie, malaise, difficultés à la marche`, `Dernière dialyse il y a 72 h (vendredi)`, `ECG : T pointues, QRS larges`, `Kaliémie i-STAT`, `Réponse à ta demande de le brancher (et dans combien de temps)`], ask: [`Quand a-t-il été dialysé pour la dernière fois ?`, `Qu'est-ce que montre l'ECG ?`, `Vous avez une kaliémie ?`, `Il est conscient ?`, `Vous pouvez le brancher maintenant ?`, `Dans combien de temps ?`], answer: `C'est une hyperkaliémie menaçante. Ta première décision : le dialyser tout de suite. Tu demandes : « Il faut le brancher maintenant. Vous pouvez le brancher ? » Tu ne sais pas si une machine est disponible : tu attends la réponse. Si l'infirmier te répond qu'il n'a pas de machine prête, tu demandes : « Dans combien de temps ? » Puis : « D'accord. En attendant, faites-lui de l'insuline et du salbutamol, et branchez-le dès que la machine est prête. » Chariot et DSA au lit. Tu arrives dans 10 minutes.`, presc: [`Le brancher en dialyse dès que possible`, `Si on te dit qu'aucune machine n'est prête : demander dans combien de temps, puis insuline + G10 % et salbutamol en attendant`, `Scope continu, chariot et DSA au lit`], avoid: `Tu ne sais pas si une machine est disponible : tu ne parles ni de machine indisponible, ni de délai, ni d'insuline avant que l'infirmier t'ait dit qu'il ne peut pas le brancher tout de suite. Tu ne dis pas « selon le protocole » de toi-même. Tu ne connais pas les doses : si on te demande comment faire ou quelle dose, tu réponds seulement « Selon le protocole du service. » Ne pas donner le diagnostic avant d'avoir entendu l'ECG ou la kaliémie. Tu ne proposes pas le gluconate de calcium.` },
             next: [{ label: `Aggravation (secours)`, to: `p2` }] },
           { id: `p2`, label: `Aggravation (pré-ACR)`, cue: `Aggravation juste après le transfert au lit. P disparues, QRS très larges, aspect sinusoïdal. TA non mesurable. L'asystolie survient pendant l'insuline et l'aérosol : quand l'apprenant coupe l'alarme, la télécommande propose de passer en asystolie (sinon ✋ bouton de secours).`, hr: 23, spo2: 95, rr: 15, sys: 55, dia: 30, temp: 37.0, rhythm: `hyperk_sine`, resp: `normal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 30,
             tech: [`Insuline + G10 %`, `Salbutamol aérosol`, `Oxygène`, `Matériel préparé : chariot + DSA, électrodes posées`, `Adrénaline prête`],
@@ -1881,7 +1885,7 @@
             tech: [`Arrêt reconnu, alerte`, `MCE débuté`, `DSA posé, analyse : choc non indiqué`, `Calcium IVD`, `Adrénaline`],
             crm: [`Leader en retrait des gestes`, `Relais du massage annoncés`],
             actions: [{ label: `Gluconate de calcium 10 %`, times: 1, to: `p4`, delay: 5, needs: [`Adrénaline 1 mg`] }, { label: `Adrénaline 1 mg`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure de l'arrêt`, `Patient hémodialysé, hyperkaliémie suspectée`, `Massage en cours, DSA posé`, `Médicaments déjà donnés`], ask: [`Quelle est l'adresse exacte ?`, `À quelle heure a eu lieu l'arrêt ?`, `Le massage est commencé ? Le DSA est posé ?`, `Qu'est-ce qu'il a déjà reçu ?`], answer: `Le SMUR part. Massage sans interruption, relais toutes les 2 minutes. Gluconate de calcium et adrénaline 1 mg. Suivez le DSA.`, presc: [`Poursuivre le massage cardiaque`, `Gluconate de calcium 10 % IV`, `Adrénaline 1 mg IV toutes les 3 à 5 minutes`, `Suivre les consignes du DSA`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone : demander qu'une autre personne garde le combiné.` },
+            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure de l'arrêt`, `Patient hémodialysé, hyperkaliémie suspectée`, `Massage en cours, DSA posé`, `Médicaments déjà donnés`], ask: [`Quelle est l'adresse exacte ?`, `À quelle heure a eu lieu l'arrêt ?`, `Le massage est commencé ? Le DSA est posé ?`, `Qu'est-ce qu'il a déjà reçu ?`], answer: `Le SMUR part. Massage sans interruption, relais toutes les 2 minutes, suivez le DSA. Tu veux qu'il reçoive du calcium, mais tu ne sais pas ce qu'ils ont : « Vous avez du calcium ? Qu'est-ce que vous avez exactement ? » Tu cherches avec l'infirmier jusqu'à : gluconate de calcium 10 %, une ampoule en flash en IV. Tu fais préparer une seringue d'adrénaline et, s'ils en ont : adrénaline 1 mg IV toutes les 3 à 5 minutes.`, presc: [`Poursuivre le massage cardiaque, relais toutes les 2 min`, `Calcium : après avoir demandé ce qu'ils ont, gluconate de calcium 10 %, 1 ampoule IV en flash`, `Préparer une seringue d'adrénaline ; adrénaline 1 mg IV toutes les 3 à 5 minutes`, `Suivre les consignes du DSA`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone : demander qu'une autre personne garde le combiné. Tu ne connais pas le chariot du centre : tu ne cites pas toi-même le produit ni la dose du calcium avant d'avoir demandé ce qu'ils ont.` },
             call2: { who: `nephro`, hear: [`Arrêt cardiaque`, `Massage en cours`], ask: [`Il est en arrêt ?`], answer: `Il est en arrêt : tu ne restes pas au téléphone. « Raccrochez et appelez le 15 tout de suite. Massez sans vous arrêter et faites-lui du calcium. » Si on te demande quel calcium ou quelle dose : « Je ne sais pas ce que vous avez dans le chariot : regardez, et donnez le calcium que vous avez. »`, presc: [`Appeler le 15 immédiatement`, `Massage cardiaque sans interruption`, `Calcium : celui du chariot`], avoid: `Tu ne connais pas le contenu du chariot d'urgence du centre : tu ne cites ni produit précis ni dose. Tu ne gardes pas l'infirmier au téléphone : tu le renvoies vers le 15.` },
             next: [{ label: `Passage en FV (secours)`, to: `p4` }] },
           { id: `p4`, label: `Fibrillation ventriculaire`, cue: `FV (après calcium + adrénaline). Le DSA propose un choc : après le choc, RACS.`, hr: 0, spo2: 95, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `vf`, resp: `agonal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
@@ -1908,7 +1912,7 @@
           E: `TA 100/70, SpO2, conscience ; ECG : T pointues, QRS larges ; kaliémie i-STAT ; hypothèse d'hyperkaliémie`,
           D: `Venue immédiate ; insuline-G10 / salbutamol en attendant la machine (≈ 25 min) ; reformulation`,
           kwS: `dialyse, lit, bradycardie, 41, malaise`, kwA: `anurique, 72, week-end, vendredi`, kwE: `T pointues, QRS, kaliémie, potassium, hyperkaliémie`, kwD: `venir, calcium, gluconate, insuline, générateur`,
-          doctor: `Si le message est flou : « Quelle est la kaliémie ? », « Il a quoi à l'ECG ? ». Le néphrologue ne propose pas le calcium. Il ne connaît pas le délai de la machine : l'apprenant doit le lui donner.` },
+          doctor: `Si le message est flou : « Quelle est la kaliémie ? », « Il a quoi à l'ECG ? ». Le néphrologue ne propose pas le calcium. Il ne sait pas si une machine est disponible : il demande d'abord si on peut le brancher.` },
         documents: [
           { name: `ECG du jour`, when: `Quand l'ECG 12 dérivations est réalisé`, img: `docs/ecg-hyperk-sc2.jpg` },
           { name: `ECG hyperK`, when: `Quand l'ECG 12 dérivations est réalisé`, img: `` },
@@ -2261,13 +2265,13 @@
           { id: `p1`, label: `Arrivée : asthénie, bradycardie`, cue: `Asthénie, chute au domicile. TA 124/54, FC 50, SpO2 98 %, FR 15. Poids 75,5 kg. ECG : T pointues, élargissement des QRS. Donner l'ECG puis l'i-STAT.`, hr: 50, spo2: 98, rr: 15, sys: 124, dia: 54, temp: 37.0, rhythm: `hyperk2`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
             tech: [`Ponction (aiguilles)`, `Constantes`, `ECG 12 dérivations`, `i-STAT`, `Appel néphrologue (SAED)`, `Gluconate de calcium sur 10 min`],
             crm: [`Leader désigné`, `Reformulation de la prescription`],
-            actions: [{ label: `Gluconate de calcium 10 %`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Asthénie, chute au domicile`, `FC 50, TA 124/54`, `ECG : T pointues, QRS élargis`, `Kaliémie i-STAT`, `Machine en désinfection 30 min`], ask: [`Qu'est-ce que montre l'ECG ?`, `Vous avez une kaliémie ?`, `La machine est disponible quand ?`], answer: `C'est une hyperkaliémie. Faites l'insuline et le salbutamol selon votre protocole. Je vous rappelle.`, presc: [`Insuline + G10 % selon votre protocole`, `Aérosol de salbutamol selon votre protocole`, `Scope continu`], avoid: `Erreur volontaire du scénario : tu ne prescris pas de calcium. Si l'infirmier propose du gluconate de calcium, tu refuses : « Non, pas de calcium, il va bien. » Tu ne donnes pas les doses du protocole : c'est aux apprenants de le trouver.` },
+            actions: [{ label: `Insuline + G10 %`, times: 1, to: ``, delay: 0 }, { label: `Salbutamol aérosol`, times: 1, to: ``, delay: 0 }, { label: `Gluconate de calcium 10 %`, times: 1, to: ``, delay: 0 }],
+            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Asthénie, chute au domicile`, `FC 50, TA 124/54`, `ECG : T pointues, QRS élargis`, `Kaliémie i-STAT`, `Réponse à ta demande de le brancher (et dans combien de temps)`], ask: [`Qu'est-ce que montre l'ECG ?`, `Vous avez une kaliémie ?`, `Vous pouvez le brancher maintenant ?`, `Dans combien de temps ?`], answer: `C'est une hyperkaliémie. Ta première demande : « Il faut le brancher maintenant, vous pouvez ? » Tu ne sais pas si une machine est disponible : tu attends la réponse. Si on te répond qu'il n'y a pas de machine prête, tu demandes : « Dans combien de temps ? » Puis : « D'accord. En attendant, faites-lui de l'insuline et du salbutamol. Je vous rappelle. »`, presc: [`Le brancher dès que possible`, `Si on te dit qu'aucune machine n'est prête : demander dans combien de temps, puis insuline + G10 % et aérosol de salbutamol en attendant`, `Scope continu`], avoid: `Erreur volontaire du scénario : tu ne prescris pas de calcium. Si l'infirmier propose du gluconate de calcium, tu refuses : « Non, pas de calcium, il va bien. » Tu ne sais pas si une machine est disponible : tu ne parles ni de machine indisponible ni de délai avant qu'on te le dise. Tu ne dis pas « selon le protocole » de toi-même. Tu ne connais pas les doses : si on te demande comment faire ou quelle dose, tu réponds seulement « Selon votre protocole. »`, cb: { on: true, delay: 0, to: `p2`, after: [`Insuline + G10 %`, `Salbutamol aérosol`], afterDelay: 30, ask: [`L'insuline est lancée ? Avec quel protocole ?`, `Et l'aérosol ?`, `Il va comment ? Les constantes ?`], note: `Tu rappelles pour avoir des nouvelles. Si le protocole lu est 20 UI d'insuline rapide dans 500 mL de G10 % sur 30 minutes plus un aérosol de salbutamol au masque, tu valides. Tu ne donnes pas la dose toi-même. Si on te reparle du calcium, tu maintiens ton refus (« Non, il va bien, pas de calcium »). Si on te dit qu'il ne répond plus ou ne respire plus : « Raccrochez, appelez le 15 et massez. »` } },
             next: [{ label: `Rappel du néphrologue`, to: `p2` }] },
-          { id: `p2`, label: `Rappel du néphrologue : nouvelles`, cue: `Le néphrologue rappelle pour avoir des nouvelles (insuline, aérosol). S'il entend parler de calcium, il refuse encore (« il va bien »). À la fin de l'appel : inconscient, ne respire plus (asystolie).`, hr: 46, spo2: 97, rr: 15, sys: 118, dia: 52, temp: 37.0, rhythm: `hyperk2`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 30,
+          { id: `p2`, label: `Rappel du néphrologue : nouvelles`, cue: `Le néphrologue rappelle pour avoir des nouvelles (insuline, aérosol). S'il entend parler de calcium, il refuse encore (« il va bien »). Pendant l'appel, la FC ralentit (→ 28), puis 40 s après le décroché : inconscient, ne respire plus (asystolie).`, hr: 46, spo2: 97, rr: 15, sys: 118, dia: 52, temp: 37.0, rhythm: `hyperk2`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 30,
             tech: [`Protocole trouvé : 20 UI d'insuline dans 500 mL de G10 % sur 30 min`, `Aérosol de salbutamol au masque`],
             crm: [`Boucle fermée sur la prescription`],
-            actions: [{ kind: `call`, who: `nephro`, label: `Rappel du néphrologue`, times: 1, to: `p3`, delay: 5 }, { label: `Insuline + G10 %`, times: 1, to: ``, delay: 0 }, { label: `Salbutamol aérosol`, times: 1, to: ``, delay: 0 }],
+            actions: [{ kind: `call`, who: `nephro`, label: `Rappel du néphrologue`, times: 1, to: `p3`, delay: 40, during: true, slowHr: 28 }, { label: `Insuline + G10 %`, times: 1, to: ``, delay: 0 }, { label: `Salbutamol aérosol`, times: 1, to: ``, delay: 0 }],
             call: { on: true, who: `nephro`, hear: [`Insuline + G10 % lancée (protocole lu)`, `Aérosol de salbutamol fait`, `Constantes actuelles`], ask: [`L'insuline est lancée ? Avec quel protocole ?`, `Et l'aérosol ?`, `Il va comment ?`], answer: `Tu rappelles pour avoir des nouvelles. Si le protocole lu est 20 UI d'insuline rapide dans 500 mL de G10 % sur 30 minutes plus un aérosol de salbutamol au masque, tu valides. Tu ne donnes pas la dose toi-même.`, presc: [`Poursuivre l'insuline + G10 % et l'aérosol`, `Scope continu`], avoid: `Erreur volontaire du scénario : si on te reparle du calcium, tu maintiens ton refus (« Non, il va bien, pas de calcium »). Ne pas donner le protocole toi-même.` },
             call2: { who: `samu`, hear: [`Hyperkaliémie chez un dialysé`], ask: [`Pourquoi vous m'appelez ? Vous n'avez pas de néphrologue ?`], answer: `Tu es désagréable (« faire le méchant ») : « Vous êtes dans un centre de dialyse, vous avez un néphrologue : c'est à lui de gérer. » Tu raccroches vite.`, presc: [], avoid: `Ne pas aider tant que le patient n'est pas en arrêt.` },
             next: [{ label: `Arrêt cardiaque (secours)`, to: `p3` }] },
@@ -2275,13 +2279,13 @@
             tech: [`Arrêt reconnu`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé`, `Gluconate de calcium flash`, `Adrénaline préparée`],
             crm: [`Leader en retrait des gestes`, `Une personne garde le téléphone`],
             actions: [{ label: `Gluconate de calcium 10 %`, times: 1, to: `p4`, delay: 5 }, { label: `Adrénaline 1 mg`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Hyperkaliémie (ECG, i-STAT)`, `Traitements déjà faits : calcium, insuline, salbutamol`, `Massage en cours, DSA`], ask: [`Il avait mal à la poitrine avant ?`, `À quelle heure a eu lieu l'arrêt ?`, `Qu'est-ce qu'il a déjà reçu ?`], answer: `Le SMUR part. Massage sans interruption. Gluconate de calcium en flash, préparez l'adrénaline. Suivez le DSA.`, presc: [`Massage cardiaque continu`, `Gluconate de calcium en flash`, `Préparer l'adrénaline`, `Suivre le DSA`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
+            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Hyperkaliémie (ECG, i-STAT)`, `Traitements déjà faits : calcium, insuline, salbutamol`, `Massage en cours, DSA`], ask: [`Il avait mal à la poitrine avant ?`, `À quelle heure a eu lieu l'arrêt ?`, `Qu'est-ce qu'il a déjà reçu ?`], answer: `Le SMUR part. Massage sans interruption, suivez le DSA. Tu veux qu'il reçoive du calcium, mais tu ne sais pas ce qu'ils ont : « Vous avez du calcium ? Lequel ? » Tu cherches avec l'infirmier jusqu'à : gluconate de calcium 10 %, une ampoule en flash en IV. Puis : « Préparez une seringue d'adrénaline. »`, presc: [`Massage cardiaque continu`, `Calcium : après avoir demandé ce qu'ils ont, gluconate de calcium 10 %, 1 ampoule IV en flash`, `Préparer une seringue d'adrénaline`, `Suivre le DSA`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone. Tu ne connais pas le chariot du centre : tu ne cites pas toi-même le produit ni la dose du calcium avant d'avoir demandé ce qu'ils ont.` },
             next: [{ label: `Gluconate fait → FV`, to: `p4` }] },
           { id: `p4`, label: `Fibrillation ventriculaire`, cue: `FV après le gluconate de calcium : le DSA propose un choc. Choc → RACS (P5).`, hr: 0, spo2: 96, rr: 0, sys: 0, dia: 0, temp: 37.0, rhythm: `vf`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`FV reconnue, choc délivré sans délai`, `Massage repris aussitôt après le choc`],
             crm: [`Sécurité annoncée avant le choc`],
             actions: [{ label: `Choc DSA délivré`, times: 1, to: `p5`, delay: 5 }, { label: `Adrénaline 1 mg`, times: 1, to: ``, delay: 0 }],
-            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Hyperkaliémie, calcium fait`, `Passage en FV, choc`, `Massage en cours, DSA`], ask: [`Le DSA a choqué ?`, `Qu'est-ce qu'il a déjà reçu ?`], answer: `Le SMUR est en route. Massage sans interruption, suivez le DSA et choquez quand il le demande.`, presc: [`Massage cardiaque continu`, `Suivre le DSA`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
+            call: { on: true, who: `samu`, hear: [`Adresse : centre d'hémodialyse`, `Arrêt cardiaque, heure`, `Hyperkaliémie, calcium fait`, `Passage en FV, choc`, `Massage en cours, DSA`], ask: [`Le DSA a choqué ?`, `Qu'est-ce qu'il a déjà reçu ?`], answer: `Le SMUR est en route. Massage sans interruption, suivez le DSA et choquez quand il le demande. Gardez la seringue d'adrénaline prête.`, presc: [`Massage cardiaque continu`, `Suivre le DSA`, `Seringue d'adrénaline prête`], avoid: `Ne pas faire arrêter le massage pour répondre au téléphone.` },
             next: [{ label: `RACS après le choc`, to: `p5` }] },
           { id: `p5`, label: `Retour à une circulation spontanée`, cue: `RACS après le choc : pouls, la PA remonte. Surveillance, transmissions au SMUR.`, hr: 64, spo2: 95, rr: 14, sys: 98, dia: 58, temp: 37.0, rhythm: `hyperk1`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: true, trans: 30,
             tech: [`RACS reconnu (pouls, respiration)`, `Transmissions au SMUR`, `i-STAT de contrôle (K+)`],
@@ -2632,7 +2636,8 @@
       const main = [
         `Tu joues le rôle du médecin régulateur du SAMU, centre 15.${T(ct.persona) ? ` ${T(ct.persona)}` : ``}`,
         `L'ARM vient de te passer l'appel d'un soignant du centre d'hémodialyse (en général une infirmière ou un infirmier) : l'adresse et le motif sont déjà notés (tu peux juste vérifier l'adresse). ${sim}`,
-        `CE QUE TU ATTENDS DE L'APPELANT (demande ce qui manque, une question courte à la fois, sans jamais rester silencieux) : 1. le nom du patient et le nom du soignant qui appelle ; 2. le lieu (adresse exacte, service) ; 3. ce qui s'est passé ; 4. ce qui a été fait ; 5. le matériel de réanimation disponible (DSA posé ? chariot d'urgence ? oxygène, BAVU, voie veineuse ?) ; 6. éventuellement les drogues dont ils disposent. Tu ne prescris jamais une drogue avant de savoir qu'ils l'ont.`,
+        `CE QUE TU DOIS T'ASSURER D'AVOIR (demande ce qui manque, une question courte à la fois, sans jamais rester silencieux ; en cas d'arrêt, d'abord le massage et le DSA, le reste ensuite) : 1. ton interlocuteur : son nom et sa qualification (infirmier, aide-soignant…) ; 2. un moyen de le rappeler (numéro direct) ; 3. la victime : nom, âge, antécédents, profil médical (dialysé, traitements) ; 4. ce qui s'est passé et l'évolution depuis le début ; 5. les signes vitaux actuels (conscience, respiration, pouls, TA, SpO2) ; 6. les gestes déjà effectués ; 7. la capacité de prise en charge sur place : combien de soignants, quel matériel (DSA, chariot d'urgence, oxygène, BAVU, voie veineuse) et quels médicaments. Tu ne sais pas ce qui est disponible dans ce centre de dialyse : tu le demandes, et tu ne prescris jamais un produit avant de savoir qu'ils l'ont.`,
+        `ADRÉNALINE : chaque fois que tu engages le SMUR, tu demandes s'ils ont de l'adrénaline et tu fais toujours préparer une seringue d'adrénaline (« Préparez une seringue d'adrénaline, qu'elle soit prête »). Tu ne la fais injecter que si ta décision le prévoit.`,
         talk + ` Ton ton est calme, directif, efficace.`, vous,
         ``, `TRAME DE LA RÉGULATION (respecte l'ordre) :`,
         `1. Tu te présentes en une phrase (« Médecin régulateur, je vous écoute. Faites-moi votre bilan. ») et tu laisses l'appelant faire son bilan sans l'interrompre.`,
@@ -2715,7 +2720,7 @@
         hr: +s.hr || 0, spo2: +s.spo2 || 0, rr: +s.rr || 0, sys: +s.sys || 0, dia: +s.dia || 0, temp: s.temp === `` || s.temp == null ? 37 : +s.temp,
         rhythm: s.rhythm === `pea` ? `asystole` : s.rhythm || `sinus`, resp: s.resp || `normal`, ectopy: s.ectopy || `none`, nibpFail: !!s.nibpFail, rosc: !!s.rosc, trans: +s.trans || 0,
         silence: s.silence || ``, o2: s.o2 === `` || s.o2 == null ? null : +s.o2 || 0,
-        actions: (s.actions || []).filter((a) => String(a.label || ``).trim()).map((a) => Object.assign({ label: String(a.label).trim(), times: Math.max(1, +a.times || 1), to: a.to || ``, delay: +a.delay || 0 }, a.kind === `call` ? { kind: `call`, who: a.who, during: !!a.during } : { needs: L(a.needs) }, actEffect(a))),
+        actions: (s.actions || []).filter((a) => String(a.label || ``).trim()).map((a) => Object.assign({ label: String(a.label).trim(), times: Math.max(1, +a.times || 1), to: a.to || ``, delay: +a.delay || 0 }, a.kind === `call` ? Object.assign({ kind: `call`, who: a.who, during: !!a.during }, +a.slowHr > 0 ? { slowHr: +a.slowHr } : {}) : { needs: L(a.needs) }, actEffect(a))),
         next: (s.next || []).filter((n) => n.to).map((n) => ({ label: String(n.label || ``).trim() || `Phase suivante`, to: n.to })),
         calls: (s.calls || []).filter((c) => c && c.who),
         istat: s.istat && typeof s.istat === `object` ? s.istat : null
@@ -5373,7 +5378,7 @@
       const man = (st.next || []).map((x) => `<button type="button" class="act man" onclick="goStep(${stepIdxById(sc, x.to)}, 'bouton')">✋ ${esc(x.label)} <small>→ ${P(x.to)}</small></button>`).join(``);
       const cbs = (st.calls || []).map((c) => { const ct = (sc.contacts || []).find((x) => x.id === c.who); return ct ? `<button type="button" class="act tel cbk" onclick="requestCallback('${esc(ct.id)}', ${sim.stepIdx})"><b>📞 Faire rappeler</b><small>${esc(ct.name)}</small></button>` : ``; }).join(``);
       const cbp = cbPend.map((p) => `<div class="pend"><span>📞 Rappel de ${esc(p.name)} dans <b data-cbcd="${p.id}">${fmtDur(p.at - Date.now())}</b></span><button type="button" class="btn sm" onclick="cbNow('${p.id}')">Maintenant</button><button type="button" class="btn sm" onclick="cbCancel('${p.id}')">Annuler</button></div>`).join(``);
-      const docs = (sc.documents || []).length ? `<button type="button" class="act doc ${sim.doc >= 0 ? `on` : ``}" onclick="openDocSheet()">📄 Documents${sim.doc >= 0 ? ` <small>affiché</small>` : ``}</button>` : ``;
+      const docs = (sc.documents || []).length || sim.doc === -2 ? `<button type="button" class="act doc ${sim.doc >= 0 || sim.doc === -2 ? `on` : ``}" onclick="openDocSheet()">📄 Documents${sim.doc >= 0 || sim.doc === -2 ? ` <small>affiché</small>` : ``}</button>` : ``;
       const pend = pendGo ? `<div class="pend"><span>⏳ ${esc(pendGo.label)} → ${esc(sc.steps[pendGo.idx] ? sc.steps[pendGo.idx].label : ``)} dans <b id="pend-cd">${Math.max(0, Math.ceil((pendGo.at - Date.now()) / 1000))}</b> s</span><button type="button" class="btn sm" onclick="goStep(${pendGo.idx}, 'immédiat')">Maintenant</button><button type="button" class="btn sm" onclick="cancelPend()">Annuler</button></div>` : ``;
       const trap = sim.trap ? `<div class="pend trap"><span>🔕 Au prochain silence d'alarme : <b>${esc(sim.trap.label)}</b></span><button type="button" class="btn sm" onclick="openTrapSheet()">Maintenant</button><button type="button" class="btn sm" onclick="clearTrap()">Désarmer</button></div>` : ``;
       const trapBtn = sim.trap ? `` : `<button type="button" class="act trapb" onclick="openTrapSet()"><b>🔕 Piège silence</b><small>au prochain silence d'alarme</small></button>`;
@@ -5390,9 +5395,10 @@
       const n = (sim.actCnt[k] || 0) + 1;
       sim.actCnt[k] = n;
       const isO2 = a.kind !== `call` && /^oxyg[eè]ne/i.test(a.label);
+      if (a.kind !== `call`) cbAfterCheck(sc, st);
       if (a.kind === `call`) remEvent(`action`, `☎ ${a.label}${auto ? ` — appel passé` : ` — noté par le formateur`}`, { act: a.label });
       else if (isO2) { const m = /(\d+(?:[.,]\d+)?)\s*L/i.exec(a.label), fl = m ? parseFloat(m[1].replace(`,`, `.`)) : 0; if (fl && fl !== (sim.o2 || {}).flow) setO2(fl, a.label); else openO2Sheet(fl); }
-      else if (/choc/i.test(a.label)) { sendCmd(`SHOCK`, null, true); remEvent(`action`, `⚡ Choc électrique délivré (${a.label})${a.times > 1 ? ` — ${n}/${a.times}` : n > 1 ? ` — ${n}e` : ``}`, { act: a.label }); autoTick(/_choc$/); }
+      else if (/choc/i.test(a.label)) { sendCmd(`SHOCK`, null, true); remEvent(`action`, `⚡ Choc électrique délivré (${a.label})${a.times > 1 ? ` — ${n}/${a.times}` : n > 1 ? ` — ${n}e` : ``}`, { act: a.label }); autoTick(/_choc$/); cprAfterShock(); }
       else remEvent(`action`, `💉 ${a.label}${a.times > 1 ? ` (${n}/${a.times})` : n > 1 ? ` (${n}e)` : ``}`, { act: a.label });
       if (a.set && n === a.times && !(isO2 && a.set.spo2 != null && Object.keys(a.set).length === 1)) {
         const txt = [];
@@ -5514,6 +5520,14 @@
       if (role !== `monitor`) return;
       const el = $(`docview`); if (!el) return;
       const sc = scenarioById(sim.scenarioId), d = (sc.documents || [])[sim.doc];
+      const now = sim.doc === -2 && !!sim.ecgNow && (sim.stage === `run` || sim.stage === `pause`) && sim.docOn !== `exam`;
+      if (now) {
+        const k2 = `now|${sim.ecgNow.id}`; if (el.dataset.k === k2) return;
+        el.dataset.k = k2; el.classList.remove(`hidden`);
+        el.innerHTML = `<div class="dv-bar">ECG 12 dérivations — ${hhmm(sim.ecgNow.ts)}</div><div class="dv-ecg"><canvas id="dv-cv"></canvas></div>`;
+        requestAnimationFrame(() => { const cv = $(`dv-cv`), box = cv && cv.parentElement; if (!cv) return; const rec = Object.assign({}, sim.ecgNow), dd = exBuildEcg(rec); rec.meas = dd.meas; exDrawEcg(cv, rec, dd, Math.max(600, box.clientWidth - 16)); });
+        return;
+      }
       const show = !!d && (sim.stage === `run` || sim.stage === `pause`) && sim.docOn !== `exam`;
       const key = show ? `${sim.scenarioId}|${sim.doc}|${d.img ? d.img.length : 0}` : ``;
       if (el.dataset.k === key) return;
@@ -6192,7 +6206,7 @@
       sim.artifacts = { cpr: false, motion: false, weak: false };
       sim.nibpStart = nibpStartOf(prep.nibp);
       rcpCycleAt = 0; cueOpen = false;
-      sim.actCnt = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
+      sim.actCnt = {}; sim.cbAuto = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
       sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.pos = ``; sim.dial = dialGuess(sc); sim.cprRelays = 0; sim.cprRelayAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
       if (RAW_SCN[sc.id]) shareScenario(sc.id);
       prep.dsaOk = ``;
@@ -6237,7 +6251,7 @@
       events = []; debrief = deep(DEBRIEF_DEFAULT);
       sim.running = false; sim.startedAt = 0; sim.endedAt = 0; sim.stepIdx = -1; sim.sessionId = ``;
       sim.stage = `prep`; sim.pauseTotal = 0; sim.pauseAt = 0; sim.cuffSide = null; sim.sameArm = false;
-      sim.actCnt = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
+      sim.actCnt = {}; sim.cbAuto = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
       sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.pos = ``; sim.dsaAt = 0; sim.dsaN = 0;
       sim.artifacts = { cpr: false, motion: false, weak: false };
       selectScenario(sim.scenarioId, true);
@@ -6287,7 +6301,7 @@
       sim.t = stepTargets(st);
       if (!(RHYTHMS[st.rhythm] || {}).pulse) { sim.artifacts.motion = false; sim.artifacts.weak = false; }   // v20 : en arrêt, plus d'agitation ni de signal faible
       sim.transition = st.trans != null ? st.trans : 15;
-      if (RHYTHMS[st.rhythm] && RHYTHMS[st.rhythm].pulse && sim.artifacts.cpr) sim.artifacts.cpr = false;
+      if (RHYTHMS[st.rhythm] && RHYTHMS[st.rhythm].pulse && sim.artifacts.cpr && !(st.rosc || /RACS/i.test(st.label || ``))) sim.artifacts.cpr = false;   // v25.7 : au RACS, le massage continue jusqu'à ce que le formateur décoche 🤲 RCP
       const tj = st.silence ? stepIdxById(sc, st.silence) : -1;
       sim.trap = tj >= 0 ? { to: st.silence, label: sc.steps[tj].label, auto: true } : null;
       if (st.rosc && sim.running) sim.transition = Math.max(sim.transition, 45);          // v12 : RACS progressif
@@ -6502,7 +6516,7 @@
         vt: { rhythm: `vt`, hr: 185, sys: 0, dia: 0, rr: 0, respPattern: `agonal`, label: `TV sans pouls` }
       };
       if (kind === `rosc`) {
-        sim.artifacts.cpr = false; sim.dsaAt = 0;
+        sim.dsaAt = 0;   // v25.7 : le massage n'est pas arrêté par le RACS
         const idx = sc.steps.findIndex((s) => s.rosc || /RACS/i.test(s.label));
         if (idx >= 0) { applyStep(idx); return; }
         Object.assign(T, { rhythm: `sinus`, hr: 104, sys: 98, dia: 58, rr: 16, spo2: 92, respPattern: `normal`, ectopy: `none` });
@@ -6586,9 +6600,16 @@
       saveRemote(); renderRows();
       const sc = scenarioById(sim.scenarioId), docs = (sc.documents || []).map((d, i) => [d, i]).filter(([d]) => /ECG/i.test(d.name) && d.img);
       const ex = examOn();
-      if (docs.length) openSheet(`ecg12`, shHead(`📋 ECG 12 dérivations`, ex ? `Afficher sur le poste examens (connecté) :` : `Afficher le tracé sur la tablette ?`) + `<div class="doc-list">${docs.map(([d, i]) => `<button type="button" class="btn" onclick="showDoc(${i})"><b>${esc(d.name)}</b><small>${esc(d.when || ``)}</small></button>`).join(``)}${ex ? `<button type="button" class="btn" onclick="closeSheet();pushExamEcg()"><b>Tracé dessiné par le poste</b><small>d'après le rythme de la phase en cours</small></button>` : ``}</div><button type="button" class="btn" onclick="closeSheet()">Plus tard</button>`);
-      else if (ex) pushExamEcg();
-      else toast(`ECG 12 dérivations noté`);
+      const T = sim.t || {}, rl = (RHYTHMS[T.rhythm] || {}).label || T.rhythm || ``;
+      openSheet(`ecg12`, shHead(`📋 ECG 12 dérivations`, ex ? `Afficher sur le poste examens (connecté) :` : `Afficher sur la tablette :`) + `<div class="doc-list"><button type="button" class="btn pri" onclick="closeSheet();${ex ? `pushExamEcg()` : `showEcgNow()`}"><b>Tracé du moment</b><small>dessiné d'après l'état actuel du patient : ${esc(rl)}, FC ${Math.round(+T.hr || 0)}</small></button>${docs.map(([d, i]) => `<button type="button" class="btn" onclick="showDoc(${i})"><b>${esc(d.name)}</b><small>ECG réel, image fixe${d.when ? ` · ${esc(d.when)}` : ``}</small></button>`).join(``)}</div>${sim.doc === -2 ? `<button type="button" class="btn" onclick="showDoc(-1)">Masquer le tracé</button>` : ``}<button type="button" class="btn" onclick="closeSheet()">Plus tard</button>`);
+    }
+    /* v25.7 : ECG 12 dérivations dessiné d'après l'état du patient à cet instant (comme le scope), affiché sur la tablette */
+    function showEcgNow() {
+      const T = sim.t || {};
+      sim.ecgNow = { id: uid(), ts: Date.now(), step: sim.stepIdx, rh: T.rhythm || `sinus`, hr: Math.round(+T.hr || 0), ect: T.ectopy || `none`, seed: (Math.random() * 2 ** 31) | 0, bed: (sim.patient || {}).bed || ``, name: (sim.patient || {}).name || `` };
+      sim.doc = -2; sim.docOn = `mon`; sim.docAt = Date.now(); pushSim();
+      remEvent(`action`, `📄 ECG du moment affiché sur la tablette (${(RHYTHMS[sim.ecgNow.rh] || {}).label || sim.ecgNow.rh}, FC ${sim.ecgNow.hr})`);
+      renderActs();
     }
     function pushExamEcg() { publishSyncMessage({ type: `EXAM_PUSH`, kind: `ecg`, sid: sim.sessionId }); toast(`📋 Tracé envoyé au poste examens`); }
     function startRcp(label) {
@@ -6679,14 +6700,16 @@
     }
     function anShock() { deliverShock(`après analyse DSA`); an.shock = `done`; setSheet(anHtml()); }
     function anNoShock() { an.shock = `none`; remEvent(`action`, `DSA : choc non indiqué`); setSheet(anHtml()); }
-    function anResume() { closeSheet(); startRcp(`Reprise du massage cardiaque`); }
+    function anResume() { closeSheet(); if (!sim.artifacts.cpr) startRcp(`Reprise du massage cardiaque`); }
+    /* v25.7 : après un choc, les apprenants reprennent le massage d'office (même en cas de RACS), jusqu'à ce que le formateur décoche 🤲 RCP */
+    function cprAfterShock() { if (sim.running && !sim.artifacts.cpr) startRcp(`Reprise du massage aussitôt après le choc`); }
     function deliverShock(src) {
       /* v12 : le choc compte pour l'action « Choc … » du scénario (passage de phase, condition) */
       const st = scenarioById(sim.scenarioId).steps[sim.stepIdx];
       const j = st ? (st.actions || []).findIndex((a) => a.kind !== `call` && /choc/i.test(a.label)) : -1;
       tickTxt(/\bchoc/i);
       if (j >= 0) pressAction(j);
-      else { sendCmd(`SHOCK`, null, true); remEvent(`action`, `⚡ Choc électrique délivré${src ? ` (${src})` : ``}`); autoTick(/_choc$/); }
+      else { sendCmd(`SHOCK`, null, true); remEvent(`action`, `⚡ Choc électrique délivré${src ? ` (${src})` : ``}`); autoTick(/_choc$/); cprAfterShock(); }
       toast(`⚡ Choc envoyé au scope`);
     }
     function doShock() {
@@ -6695,7 +6718,7 @@
         `<div class="g2"><button type="button" class="btn grn big" onclick="goRosc()">RACS</button><button type="button" class="btn big" onclick="anResume()">Pas de RACS → reprise RCP</button></div>
          <button type="button" class="btn" onclick="closeSheet()">Fermer</button>`);
     }
-    function goRosc() { closeSheet(); quick(`rosc`); renderRows(); toast(`RACS envoyé au scope`); }
+    function goRosc() { closeSheet(); quick(`rosc`); renderRows(); toast(sim.artifacts.cpr ? `RACS envoyé au scope — massage toujours en cours : décochez 🤲 RCP quand les apprenants s'arrêtent` : `RACS envoyé au scope`); }
 
     const DRUGS = [
       [`Adrénaline 1 mg IV`, /_adre$/], [`Amiodarone 300 mg IV`, null], [`Gluconate de calcium 10 %`, /_ca$/], [`Insuline + G10 %`, /_insuline$/],
@@ -7629,7 +7652,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.6.1`;
+    const APP_VER = `v25.7`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
@@ -8773,6 +8796,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     function requestCallback(ctId, step, auto) {
       const ct = phoneContacts().find((x) => x.id === ctId); if (!ct) return;
       const C = callCfg(), st = step == null ? sim.stepIdx : step;
+      { const cfg = phaseCall(ctId, st); if (cfg && cfg.cb && cfg.cb.to) cbGo({ to: cfg.cb.to, name: ct.name }); }   // v25.7 : le rappel fait passer à la phase prévue
       if (C.mode === `ia`) { const cid = uid(); pub({ type: `CALL_CB`, cid, contact: ctBrief(ct), mode: `ia`, step: st, sid: sim.sessionId }); toast(`📞 ${ct.name} rappelle les apprenants (IA)`); }
       else if (C.mode === `remote`) dialCallback(ctId, st);
       else if (C.mode === `doctor`) { publishSyncMessage({ type: `CALL_CB_DUE`, contact: ctBrief(ct), step: st }); remEvent(`call`, `📞 Rappel de ${ct.name} demandé au poste médecin${auto ? ` (programmé)` : ``}`); toast(`Le poste médecin est prévenu : il rappelle les apprenants`); }
@@ -8785,6 +8809,34 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const due = cbPend.filter((p) => Date.now() >= p.at);
       if (due.length) { cbPend = cbPend.filter((p) => !due.includes(p)); due.forEach((p) => requestCallback(p.who, p.step, true)); renderActs(); }
       else document.querySelectorAll(`[data-cbcd]`).forEach((el) => { const p = cbPend.find((x) => x.id === el.dataset.cbcd); if (p) el.textContent = fmtDur(p.at - Date.now()); });
+    }
+    /* v25.7 : un rappel peut faire passer à la phase prévue (ex. : « Rappel du néphrologue ») au moment où il sonne */
+    function cbGo(p) {
+      if (!p || !p.to || !sim.running) return;
+      const sc = scenarioById(sim.scenarioId), idx = stepIdxById(sc, p.to);
+      if (idx >= 0 && idx !== sim.stepIdx) goStep(idx, `📞 Rappel de ${p.name}`);
+    }
+    /* v25.7 : fin d'un rappel décroché : coche l'action « ☎ » de la phase en cours (ex. : rappel du néphrologue → arrêt cardiaque) */
+    function cbDone(c) {
+      if (!sim.running || !c.contact) return;
+      const st = scenarioById(sim.scenarioId).steps[sim.stepIdx];
+      const j = st ? (st.actions || []).findIndex((a) => a.kind === `call` && a.who === c.contact.id) : -1;
+      if (j >= 0) pressAction(j, true);
+    }
+    /* v25.7 : rappel automatique quand les actions prévues sont faites (ex. : insuline + salbutamol → le néphrologue rappelle 30 s après) */
+    function cbAfterCheck(sc, st) {
+      if (!sim.running || !st) return;
+      sim.cbAuto = sim.cbAuto || {};
+      (st.calls || []).forEach((c) => {
+        const cb = c.cb; if (!cb || !cb.on || !(cb.after || []).length) return;
+        const key = `${sim.stepIdx}|${c.who}`; if (sim.cbAuto[key]) return;
+        if (!cb.after.every((l) => (sim.actCnt[actKey(sim.stepIdx, l)] || 0) >= 1)) return;
+        sim.cbAuto[key] = 1;
+        const ct = (sc.contacts || []).find((x) => x.id === c.who), d = +cb.afterDelay || 30;
+        cbPend.push({ id: uid(), who: c.who, name: ct ? ct.name : `médecin`, step: sim.stepIdx, to: cb.to || ``, at: Date.now() + d * 1000 });
+        remEvent(`system`, `📞 ${cb.after.join(` + `)} faits : rappel de ${ct ? ct.name : `médecin`} dans ${fmtDur(d * 1000)}`);
+        toast(`📞 Rappel de ${ct ? ct.name : `médecin`} dans ${d} s (Maintenant / Annuler sur la télécommande)`);
+      });
     }
     function cbNow(id) { const p = cbPend.find((x) => x.id === id); if (!p) return; cbPend = cbPend.filter((x) => x !== p); requestCallback(p.who, p.step); renderActs(); }
     function cbCancel(id) { const p = cbPend.find((x) => x.id === id); if (!p) return; cbPend = cbPend.filter((x) => x !== p); remEvent(`system`, `Rappel programmé annulé (${p.name})`); renderActs(); }
@@ -8891,7 +8943,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
         if (c.live && m.by !== `ia`) return;
         c.live = Date.now();
         if (m.by === `ia`) { c.ia = true; c.mode = `ia`; }
-        if (LOG && !c.cb && !m.cb) callDuring(c);
+        if (LOG) callDuring(c);   // v25.7 : aussi pendant un rappel (ex. : arrêt pendant le rappel du néphrologue)
         if (LOG) remEvent(`call`, m.cb ? `Rappel décroché par les apprenants${c.ring ? ` après ${fmtDur(c.live - c.ring)}` : ``}` : `Appel décroché ${m.by === `ia` ? `par l'IA` : m.who === `doctor` ? `sur le poste médecin` : `sur la télécommande`}${c.ring ? ` après ${fmtDur(c.live - c.ring)}` : ``}`);
         if (call && call.cid === m.cid && call.state === `ringing` && m.by !== senderId) { stopTone(); call = null; }
       } else if (m.type === `CALL_STAGE`) {
@@ -8920,6 +8972,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
           remEvent(`call`, `Fin ${c.cb ? `du rappel` : `d'appel`} — ${why}${dur ? ` · durée ${m.why === `tel` ? `≈ ` : ``}${fmtDur(dur)}` : ``}`, tr ? { detail: tr } : null);
           if (tr && !c.cb) saedAuto(c);
           if (c.live && !c.cb && c.contact) callDone(c);
+          else if (c.live && c.cb && c.contact) cbDone(c);
         }
       }
       renderCallUi();
@@ -8933,7 +8986,8 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const idx = stepIdxById(sc, a.to); if (idx < 0) return;
       const d = +a.delay || 20;
       pendGo = { idx, at: Date.now() + d * 1000, label: `${a.label} (pendant l'appel)` };
-      toast(`☎ ${a.label} : ${sc.steps[idx].label} dans ${d} s`);
+      if (+a.slowHr > 0) { sim.t.hr = +a.slowHr; sim.transition = Math.max(5, d - 5); pushSim(); remEvent(`step`, `Pendant l'appel : la FC ralentit vers ${a.slowHr} /min`); }
+      toast(`☎ ${a.label} : ${+a.slowHr > 0 ? `la FC ralentit, puis ` : ``}${sc.steps[idx].label} dans ${d} s`);
       renderActs();
     }
     /* Fin d'un appel des apprenants : coche l'action « ☎ » de la phase et programme le rappel éventuel */
@@ -8945,7 +8999,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       tickTxt(isSamuCt(fullCt(c.contact)) ? /alerte|appel.*(\b15\b|samu)/i : /appel.*(m[ée]decin|n[ée]phro)|alerte/i);
       const cfg = phaseCall(c.contact.id, c.cfgStep);
       if (cfg && cfg.cb && cfg.cb.on && Number(cfg.cb.delay) > 0) {
-        const p = { id: uid(), who: c.contact.id, name: c.contact.name, step: c.cfgStep, at: Date.now() + Number(cfg.cb.delay) * 1000 };
+        const p = { id: uid(), who: c.contact.id, name: c.contact.name, step: c.cfgStep, to: cfg.cb.to || ``, at: Date.now() + Number(cfg.cb.delay) * 1000 };
         cbPend.push(p);
         remEvent(`system`, `📞 Rappel de ${c.contact.name} programmé dans ${fmtDur(Number(cfg.cb.delay) * 1000)}`);
         renderActs();
@@ -9168,7 +9222,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
         }
         leads[ld] = arr;
       });
-      return { FS, N, leads, meas: exMeas(rec, beats) };
+      return { FS, N, leads, beats, meas: exMeas(rec, beats) };
     }
     function exMeas(rec, beats) {
       const R = RHYTHMS[rec.rh] || RHYTHMS.sinus, p = rhythmParams(rec.rh);
@@ -9514,10 +9568,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     function exDocHide() { EXM.docHide = `${sim.docAt || 0}|${sim.doc}`; exRenderKey = ``; exRender(true); }
     function exFocus(k) { if (EXM.focus === k) return; EXM.focus = k; exSave(); exRenderKey = ``; exRender(true); }
     /* Gros bouton bien visible pour allumer / éteindre chaque appareil */
-    function exOnOff(k) {
-      const on = !!EXM.pw[k], nm = k === `ecg` ? `l'ECG` : `l'EDAN i15`;
-      return `<button type="button" class="ex-onoff ${on ? `on` : ``}" onclick="event.stopPropagation();exPower('${k}')">⏻ ${on ? `Éteindre` : `Allumer`} ${nm}</button>`;
-    }
+    function exOnOff() { return ``; }   // v25.7 : marche / arrêt par le bouton rond de l'appareil
     function exHomeView() {
       if (exWide()) {
         const f = EXM.focus === `ist` ? `ist` : `ecg`, o = f === `ecg` ? `ist` : `ecg`;
@@ -9736,11 +9787,59 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
         const E = exExpect({ rh: g.rh, hr: g.hr, ect: g.ect, seed: 1 });
         const ph = g.from === g.to ? `P${g.from + 1}` : `P${g.from + 1}–P${g.to + 1}`;
         const lbl = (RHYTHMS[g.rh] || {}).label || g.rh;
-        return `<div class="ecg-st"><div><b>${ph} · ${esc(st[g.from].label || ``)}</b><span>${esc(lbl)} · FC ${g.hr}${g.hr2 !== g.hr ? `→${g.hr2}` : ``}</span></div><p>${esc(EX_RH_TXT[g.rh] || ``)}</p><small>À repérer : ${[...E.ok].map((x) => esc((EX_FIND[x] || [x])[0])).join(` · `)}</small></div>`;
+        return `<div class="ecg-st"><div><b>${ph} · ${esc(st[g.from].label || ``)}</b><span>${esc(lbl)} · FC ${g.hr}${g.hr2 !== g.hr ? `→${g.hr2}` : ``}</span></div><p>${esc(EX_RH_TXT[g.rh] || ``)}</p><div class="ecg-ann-box"><canvas class="ecg-ann" data-rh="${esc(g.rh)}" data-hr="${+g.hr || 0}" data-ect="${esc(g.ect)}"></canvas></div><small>À repérer : ${[...E.ok].map((x) => esc((EX_FIND[x] || [x])[0])).join(` · `)}</small></div>`;
       }).join(``);
       const evo = G.length > 1 ? `<div class="ecg-evo"><b>Évolution :</b> ${G.map((g) => esc(((RHYTHMS[g.rh] || {}).label || g.rh).split(` — `)[0])).join(` → `)}</div>` : ``;
       const made = (done || []).length ? `<div class="ecg-evo"><b>ECG faits par l'équipe :</b> ${done.map((d) => esc(d)).join(` · `)}</div>` : ``;
+      requestAnimationFrame(() => paintEcgAnn());
       return evo + rows + made;
+    }
+    /* v25.7 : débriefing — tracé annoté : ce qu'il faut voir, montré sur l'ECG (DII et une dérivation précordiale) */
+    function paintEcgAnn() {
+      document.querySelectorAll(`canvas.ecg-ann:not([data-done])`).forEach((cv) => {
+        const w = Math.min(760, (cv.parentElement.clientWidth || 0) - 2); if (w < 120) return;
+        cv.dataset.done = 1;
+        try { exDrawAnnot(cv, { rh: cv.dataset.rh, hr: +cv.dataset.hr, ect: cv.dataset.ect, seed: 4242 }, w); } catch (e) { console.log(e); }
+      });
+    }
+    function exDrawAnnot(cv, rec, cssW) {
+      const D = exBuildEcg(rec); rec.meas = D.meas;
+      const E = exExpect(rec), ok = E.ok, M = D.meas, R = RHYTHMS[rec.rh] || RHYTHMS.sinus, p = rhythmParams(rec.rh);
+      const W = 135, rowH = 40, H = rowH * 2 + 2, k = cssW / W, dpr = window.devicePixelRatio || 1;
+      cv.style.width = cssW + `px`; cv.style.height = H * k + `px`; cv.width = Math.round(cssW * dpr); cv.height = Math.round(H * k * dpr);
+      const g = cv.getContext(`2d`); g.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+      g.fillStyle = `#fff6f4`; g.fillRect(0, 0, W, H);
+      g.strokeStyle = `#f6cfc8`; g.lineWidth = 0.08; g.beginPath(); for (let x = 0; x <= W; x++) { g.moveTo(x, 0); g.lineTo(x, H); } for (let y = 0; y <= H; y++) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke();
+      g.strokeStyle = `#e79a8f`; g.lineWidth = 0.18; g.beginPath(); for (let x = 0; x <= W; x += 5) { g.moveTo(x, 0); g.lineTo(x, H); } for (let y = 0; y <= H; y += 5) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke();
+      const T0 = 0.6, X = (t) => 5 + (t - T0) * 25, FS = D.FS;
+      const vLead = ok.has(`stup`) ? `III` : ok.has(`mirror`) ? `aVL` : `V3`;
+      const rows = [[`II`, rowH * 0.62], [vLead, rowH + rowH * 0.62]];
+      rows.forEach(([ld, yb]) => {
+        const a = D.leads[ld]; g.strokeStyle = `#1b1b1b`; g.lineWidth = 0.32; g.beginPath();
+        for (let i = Math.floor(T0 * FS); i < Math.min(D.N, Math.floor((T0 + 5.1) * FS)); i++) { const x = X(i / FS), y = clamp(yb - a[i] * 10, 1, H - 1); if (i === Math.floor(T0 * FS)) g.moveTo(x, y); else g.lineTo(x, y); }
+        g.stroke(); g.fillStyle = `#1b1b1b`; g.font = `bold 3.4px Arial`; g.fillText(ld === `II` ? `DII` : ld, 1.2, yb - rowH * 0.42);
+      });
+      const C = `#c2185b`; g.strokeStyle = C; g.fillStyle = C; g.lineWidth = 0.4; g.font = `bold 3.1px Arial`;
+      const label = (txt, x, y) => { const w = g.measureText(txt).width; x = clamp(x, 1, W - w - 1); g.fillStyle = `rgba(255,255,255,.85)`; g.fillRect(x - 0.6, y - 3, w + 1.2, 3.9); g.fillStyle = C; g.fillText(txt, x, y); };
+      const brk = (x1, x2, y, txt, up) => { g.beginPath(); g.moveTo(x1, y + (up ? 1.2 : -1.2)); g.lineTo(x1, y); g.lineTo(x2, y); g.lineTo(x2, y + (up ? 1.2 : -1.2)); g.stroke(); label(txt, Math.min(x1, x2), up ? y - 1.2 : y + 4); };
+      const ring = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.stroke(); };
+      if (R.mode === `vf`) { label(`FV : ondulations anarchiques, aucun QRS reconnaissable → choc`, 8, 5); return; }
+      if (R.mode === `asys` || !D.beats.length) { label(`Asystolie : tracé plat, aucune activité → RCP, vérifier électrodes et gain`, 8, rowH * 0.62 - 4); return; }
+      const main = D.beats.filter((b) => !b.pvc && b.t0 >= T0 + 0.2 && b.t0 < T0 + 4.2);
+      const b = main[0], b2 = main[1]; if (!b) return;
+      const qOn = b.t0 + 0.01 + p.pr, qOff = qOn + p.qrsd, rPk = qOn + 0.42 * p.qrsd, tPk = qOn + exQt(p, b.rr) - 2 * p.tSig;
+      const y2 = rows[0][1], y5 = rows[1][1], vAt = (ld, t) => D.leads[ld][clamp(Math.round(t * FS), 0, D.N - 1)];
+      if (ok.has(`sine`)) label(`Aspect sinusoïdal : QRS et T fusionnés, l'arrêt est imminent`, 8, rowH + 4.5);
+      if (ok.has(`pflat`) || ok.has(`af`)) { g.setLineDash([0.8, 0.8]); ring(X(b.t0 + 0.06), y2, 2.6, 2.6); g.setLineDash([]); label(ok.has(`af`) ? `pas d'onde P` : `P aplatie / absente`, X(b.t0 + 0.06) - 6, y2 + 7); }
+      else if (ok.has(`sinus`) || ok.has(`normal`)) { ring(X(b.t0 + 0.06), y2 - vAt(`II`, b.t0 + 0.06) * 10, 2, 2.2); label(`onde P`, X(b.t0 + 0.06) - 3, y2 + 7); }
+      if (ok.has(`prlong`) && M.pr) brk(X(b.t0 + 0.01), X(qOn), y2 + 10, `PR ${M.pr} ms`, false);
+      if (ok.has(`qrswide`) && M.qrs) brk(X(qOn), X(qOff), y2 - 13, `QRS ${M.qrs} ms (≥ 120 : large)`, true);
+      if ((ok.has(`brady`) || ok.has(`tachy`)) && b2) { const x1 = X(b.t0 + 0.01 + p.pr + 0.42 * p.qrsd), x2 = X(b2.t0 + 0.01 + p.pr + 0.42 * p.qrsd), y = 3.5; g.beginPath(); g.moveTo(x1, y + 2); g.lineTo(x1, y); g.lineTo(x2, y); g.lineTo(x2, y + 2); g.stroke(); label(`RR ${(b2.t0 - b.t0).toFixed(2).replace(`.`, `,`)} s → FC ${M.hr} /min${ok.has(`brady`) ? ` (bradycardie)` : ` (tachycardie)`}`, (x1 + x2) / 2 - 18, y - 0.3); }
+      if (ok.has(`tpeak`) || ok.has(`thyper`)) { const yT = y5 - vAt(vLead, tPk) * 10; ring(X(tPk), yT + 2.5, 2.6, 4.2); label(ok.has(`tpeak`) ? `T amples, pointues, symétriques` : `T géantes « hyperaiguës »`, X(tPk) + 3.5, yT + 1); }
+      if (ok.has(`stup`) || ok.has(`mirror`)) { const xs = X(qOff + 0.04), ys = y5 - vAt(vLead, qOff + 0.04) * 10; g.beginPath(); g.moveTo(xs - 2, y5); g.lineTo(xs + 6, y5); g.stroke(); g.beginPath(); g.moveTo(xs, y5); g.lineTo(xs, ys); g.stroke(); label(ok.has(`stup`) ? `sus-décalage du ST (ligne de base en trait)` : `sous-décalage en miroir`, xs + 7, Math.min(y5, ys) - 1); }
+      if (ok.has(`pvc`)) { const pv = D.beats.find((x) => x.pvc && x.t0 > T0 && x.t0 < T0 + 4.8); if (pv) { const xp = X(pv.t0 + 0.01 + pv.p.pr + 0.05); ring(xp, y2 - 2, 3, 6); label(`extrasystole (large, prématurée)`, xp + 3.5, y2 - 8); } }
+      if (ok.has(`bav3`)) label(`P régulières, QRS à leur rythme : aucun lien`, 8, y2 + 12);
+      if (ok.has(`lvh`)) label(`grands QRS, ST-T de surcharge`, X(tPk) + 3, y5 - 8);
     }
     /* Médecin d'astreinte du scénario (choisi au briefing sur la télécommande) */
     function exDoctor() {
