@@ -1654,12 +1654,12 @@ function exportScenario(sc) {
     st.o2 = st.o2 === `` || st.o2 == null ? `` : Number(st.o2) || 0;
     st.actions = (st.actions || []).filter((a) => String(a.label).trim()).map((a) => {
       const o = { label: String(a.label).trim(), times: Math.max(1, Number(a.times) || 1), to: a.to || ``, delay: Number(a.delay) || 0 };
-      if (a.kind === `call`) return Object.assign(o, { kind: `call`, who: a.who });
+      if (a.kind === `call`) return Object.assign(o, { kind: `call`, who: a.who }, a.during ? { during: true } : {}, Number(a.slowHr) > 0 ? { slowHr: Number(a.slowHr) } : {});
       if (o.to && clean(a.needs).length) o.needs = clean(a.needs);
       const set = effOf(a);
       return Object.keys(set).length ? Object.assign(o, { set, setTrans: a.setTrans == null ? 60 : Number(a.setTrans) || 0 }) : o;
     });
-    st.calls = (st.calls || []).filter((c) => st.actions.some((a) => a.kind === `call` && a.who === c.who)).map((c) => ({ who: c.who, hear: clean(c.hear), ask: clean(c.ask), answer: String(c.answer || ``).trim(), presc: clean(c.presc), avoid: String(c.avoid || ``).trim(), cb: { on: !!(c.cb && c.cb.on), delay: Number(c.cb && c.cb.delay) || 0, ask: clean(c.cb && c.cb.ask), note: String((c.cb && c.cb.note) || ``).trim() } }));
+    st.calls = (st.calls || []).filter((c) => st.actions.some((a) => a.kind === `call` && a.who === c.who)).map((c) => ({ who: c.who, hear: clean(c.hear), ask: clean(c.ask), answer: String(c.answer || ``).trim(), presc: clean(c.presc), avoid: String(c.avoid || ``).trim(), cb: Object.assign({ on: !!(c.cb && c.cb.on), delay: Number(c.cb && c.cb.delay) || 0, ask: clean(c.cb && c.cb.ask), note: String((c.cb && c.cb.note) || ``).trim() }, c.cb && c.cb.to ? { to: c.cb.to } : {}, c.cb && clean(c.cb.after).length ? { after: clean(c.cb.after), afterDelay: Number(c.cb.afterDelay) || 30 } : {}) }));
     st.next = (st.next || []).filter((n) => n.to).map((n) => ({ label: String(n.label).trim() || `Phase suivante`, to: n.to }));
     [`hr`, `spo2`, `rr`, `sys`, `dia`, `temp`, `trans`].forEach((k) => { st[k] = Number(st[k]) || 0; });
   });
