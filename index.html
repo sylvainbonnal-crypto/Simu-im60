@@ -1002,7 +1002,17 @@
     .ex-doc-h b { font-size: 16px; } .ex-doc-h button { width: 44px; height: 40px; border-radius: 10px; border: 1px solid #4d6273; background: #314454; color: #fff; font-size: 18px; cursor: pointer; }
     .ex-doc-b { flex: 1; overflow: auto; background: #fff; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
     .ex-doc-b img { display: block; width: 100%; min-width: 900px; height: auto; }
-    .ex-split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .ex-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 30%); gap: 18px; align-items: start; }
+    .ex-col.mini { position: sticky; top: 64px; }
+    .ex-mini-dev { cursor: zoom-in; } .ex-mini-dev > * { pointer-events: none; }
+    .ex-swap { min-height: 48px; border-radius: 12px; border: 2px solid #243240; background: #fff; font: 700 15px var(--font-ui); color: #17212a; cursor: pointer; }
+    .ex-mini-st { text-align: center; font-weight: 700; color: #2f7fc0; }
+    .ex-onoff { align-self: flex-start; min-height: 50px; padding: 6px 18px; border-radius: 12px; border: 2px solid #2f9b4a; background: #2f9b4a; color: #fff; font: 800 16px var(--font-ui); cursor: pointer; box-shadow: 0 3px 0 #1f6b35; }
+    .ex-onoff.on { background: #fff; color: #8b2418; border-color: #d0574a; box-shadow: 0 3px 0 #b9463b; }
+    .ex-col.mini .ex-onoff { align-self: stretch; }
+    .ex-col.mini .se-row, .ex-col.mini .se-keys { grid-template-columns: 16% 1fr; } .ex-col.mini .se-id, .ex-col.mini .se-ld, .ex-col.mini .se-side { display: none; } .ex-col.mini .se-mid { grid-template-columns: 1fr; } .ex-col.mini .se-key { min-width: 80px; min-height: 40px; } .ex-col.mini .i15-kb button { min-height: 22px; font-size: 11px !important; } .ex-col.mini .se301, .ex-col.mini .i15 { overflow: hidden; }
+    .ecg-st { padding: 8px 0; border-top: 1px solid rgba(127,127,127,.25); } .ecg-st div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; } .ecg-st span { opacity: .8; font-size: 13px; }
+    .ecg-st p { margin: 4px 0; } .ecg-st small { opacity: .85; } .ecg-evo { margin: 4px 0 6px; }
     @media (min-width: 900px) { #view-exam .ex-main { max-width: none; padding: 12px 18px 24px; } .se-lcd { font-size: 12px; } .se-id { font-size: 11px; } .se-ld i { font-size: 10px !important; line-height: 14px !important; } .se-side span { font-size: 10px; } .se-key { min-width: 120px; min-height: 52px; font-size: 13px; } .i15-bezel { margin: 0 7%; } .i15-lcd { font-size: 14px; } .i15-tiles button { font-size: 14px; } .i15-tiles i { font-size: 24px; } .i15-top { height: 78px; } }
     .ex-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .ex-pw { margin-left: auto; width: 44px; height: 40px; border-radius: 50%; border: 2px solid #5d7486; background: #1d2832; color: #8aa0b0; font-size: 20px; cursor: pointer; }
@@ -1554,6 +1564,7 @@
       <div class="card"><h2>Bilan de la séance</h2><div id="db-summary"></div><div id="db-stats" class="stats"></div></div>
       <div class="card"><h2>Monitorage</h2><div class="muted">Allumage du scope, puis heure de chaque pose (validée dans l'onglet Simulation).</div><div id="db-monit"></div></div>
       <div class="card"><h2>Délais clés</h2><div id="db-delays"></div></div>
+      <div class="card"><h2>L'ECG du cas : ce qu'il faut voir</h2><div id="db-ecg"></div></div>
       <div class="card"><h2>Appels (médecin, SAMU)</h2><div class="muted">Qui a été appelé, quand, durée, grille SAED automatique. Touchez une ligne pour lire la transcription (formateur seulement).</div><div id="db-calls"></div></div>
       <div class="card"><h2>Tensions mesurées</h2><div id="db-nibp"></div></div>
     </div>
@@ -7226,6 +7237,7 @@
           [`${s.nibpN}`, `PNI (${s.nibpOk} réussies)`], [`${s.alarmN}`, `Alarmes (${s.alarmHigh} hautes)`], [`${s.pauses}`, `Pauses`]
         ].map(([b, l]) => `<div class="stat"><b>${b}</b><span>${l}</span></div>`).join(``);
         $(`db-monit`).innerHTML = monitTableHtml();
+        const dE = $(`db-ecg`); if (dE) dE.innerHTML = ecgStoryHtml(s.sc, events.filter((e) => /^📋 ECG 12 dérivations/.test(e.text)).map((e) => `${tPlus(e.ts)}${e.detail ? ` (${e.detail.split(` · `)[0].split(` — `)[0]})` : ``}`));
         const rows = delayRows();
         const doneRows = rows.filter((r) => r.ev), miss = rows.filter((r) => !r.ev);
         $(`db-delays`).innerHTML = (doneRows.length ? `<table class="ptable"><tr><th>Repère</th><th>T+</th><th>Dans l'étape</th></tr>${doneRows.map((r) => `<tr><td>${esc(r.label)}</td><td class="num">${tPlus(r.ev.ts)}</td><td class="num">${stepTxt(r)}</td></tr>`).join(``)}</table>` : `<div class="muted">Aucun repère horodaté pour l'instant.</div>`) +
@@ -7500,7 +7512,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.5`;
+    const APP_VER = `v25.6`;
     function nextSimPrep() { if (toPrepStage()) { showTab(`prep`); toast(`Tablette : briefing formateurs`); } else toast(`Simulation en cours : terminez-la d'abord (☰ › Séance)`); }
     function showTab(t) {
       curTab = t;
@@ -9214,12 +9226,17 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       const O = EX_IST[sc.id] || {};
       const Mt = EX_MET[sc.id] || {};
       Object.assign(v, O._ || {}, O[st.id] || {}, Mt._ || {}, Mt[st.id] || {}, st.istat || {});
-      if (v.po2 == null) { const s = clamp(+T.spo2 || 0, 60, 97.6); v.po2 = s ? 26.8 * Math.pow(s / (100 - s), 1 / 2.7) : 45; }
+      if (!arrest && +T.spo2 > 0) { const sp = clamp(+T.spo2, 60, 99.2); v.po2 = 26.8 * Math.pow(sp / (100 - sp), 1 / 2.7); }
+      else if (v.po2 == null) v.po2 = 45;
       if (type === `kt` || type === `vein`) { v.po2 = Math.min(v.po2, (type === `kt` ? 40 : 35) + jit(3)); v.pco2 += 6; v.hco3 += 1; }
       const o2 = (sim.o2 && +sim.o2.flow) || 0;
       const r = { pco2: +(v.pco2 + jit(0.6)).toFixed(1), po2: Math.round(clamp(v.po2 + jit(1.5), 18, 400)), hco3: +(v.hco3 + jit(0.2)).toFixed(1), k: +(v.k + jit(0.04)).toFixed(1), na: Math.round(v.na + jit(0.8)), cl: Math.round(v.cl + jit(0.8)), ca: +(v.ca + jit(0.015)).toFixed(2), hct: Math.round(v.hct + jit(0.5)), glu: +(v.glu + jit(0.1)).toFixed(1), lac: +Math.max(0.3, v.lac + jit(0.08)).toFixed(1) };
       r.ph = 6.1 + Math.log10(r.hco3 / (0.0307 * r.pco2));
       r.thb = r.hct * 0.34;
+      if (!arrest && +T.spo2 > 0 && type !== `kt` && type !== `vein`) {
+        const sp = clamp(+T.spo2 + jit(0.4), 60, 99.2), p50 = 26.8 * Math.pow(10, 0.48 * (7.4 - r.ph));
+        r.po2 = Math.round(clamp(p50 * Math.pow(sp / (100 - sp), 1 / 2.7), 30, 400));
+      }
       r.so2 = exHill(r.po2, r.ph);
       r.ch = Math.pow(10, 9 - r.ph);
       r.ca74 = r.ca * (1 + 0.53 * (r.ph - 7.4));
@@ -9302,7 +9319,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
 
     /* ---------- Persistance et envois ---------- */
     let exSaveT = null;
-    function exSave() { clearTimeout(exSaveT); exSaveT = setTimeout(() => storeSet(EXM_KEY, { pin: appState.pin, sim, sid: EXM.sid, ecgs: EXM.ecgs, ists: EXM.ists, picks: EXM.picks, ist: EXM.ist, pw: EXM.pw, elec: EXM.elec, leadsOk: EXM.leadsOk, i15: EXM.i15, set: EXM.set, out: EXM.out.slice(-40) }), 300); }
+    function exSave() { clearTimeout(exSaveT); exSaveT = setTimeout(() => storeSet(EXM_KEY, { pin: appState.pin, sim, sid: EXM.sid, ecgs: EXM.ecgs, ists: EXM.ists, picks: EXM.picks, ist: EXM.ist, pw: EXM.pw, elec: EXM.elec, leadsOk: EXM.leadsOk, i15: EXM.i15, focus: EXM.focus, set: EXM.set, out: EXM.out.slice(-40) }), 300); }
     function exLoad() {
       const s = storeGet(EXM_KEY);
       if (!s) return;
@@ -9311,7 +9328,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       Object.assign(EXM, { sid: s.sid || ``, ecgs: s.ecgs || [], ists: s.ists || [], picks: s.picks || [], ist: s.ist || null, out: s.out || [] });
       EXM.set = Object.assign(EXM.set, s.set || {});
       EXM.pw = Object.assign({ ecg: 0, ist: 0 }, s.pw || {}); for (const k of [`ecg`, `ist`]) if (EXM.pw[k] && EXM.pw[k] !== 1) EXM.pw[k] = 1;
-      EXM.elec = s.elec || null; EXM.leadsOk = !!s.leadsOk; EXM.i15 = s.i15 || null;
+      EXM.elec = s.elec || null; EXM.leadsOk = !!s.leadsOk; EXM.i15 = s.i15 || null; EXM.focus = s.focus || `ecg`;
       if (EXM.ist) { EXM.view = `ist`; EXM.curI = (EXM.ists[EXM.ists.length - 1] || {}).id || ``; }
     }
     /* Envoi fiable : chaque message est renvoyé jusqu'à l'accusé de réception de la télécommande */
@@ -9350,7 +9367,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       exDocRender();
       const main = $(`ex-main`);
       const stg = sim.stage || `prep`;
-      const key = [sim.doc, sim.docOn, EXM.docHide, stg, EXM.view, EXM.curE, EXM.curI, exWide(), EXM.pw.ecg, EXM.pw.ist, EXM.elec ? 1 : 0, EXM.elecKo, EXM.leadsOk, EXM.freshE, EXM.ecgs.length, EXM.ists.length, EXM.acq ? EXM.acq.kind : ``, EXM.ist ? EXM.ist.id : ``, EXM.set.fb, sim.sessionId, sim.scenarioId].join(`|`);
+      const key = [sim.doc, sim.docOn, EXM.docHide, stg, EXM.view, EXM.curE, EXM.curI, exWide(), EXM.pw.ecg, EXM.pw.ist, EXM.elec ? 1 : 0, EXM.elecKo, EXM.leadsOk, EXM.freshE, EXM.focus, EXM.ecgs.length, EXM.ists.length, EXM.acq ? EXM.acq.kind : ``, EXM.ist ? EXM.ist.id : ``, EXM.set.fb, sim.sessionId, sim.scenarioId].join(`|`);
       if (!force && key === exRenderKey) return;
       exRenderKey = key;
       if (!sim.sessionId || stg === `prep`) {
@@ -9378,8 +9395,21 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       el.innerHTML = show ? `<div class="ex-doc-h"><b>${esc(d.name)}</b><button type="button" onclick="exDocHide()" aria-label="Réduire">✕</button></div><div class="ex-doc-b">${d.img ? `<img alt="" src="${esc(d.img)}">` : `<div class="ex-empty">${esc(d.name)} : image à ajouter dans l'éditeur</div>`}</div>` : ``;
     }
     function exDocHide() { EXM.docHide = `${sim.docAt || 0}|${sim.doc}`; exRenderKey = ``; exRender(true); }
+    function exFocus(k) { if (EXM.focus === k) return; EXM.focus = k; exSave(); exRenderKey = ``; exRender(true); }
+    /* Gros bouton bien visible pour allumer / éteindre chaque appareil */
+    function exOnOff(k) {
+      const on = !!EXM.pw[k], nm = k === `ecg` ? `l'ECG` : `l'EDAN i15`;
+      return `<button type="button" class="ex-onoff ${on ? `on` : ``}" onclick="event.stopPropagation();exPower('${k}')">⏻ ${on ? `Éteindre` : `Allumer`} ${nm}</button>`;
+    }
     function exHomeView() {
-      if (exWide()) return `<div class="ex-split"><section class="ex-col">${exEcgPanel()}${exEcgResult(true)}</section><section class="ex-col">${exIstPanel()}${exIstResult()}</section></div>`;
+      if (exWide()) {
+        const f = EXM.focus === `ist` ? `ist` : `ecg`, o = f === `ecg` ? `ist` : `ecg`;
+        const nm = { ecg: `l'ECG`, ist: `l'EDAN i15` };
+        const big = `<section class="ex-col">${exOnOff(f)}${f === `ecg` ? exEcgPanel() + exEcgResult(false) : exIstPanel() + exIstResult()}</section>`;
+        const notif = o === `ist` && EXM.ist ? `<span class="ex-mini-st">analyse en cours…</span>` : ``;
+        const mini = `<section class="ex-col mini">${exOnOff(o)}<button type="button" class="ex-swap" onclick="exFocus('${o}')">⤢ Agrandir ${nm[o]}</button><div class="ex-mini-dev" onclick="exFocus('${o}')">${o === `ecg` ? exEcgPanel() : exIstPanel()}</div>${notif}</section>`;
+        return `<div class="ex-split">${big}${mini}</div>`;
+      }
       const lastE = EXM.ecgs[EXM.ecgs.length - 1], lastI = EXM.ists[EXM.ists.length - 1];
       const ist = EXM.ist ? `analyse en cours…` : lastI ? `dernier ticket ${exClockTxt(lastI.ts).slice(-5)}` : `aucun ticket`;
       return `<div class="ex-home">
@@ -9391,7 +9421,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     function exPower(k) {
       toneAudio();
       if (EXM.pw[k]) { if ((k === `ecg` && (EXM.acq || EXM.elec)) || (k === `ist` && EXM.ist)) return; EXM.pw[k] = 0; if (k === `ist`) EXM.i15 = null; exSave(); exRender(true); return; }
-      EXM.pw[k] = Date.now(); exRender(true);
+      EXM.pw[k] = Date.now(); EXM.focus = k; exRenderKey = ``; exRender(true);
       ctBeep([660], 0.08, 0.06);
       setTimeout(() => { if (EXM.pw[k]) { EXM.pw[k] = 1; ctBeep([990], 0.12, 0.07); if (k === `ecg` && !EXM.leadsOk) exElecAsk(); exSave(); exRender(true); } }, 1800);
     }
@@ -9443,11 +9473,12 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
           <div class="ex-help">Touchez une dérivation pour l'agrandir, ou une mesure au-dessus du tracé.</div>
           <button type="button" class="ex-find-btn" onclick="exFindSheet('${rec.id}','')">🔎 Qu'est-ce que vous voyez sur cet ECG ?</button>
           ${exPicksHtml(`ecg`, rec.id)}
+          ${sim.stage === `end` ? `<div class="ex-ans"><b>L'ECG du cas</b>${ecgStoryHtml(scenarioById(sim.scenarioId), EXM.ecgs.map((r) => `${exClockTxt(r.ts).slice(-5)} (P${(r.step || 0) + 1})`))}</div>` : ``}
           ${sim.stage === `end` ? `<div class="ex-ans"><b>À repérer sur ce tracé :</b> ${[...exExpect(rec).ok].map((k) => esc(EX_FIND[k][0])).join(` · `)}</div>` : ``}`;
       } else if (!A && !EXM.ecgs.length) h += `<div class="ex-empty">Aucun tracé pour l'instant.</div>`;
       return h;
     }
-    function exEcgView() { return exEcgPanel() + exEcgResult(false); }
+    function exEcgView() { return exOnOff(`ecg`) + exEcgPanel() + exEcgResult(false); }
     /* L'équipe demande l'ECG : le bouton clignote, la télécommande vibre et le formateur valide la pose des électrodes */
     /* À l'allumage de l'ECG, la télécommande demande si les électrodes sont posées.
        Oui → tracé ; non → « Vérifier électrode … » jusqu'au OK du formateur. */
@@ -9560,6 +9591,40 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       exAddPick(`ecg`, id, k, ok, EX_FIND[k][0], ld ? `ECG, ${ld}` : `ECG`, why);
       const b = document.querySelector(`.ex-opt[onclick*="'${k}'"]`); if (b) b.className = `ex-opt ${exPickCls(`ecg`, id, k)}`;
     }
+    const EX_RH_TXT = {
+      sinus: `Rythme sinusal : pas d'anomalie électrique, le problème est ailleurs.`,
+      lvh: `Hypertrophie ventriculaire gauche : grands QRS et ST-T « de surcharge » en V5-V6, fréquents chez le dialysé hypertendu. Ce n'est pas un infarctus : comparer à un ECG ancien.`,
+      af: `Fibrillation atriale : rythme irrégulier, pas d'onde P.`,
+      bav3: `BAV complet : P et QRS sans lien, échappement lent et large.`,
+      hyperk1: `Premier stade de l'hyperkaliémie : ondes T amples, pointues, symétriques, surtout de V2 à V4.`,
+      hyperk2: `Hyperkaliémie avancée : P aplaties, PR allongé, QRS qui s'élargissent, T pointues. Risque d'arrêt : calcium IV sans attendre.`,
+      hyperk3: `Hyperkaliémie sévère : plus d'onde P, QRS très larges.`,
+      hyperk_sine: `Stade pré-arrêt : QRS et T fusionnent en sinusoïde. L'arrêt est imminent.`,
+      stemi_early: `Début d'infarctus : T géantes « hyperaiguës ». Refaire l'ECG quelques minutes plus tard.`,
+      stemi: `Infarctus inférieur : sus-décalage du ST en DII, DIII, aVF, avec miroir en DI, aVL et V1-V3.`,
+      vt: `Tachycardie ventriculaire sans pouls : QRS larges et rapides, arrêt cardiaque.`,
+      vt_pulse: `Tachycardie ventriculaire avec pouls : QRS larges et rapides.`,
+      pea: `AESP : le scope montre des QRS mais il n'y a pas de pouls. C'est un arrêt cardiaque.`,
+      vf: `Fibrillation ventriculaire : arrêt cardiaque, choc sans délai.`, vf_fine: `Fibrillation ventriculaire à petites mailles : arrêt cardiaque.`,
+      asystole: `Asystolie : arrêt cardiaque, tracé plat.`
+    };
+    /* L'ECG du cas, phase par phase : ce qu'il faut voir et comment il évolue (débriefing) */
+    function ecgStoryHtml(sc, done) {
+      const st = sc.steps || [], G = [];
+      st.forEach((p, i) => {
+        const k = `${p.rhythm}|${p.ectopy || `none`}`, g = G[G.length - 1];
+        if (g && g.k === k) { g.to = i; g.hr2 = p.hr; } else G.push({ k, from: i, to: i, rh: p.rhythm, ect: p.ectopy || `none`, hr: p.hr, hr2: p.hr });
+      });
+      const rows = G.map((g) => {
+        const E = exExpect({ rh: g.rh, hr: g.hr, ect: g.ect, seed: 1 });
+        const ph = g.from === g.to ? `P${g.from + 1}` : `P${g.from + 1}–P${g.to + 1}`;
+        const lbl = (RHYTHMS[g.rh] || {}).label || g.rh;
+        return `<div class="ecg-st"><div><b>${ph} · ${esc(st[g.from].label || ``)}</b><span>${esc(lbl)} · FC ${g.hr}${g.hr2 !== g.hr ? `→${g.hr2}` : ``}</span></div><p>${esc(EX_RH_TXT[g.rh] || ``)}</p><small>À repérer : ${[...E.ok].map((x) => esc((EX_FIND[x] || [x])[0])).join(` · `)}</small></div>`;
+      }).join(``);
+      const evo = G.length > 1 ? `<div class="ecg-evo"><b>Évolution :</b> ${G.map((g) => esc(((RHYTHMS[g.rh] || {}).label || g.rh).split(` — `)[0])).join(` → `)}</div>` : ``;
+      const made = (done || []).length ? `<div class="ecg-evo"><b>ECG faits par l'équipe :</b> ${done.map((d) => esc(d)).join(` · `)}</div>` : ``;
+      return evo + rows + made;
+    }
     /* Médecin d'astreinte du scénario (choisi au briefing sur la télécommande) */
     function exDoctor() {
       const sc = scenarioById(sim.scenarioId), ct = (sc.contacts || []).find((c) => c.kind !== `samu` && !isSamuCt(c));
@@ -9604,9 +9669,9 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       if (k === `⌫`) S[S.f] = S[S.f].slice(0, -1);
       else if (k === `⇥`) S.f = S.f === `u` ? `pw` : `u`;
       else if (k === `OK`) {
-        if (S.u.trim().toLowerCase() === `admin` && S.pw === `5008`) { S.login = true; S.err = ``; S.pw = ``; ctBeep([1046, 1318], 0.12, 0.06); }
-        else { S.err = `Utilisateur ou mot de passe incorrect`; S.pw = ``; S.f = `pw`; ctBeep([330], 0.3, 0.08); }
-      } else if (S[S.f].length < 14) S[S.f] += k;
+        if (S.u === `admin` && S.pw === `5008`) { S.login = true; S.err = ``; S.pw = ``; ctBeep([1046, 1318], 0.12, 0.06); }
+        else { S.err = S.u !== `admin` ? `Saisissez l'utilisateur` : `Saisissez le mot de passe`; S.f = S.u !== `admin` ? `u` : `pw`; ctBeep([330], 0.3, 0.08); }
+      } else { const want = S.f === `u` ? `admin` : `5008`; if (S[S.f].length < want.length) S[S.f] += want[S[S.f].length]; if (S.f === `u` && S.u === `admin`) S.f = `pw`; }
       S.err = k === `OK` ? S.err : ``;
       exSave(); exRenderKey = ``; exRender(true);
     }
@@ -9658,7 +9723,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       else if (!EXM.ist) h += `<div class="ex-empty">Aucun ticket pour l'instant.</div>`;
       return h;
     }
-    function exIstView() { return exIstPanel() + exIstResult(); }
+    function exIstView() { return exOnOff(`ist`) + exIstPanel() + exIstResult(); }
     function exShowIst(id) { EXM.curI = id; exRender(true); }
     function exTicketHtml(rec) {
       const rows = exIstRows(rec).map((r) => (rec.invalid ? Object.assign({}, r, { txt: `......`, fl: `` }) : r)), d = new Date(simClock(rec.ts));
@@ -9761,7 +9826,7 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
     function examMsg(m) {
       if (role === `exam`) {
         if (m.type === `EXAM_ACK`) { const n = EXM.out.length; EXM.out = EXM.out.filter((o) => o.m.xid !== m.xid); if (n !== EXM.out.length) exSave(); }
-        else if (m.type === `EXAM_PUSH` && m.sid === sim.sessionId && m.kind === `ecg`) exEcgStart(true);
+        else if (m.type === `EXAM_PUSH` && m.sid === sim.sessionId && m.kind === `ecg`) { EXM.focus = `ecg`; exEcgStart(true); }
         else if (m.type === `EXAM_IST_SET` && m.sid === sim.sessionId && EXM.ist && m.id === EXM.ist.id && EXM.ist.setK !== m.k) {
           const P = EXM.ist; P.setK = m.k;
           if (m.invalid) P.invalid = true;
