@@ -887,6 +887,67 @@
     .m-btn.sm { min-height: 30px; padding: 2px 10px; font-size: 13px; }
     .stg-qrpop { display: flex; gap: 12px; align-items: center; margin-top: 8px; padding: 8px; background: #fff; border-radius: 4px; color: #111; }
     .stg-qrpop small { color: #333; font-size: 13px; }
+    /* ===== v25.11 : téléphone d'appel dessiné comme le combiné sans fil du service ===== */
+    #view-phone.gs { background: #0b0d0f; align-items: center; }
+    .gs .ph-top { position: absolute; z-index: 3; top: env(safe-area-inset-top); right: max(0px, calc(50% - 30vh)); padding: 6px 12px; }
+    .gs .ph-clock, .gs .ph-net-i { display: none; }
+    .gs .ph-gear { opacity: .4; margin: 0; min-width: 40px; min-height: 36px; }
+    .gs .ph-main { width: 100%; max-width: 60vh; padding: 0; gap: 0; overflow: hidden; }
+    .hs { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: calc(4px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom)); border-radius: 34px 34px 40px 40px; background: linear-gradient(90deg, #767c84 0, #3d4248 2.5%, #4a4f56 50%, #3d4248 97.5%, #767c84 100%); }
+    .hs-face { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #08090a; border-radius: 28px 28px 6px 6px; padding: 0 10px 8px; }
+    .hs-ear { flex: none; height: 34px; display: grid; place-items: center; }
+    .hs-ear::before { content: ''; width: 84px; height: 7px; border-radius: 4px; background: #000; box-shadow: inset 0 1px 2px #000, 0 1px 0 #3a3e43; }
+    .hs-lcd { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #1b1e21; color: #fff; border-radius: 4px; padding: 6px 10px 0; box-shadow: inset 0 0 0 1px #2c3034; }
+    .lc-st { flex: none; display: flex; justify-content: space-between; align-items: center; height: 20px; color: #b9c4ff; }
+    .lc-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+    .lc-soft { flex: none; display: flex; justify-content: space-between; border-top: 2px solid #7f86d8; }
+    .lc-soft button { min-height: 44px; padding: 0 6px; border: 0; background: none; color: #fff; font: 700 19px var(--font-ui); cursor: pointer; }
+    .lc-soft .g { color: #3ddc84; } .lc-soft .r { color: #ff7468; }
+    .lc-time { text-align: right; color: #ff5d57; font-size: 44px; font-weight: 600; line-height: 1.1; margin-top: 8px; font-variant-numeric: tabular-nums; }
+    .lc-date { display: flex; justify-content: space-between; align-items: baseline; font-size: 23px; font-weight: 700; } .lc-date span + span { color: #ff5d57; font-weight: 600; }
+    .lc-hint { margin: auto 0; text-align: center; font-size: 17px; color: #cfd5da; }
+    .lc-h { flex: none; font-size: 17px; font-weight: 700; color: #ff5d57; padding: 2px 0 4px; }
+    .lc-ct { flex: 1 0 auto; min-height: 47px; max-height: 76px; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 3px 6px; border: 0; border-top: 1px solid #3a3f45; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+    .lc-ct:active { background: #ff5d57; }
+    .lc-ct b { font-size: 17px; line-height: 1.15; }
+    .lc-ct span { font-size: 19px; line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; color: #dfe4ff; }
+    .lc-ct small { font-size: 15px; font-weight: 500; color: #b4bcc3; margin-left: 10px; }
+    .lc-ct.test b { color: #ffb74d; font-size: 15px; } .lc-ct.test { min-height: 40px; }
+    .lc-call { margin: auto 0; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+    .lc-call .ph-cn { font-size: 26px; } .lc-num { font-size: 26px; font-weight: 600; color: #dfe4ff; font-variant-numeric: tabular-nums; }
+    .lc-call .ph-st { font-size: 21px; } .lc-call.ended .ph-st { color: #ff7468; font-weight: 700; } .lc-call .ph-mic { font-size: 18px; }
+    .gs .ph-wake { margin: 0 0 6px; } .gs .ph-wake.ok { display: none; }
+    .hs button[data-k] { border: 0; color: #e6e9ec; font: 600 15px var(--font-ui); cursor: pointer; padding: 0; touch-action: manipulation; }
+    .hs button[data-k]:active { filter: brightness(1.7); }
+    .hs-sk { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 5px 0 0; }
+    .hs-sk button { height: clamp(15px, 2.6vh, 22px); background: linear-gradient(#85898e, #1b1d20 55%, #4c5055); border-radius: 3px; }
+    .hs-nav { flex: none; display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: center; height: clamp(54px, 10vh, 84px); background: #17191b; border-radius: 0 0 26px 26px; padding: 0 6px; }
+    .hs-nav button { background: none; height: 100%; display: grid; place-items: center; }
+    .hs-nav svg { width: 38px; height: 38px; }
+    .hs .hs-nav button.k-g[data-k] { color: #14c878; } .hs .hs-nav button.k-r[data-k] { color: #e8403c; }
+    .hs-nav .k-n { height: 84%; background: #0c0d0e; border-radius: 14px; box-shadow: 0 0 0 2px #575c62, inset 0 0 0 2px #26292c; }
+    .hs-nav .k-n svg { width: 84px; height: 44px; }
+    .hs.inc .k-g svg { animation: hsk .8s ease-in-out infinite; } .hs.on .k-r { filter: brightness(1.35); }
+    @keyframes hsk { 50% { opacity: .25; transform: scale(1.15); } }
+    .hs-pad { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(4px, .8vh, 7px) 10px; padding: 8px 12px 0; }
+    .hs-pad button { height: clamp(21px, 3.7vh, 34px); background: linear-gradient(#26292d, #15171a); border-radius: 7px; box-shadow: 0 1px 0 #7a8087, 0 0 0 1px #202327; display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .hs-pad button b { font-size: clamp(15px, 2.5vh, 21px); font-weight: 500; } .hs-pad button small { font-size: 10px; }
+    .hs-micr { flex: none; width: 84px; height: 6px; margin: 8px auto 2px; border-radius: 4px; background: #0b0c0d; }
+    @media (max-height: 740px) {
+      .gs .lc-h { display: none; }
+      .lc-ct { min-height: 40px; padding: 1px 6px; gap: 0; } .lc-ct b { font-size: 15.5px; } .lc-ct span { font-size: 18px; }
+      .lc-ct.test { min-height: 30px; } .lc-ct.test b { font-size: 14px; }
+    }
+    @media (min-width: 600px) and (min-height: 800px) {
+      .lc-ct { max-height: 110px; } .lc-ct b { font-size: 25px; } .lc-ct span { font-size: 29px; } .lc-ct small { font-size: 21px; } .lc-h, .lc-ct.test b { font-size: 21px; }
+      .lc-time { font-size: 72px; } .lc-date { font-size: 34px; } .lc-hint { font-size: 26px; } .lc-call .ph-cn, .lc-num { font-size: 40px; } .lc-call .ph-st { font-size: 30px; } .lc-soft button { font-size: 26px; min-height: 56px; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .gs .ph-main { max-width: none; }
+      .gs .ph-top { right: 0; top: 0; }
+      .hs { display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: auto auto 1fr auto; column-gap: 10px; }
+      .hs-face { grid-row: 1 / 5; } .hs-ear { height: 12px; } .hs-sk { margin-top: 34px; }
+    }
     .ph-ct.test { opacity: .85; border-style: dashed; }
     /* fenêtre d'appel réduite en pastille en haut quand une fenêtre d'action est ouverte (DSA, choc…) */
     #view-remote .callov.top { top: calc(60px + env(safe-area-inset-top)); bottom: auto; }
@@ -4303,7 +4364,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     let menuSec = null, maintUnlocked = false, maintCode = ``, trendWin = 30, lastTrendLog = 0, maintQr = `remote`;
     const MAINT_QR = {
       remote: [`Télécommande formateur`, `Scannez ce QR code avec l'appareil photo du smartphone du formateur : la télécommande s'ouvre déjà connectée à cette tablette.`],
-      phone: [`Téléphone d'appel`, `Le téléphone posé sur la table pour les apprenants (« Appel médecin »). Selon le réglage de la télécommande (Préparation › Téléphone d'appel), l'appel arrive sur la télécommande, sur le poste médecin, sur un vrai numéro ou sur l'IA.`],
+      phone: [`Téléphone d'appel`, `Le téléphone posé sur la table pour les apprenants (combiné du service : une touche ouvre l'annuaire ; seuls le 15 et l'astreinte médicale aboutissent). Selon le réglage de la télécommande (Préparation › Téléphone d'appel), l'appel arrive sur la télécommande, sur le poste médecin, sur un vrai numéro ou sur l'IA.`],
       doctor: [`Poste médecin`, `Pour le formateur qui joue le médecin sur un autre téléphone : il reçoit les appels des apprenants, décroche et voit la fiche de l'appel de la phase en cours.`],
       exam: [`Poste examens`, `Tablette ou téléphone posé près du chariot : les apprenants y font l'ECG 12 dérivations et passent la cartouche i-STAT, puis touchent la donnée qui les intéresse. Facultatif.`]
     };
@@ -7042,6 +7103,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const out = []; let cur = null;
       for (const e of events) {
         if (e.cat !== `call`) continue;
+        if (/^✗ Erreur d'appel/.test(e.text)) { out.push({ at: e.ts, who: e.text, ans: ``, dur: ``, saed: ``, txt: `Mauvais destinataire : ni le 15, ni l'astreinte médicale. L'appel a été coupé.` }); continue; }
         let m = /^☎ Appel de l'apprenant vers (.+?) \(/.exec(e.text) || /^📞 (.+?) rappelle les apprenants/.exec(e.text);
         if (m) { cur = { at: e.ts, who: m[1] + (/^📞/.test(e.text) ? ` (rappel)` : ``), ans: ``, dur: ``, saed: ``, txt: `` }; out.push(cur); continue; }
         if (!cur) continue;
@@ -7641,10 +7703,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.11`;
+    const APP_VER = `v25.12`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.11`;
+const PAGE_VER = `v25.12`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -7930,11 +7992,63 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     }
 
     /* =========== CÔTÉ TÉLÉPHONE D'APPEL (apprenants) =========== */
-    function placeCall(i) {
+    /* v25.11 : annuaire du service. Seuls le 15 et l'astreinte médicale aboutissent ; tout autre numéro est une erreur et coupe.
+       Numéros FICTIFS (site public : ne jamais mettre les vrais), jamais composés. Ordre alphabétique : rien n'indique la bonne réponse. */
+    const PH_INT = `900`;            // fictif : numéro interne affiché sur l'écran de veille
+    const PH_DIR = [
+      { n: `Astreinte administrative`, num: `10 00 19`, int: `919` },
+      { n: `Astreinte médicale`, num: `10 00 79`, int: `979`, to: `medecin` },
+      { n: `Astreinte technique`, num: `10 00 29`, int: `929` },
+      { n: `Pompiers`, num: `18` },
+      { n: `SAMU`, num: `15`, to: `samu` }
+    ];
+    let phDir = false;               // false : écran de veille ; true : annuaire
+    const phMed = () => phoneContacts().find((c) => !isSamuCt(c)) || DEFAULT_CONTACTS[0];
+    const phSamu = () => phoneContacts().find((c) => isSamuCt(c)) || DEFAULT_CONTACTS[1];
+    /* autres interlocuteurs ajoutés dans l'éditeur : affichés après les astreintes, sans numéro */
+    function phEntries() {
+      const known = [phMed().id, phSamu().id], extra = phoneContacts().filter((c) => !known.includes(c.id)).map((c) => ({ n: c.name, num: ``, ct: c }));
+      return PH_DIR.slice(0, 3).concat(extra, PH_DIR.slice(3));
+    }
+    function phDisp(ct) {
+      const e = ct.id === phSamu().id ? PH_DIR[4] : ct.id === phMed().id ? PH_DIR[1] : null;
+      return e || { n: ct.name || `?`, num: ct.num || `` };
+    }
+    function phDial(i) {
       if (call && call.state !== `ended`) return;
+      const e = phEntries()[i]; if (!e) return;
+      if (e.ct) placeCall(e.ct); else if (e.to === `samu`) placeCall(phSamu()); else if (e.to) placeCall(phMed()); else placeWrong(e);
+    }
+    /* Mauvais numéro : ça sonne 2 s, puis « Erreur de destinataire », tonalité occupé et retour à l'annuaire */
+    function placeWrong(e) {
+      toneAudio(); requestWakeLock();
+      phDir = true;
+      call = { cid: uid(), err: true, contact: { id: `__err`, name: e.n, num: e.num }, mode: `err`, state: `calling`, t0: Date.now(), liveAt: 0, txt: [], stage: `` };
+      callLog(`✗ Erreur d'appel : ${e.n} (${e.num}), appel coupé`);
+      ringback(); renderPhone();
+      const cid = call.cid;
+      setTimeout(() => { if (call && call.cid === cid && call.state === `calling`) phoneEnded(`Erreur de destinataire`); }, 2200);
+    }
+    /* Toutes les touches du combiné : hors appel, n'importe laquelle ouvre l'annuaire */
+    function phPress(k) {
+      ctBeep([1000], 0.04, 0.05);
+      const hang = k === `red` || k === `sr`;
+      if (call) {
+        if (call.state === `incoming`) { if (k === `green` || k === `sl`) answerIncoming(); else if (hang) declineIncoming(); return; }
+        if (call.state === `ended`) return;
+        if (hang) { if (call.err) phoneEnded(`Appel terminé`); else endCall(`hangup`); }
+        else if (k === `sl` || k === `nav`) toggleMute();
+        return;
+      }
+      phDir = !(phDir && hang);
+      renderPhone();
+    }
+    function placeCall(ct) {
+      if (call && call.state !== `ended`) return;
+      phDir = false;
       toneAudio();
       requestWakeLock();
-      const ct = i === -1 ? TEST_CT : phoneContacts()[i]; if (!ct) return;
+      if (!ct) return;
       const C = callCfg();
       call = { cid: uid(), contact: ctBrief(ct), mode: C.mode, state: `calling`, t0: Date.now(), liveAt: 0, txt: [], cfgStep: sim.stepIdx, stage: isSamuCt(ct) ? `arm` : `` };
       if (isTestCt(ct)) call.unlocked = true;
@@ -8070,31 +8184,53 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (call.hiddenAt) { publishSyncMessage({ type: `CALL_END`, cid: call.cid, why: `tel`, dur: Date.now() - call.hiddenAt }); phoneEnded(`Appel terminé`); }
     });
 
+    /* Le combiné est dessiné une seule fois ; seul l'écran change (une touche n'est jamais perdue en cours d'appui) */
+    const HS_SVG = {
+      tel: `<path transform="rotate(-52 19 19) translate(0 -6)" d="M3 20c3-9 29-9 32 0l-1 5-7-2v-5c-5-2-11-2-16 0v5l-7 2z" fill="currentColor"/>`,
+      nav: `<g fill="none" stroke="#e6e9ec" stroke-width="2"><path d="M34 22h22"/><rect x="68" y="14" width="6" height="11" rx="3"/><path d="M65 21c0 9 12 9 12 0M71 28v3M64 30L78 13"/><path d="M42 35c-3-2-6-2-8-1v7c3-1 5-1 8 1 3-2 5-2 8-1v-7c-2-1-5-1-8 1zv7"/></g><path d="M34 9l14-6v6z" fill="#e6e9ec"/><text x="4" y="27" font-size="13" font-weight="700" fill="#e6e9ec">INT</text>`
+    };
+    function phShell(el) {
+      const K = [[`R`], [`🔔︎`], [`✉︎`], [`1`, `<u>oo</u>`], [`2`, `ABC`], [`3`, `DEF`], [`4`, `GHI`], [`5`, `JKL`], [`6`, `MNO`], [`7`, `PQRS`], [`8`, `TUV`], [`9`, `WXYZ`], [`✱`], [`0`, `⎵`], [`#`]];
+      el.innerHTML = `<div class="hs" id="hs"><div class="hs-face"><div class="hs-ear"></div><div class="hs-lcd" id="hs-lcd"></div></div>
+        <div class="hs-sk"><button type="button" data-k="sl" aria-label="Touche écran gauche"></button><button type="button" data-k="sr" aria-label="Touche écran droite"></button></div>
+        <div class="hs-nav"><button type="button" class="k-g" data-k="green" aria-label="Décrocher"><svg viewBox="0 0 38 38">${HS_SVG.tel}<path d="M25 25h4l6-5v13l-6-5h-4z" fill="currentColor"/></svg></button>
+          <button type="button" class="k-n" data-k="nav" aria-label="Annuaire"><svg viewBox="0 0 84 44">${HS_SVG.nav}</svg></button>
+          <button type="button" class="k-r" data-k="red" aria-label="Raccrocher"><svg viewBox="0 0 38 38"><path d="M3 20c3-9 29-9 32 0l-1 5-7-2v-5c-5-2-11-2-16 0v5l-7 2z" fill="currentColor"/><circle cx="19" cy="29" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19 26v6" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
+        <div class="hs-pad">${K.map(([k, t]) => `<button type="button" data-k="${k}"><b>${k}</b>${t ? `<small>${t}</small>` : ``}</button>`).join(``)}</div><div class="hs-micr"></div></div>`;
+      el.querySelectorAll(`[data-k]`).forEach((b) => b.addEventListener(`click`, () => phPress(b.dataset.k)));
+    }
+    let phHtml = ``;
     function renderPhone() {
       if (role !== `phone`) return;
       const el = $(`ph-main`); if (!el) return;
-      const ok = !!sim.rev;
-      if (!call) {
-        el.innerHTML = `<div class="ph-title">Appel médecin</div>
-          <div class="ph-list">${phoneContacts().map((c, i) => `<button type="button" class="ph-ct" onclick="placeCall(${i})"><span class="ph-av">${esc((c.name || `?`).slice(0, 1))}</span><span class="grow"><b>${esc(c.name)}</b><small>Toucher pour appeler</small></span><span class="ph-go">📞</span></button>`).join(``)}
-            ${(sim.stage || `prep`) === `prep` ? `<button type="button" class="ph-ct test" onclick="placeCall(-1)"><span class="ph-av">🔧</span><span class="grow"><b>Appel test</b><small>Avant la simulation : vérifier le son (disparaît au lancement)</small></span><span class="ph-go">📞</span></button>` : ``}</div>
-          ${ok ? `` : `<div class="ph-net">Recherche du réseau…</div>`}
+      if (!$(`hs-lcd`)) { phShell(el); phHtml = ``; }
+      let body, L = [``, ``], R = [``, ``];
+      if (!call && !phDir) {
+        const d = new Date();
+        body = `<div class="lc-time" id="lc-time">${hhmm(Date.now())}</div><div class="lc-date"><span>${PH_INT}</span><span>${d.getDate()} ${[`Jan`, `Fév`, `Mar`, `Avr`, `Mai`, `Juin`, `Juil`, `Août`, `Sep`, `Oct`, `Nov`, `Déc`][d.getMonth()]}</span></div>
+          <div class="lc-hint">${sim.rev ? `Appuyez sur une touche<br>pour ouvrir l'annuaire` : `Recherche de la base…`}</div>
           <div class="ph-wake ${wakeOk() ? `ok` : ``}" onclick="requestWakeLock();setTimeout(renderPhone,600)">${wakeOk() ? `` : `☾ Touchez ici pour empêcher la mise en veille`}</div>`;
-        return;
+        L = [`Appels`, ``]; R = [`INT`, ``];
+      } else if (!call) {
+        body = `<div class="lc-h">Annuaire</div>${phEntries().map((e, i) => `<button type="button" class="lc-ct" onclick="phDial(${i})"><b>${esc(e.n)}</b>${e.num ? `<span>${esc(e.num)}${e.int ? `<small>interne ${esc(e.int)}</small>` : ``}</span>` : ``}</button>`).join(``)}
+          ${(sim.stage || `prep`) === `prep` ? `<button type="button" class="lc-ct test" onclick="placeCall(TEST_CT)"><b>🔧 Appel test (disparaît au lancement)</b></button>` : ``}`;
+        R = [`Retour`, ``];
+      } else {
+        const dur = call.liveAt ? fmtDur(Date.now() - call.liveAt) : ``, D = phDisp(call.contact);
+        const stat = call.state === `incoming` ? `Appel entrant…` : call.state === `calling` ? `Appel en cours…` : call.state === `tel` ? `Appel téléphonique…` : call.state === `live` ? (call.stage === `hold` ? `♪ Musique d'attente…` : call.thinking ? `…` : dur) : call.err ? call.why : (PH_WHY[call.why] || (/^[a-z-]*$/.test(call.why || ``) ? `Appel terminé` : call.why));
+        body = `<div class="lc-call ${call.state}"><div class="ph-cn">${esc(D.n)}</div>${D.num ? `<div class="lc-num">${esc(D.num)}</div>` : ``}
+          <div class="ph-st" id="ph-st">${esc(stat)}</div>
+          ${call.state === `live` && call.mode === `ia` && call.stage !== `hold` ? `<div class="ph-mic ${call.listening && !call.speaking ? `on` : ``}">${call.speaking ? `◀ ◀` : call.listening ? `● Parlez` : call.thinking ? `…` : ``}</div>` : ``}</div>`;
+        if (call.state === `incoming`) { L = [`Décrocher`, `g`]; R = [`Refuser`, `r`]; }
+        else if (call.state !== `ended`) { if (call.state === `live` && call.mode !== `ia`) L = [call.muted ? `Micro coupé` : `Muet`, ``]; R = [`Raccrocher`, `r`]; }
       }
-      const dur = call.liveAt ? fmtDur(Date.now() - call.liveAt) : ``;
-      const stat = call.state === `incoming` ? `Appel entrant…` : call.state === `calling` ? `Appel en cours…` : call.state === `tel` ? `Appel téléphonique…` : call.state === `live` ? (call.stage === `hold` ? `♪ Musique d'attente…` : call.thinking ? `…` : dur) : (call.why || `Appel terminé`);
-      const btns = call.state === `incoming`
-        ? `<button type="button" class="ph-b red" onclick="declineIncoming()">✆<small>Refuser</small></button><button type="button" class="ph-b grn" onclick="answerIncoming()">✆<small>Décrocher</small></button>`
-        : (call.state === `live` && call.mode !== `ia` ? `<button type="button" class="ph-b ${call.muted ? `on` : ``}" onclick="toggleMute()">🎙<small>${call.muted ? `Micro coupé` : `Muet`}</small></button>` : ``) +
-          (call.state !== `ended` ? `<button type="button" class="ph-b red" onclick="endCall('hangup')">✆<small>Raccrocher</small></button>` : ``);
-      el.innerHTML = `<div class="ph-call ${call.state}">
-        <div class="ph-av big ${call.state === `incoming` ? `ring` : ``}">${esc((call.contact.name || `?`).slice(0, 1))}</div>
-        <div class="ph-cn">${esc(call.contact.name)}</div>
-        <div class="ph-st" id="ph-st">${esc(stat)}</div>
-        ${call.state === `live` && call.mode === `ia` && call.stage !== `hold` ? `<div class="ph-mic ${call.listening && !call.speaking ? `on` : ``}">${call.speaking ? `◀ ◀` : call.listening ? `● Parlez` : call.thinking ? `…` : ``}</div>` : ``}
-        <div class="ph-btns">${btns}</div></div>`;
+      const bt = (x, k) => `<button type="button" class="${x[1]}" onclick="phPress('${k}')">${x[0]}</button>`;
+      const html = `<div class="lc-st"><svg width="34" height="18" viewBox="0 0 34 18" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="4" cy="9" r="1.6" fill="currentColor"/><path d="M10 5q3 4 0 8M16 3q5 6 0 12M22 1q7 8 0 16"/></svg><svg width="32" height="16" viewBox="0 0 32 16" fill="currentColor"><rect x="5" y="1" width="26" height="14" rx="3"/><rect x="0" y="5" width="4" height="6" rx="1"/></svg></div>
+        <div class="lc-body">${body}</div><div class="lc-soft">${bt(L, `sl`)}${bt(R, `sr`)}</div>`;
+      $(`hs`).className = `hs ${call ? (call.state === `incoming` ? `inc` : call.state !== `ended` ? `on` : ``) : ``}`;
+      if (html !== phHtml) { phHtml = html; $(`hs-lcd`).innerHTML = html; }
     }
+    const PH_WHY = { 'no-key': `Service indisponible` };
 
 
     /* ---------- v13 : téléphone d'appel verrouillé (code 5008 pour sortir) ----------
@@ -9029,7 +9165,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     /* ---------- Aiguillage des messages d'appel (tous les rôles) ---------- */
     function handleCallMsg(m) {
       if (m.type === `DEV`) { devSeen[m.kind] = Date.now(); if (role === `remote` && curTab === `prep`) renderCallDevs(); return true; }
-      if (m.type === `CALL_LOG`) { if (role === `remote` && (!m.sid || m.sid === sim.sessionId)) remEvent(`call`, m.text, m.extra || null); return true; }
+      if (m.type === `CALL_LOG`) { if (role === `remote` && (!m.sid || m.sid === sim.sessionId)) { remEvent(`call`, m.text, m.extra || null); if (/^✗ Erreur d'appel/.test(m.text)) toast(m.text); } return true; }
       if (m.type === `CALL_CB_DUE`) { if (role === `doctor`) { cbDue = m; buzz(); ctBeep([880, 1175], 0.25, 0.12); renderCallUi(); } return true; }
       if (!/^CALL_/.test(m.type)) return false;
       if (role === `remote` || role === `doctor`) callSeen(m);
@@ -9079,6 +9215,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (!sim.rev) publishSyncMessage({ type: `PH_REQ` });
       if (sim.scenarioId && sim.scenarioId !== `free` && !SCENARIOS.some((x) => x.id === sim.scenarioId) && Date.now() - devScnAt > 8000) { devScnAt = Date.now(); publishSyncMessage({ type: `SCN_REQ`, id: sim.scenarioId }); }
       const ck = $(`ph-clock`); if (ck) ck.textContent = hhmm(Date.now());
+      const lt = $(`lc-time`); if (lt) lt.textContent = hhmm(Date.now());
       if (role === `phone` && !call) { const w = document.querySelector(`.ph-wake`); if (w && w.classList.contains(`ok`) !== wakeOk()) renderPhone(); }
     }
     function initDevice(r) {
@@ -9088,6 +9225,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       $(`view-remote`).classList.add(`hidden`);
       $(`view-phone`).classList.remove(`hidden`);
       $(`ph-top`).classList.toggle(`dr`, r === `doctor`);
+      $(`view-phone`).classList.toggle(`gs`, r === `phone`);
       document.title = r === `phone` ? `Téléphone` : `Poste médecin iM60`;
       initSyncChannels();
       if (r === `phone`) {
