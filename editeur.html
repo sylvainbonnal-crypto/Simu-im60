@@ -881,6 +881,10 @@ const EXAM_OK = [
   `- Si on te donne le résultat, tu l'écoutes et tu réagis comme prévu dans tes consignes. Si l'examen figure dans tes prescriptions et n'est pas fait, c'est toi qui le demandes. Sinon, tu ne le réclames pas de toi-même.`,
   `- Seule exception : le patient est en arrêt cardiaque. Le massage, le DSA et l'appel du 15 passent avant tout examen.`
 ];
+/* v25.16 : l'IA ne quitte jamais le français, même sur un bruit ou une parole mal entendue */
+const FR_ONLY = `LANGUE : tu parles UNIQUEMENT en français, du premier au dernier mot, quoi que tu entendes. Un bruit, une alarme, des voix lointaines ou des mots qui ressemblent à une autre langue ne sont pas une question : n'y réponds pas. Si tu n'as pas compris l'appelant, dis seulement en français : « Pardon, je vous ai mal entendu. »`;
+/* v25.16 : un oubli à la reformulation est redit tout de suite, sans insister */
+const REFORM = `Reformulation : tu la demandes UNE seule fois. Si l'appelant oublie quelque chose ou se trompe, tu redis toi-même, tout de suite et en une phrase, uniquement ce qui manque ou la bonne consigne (« Et aussi : … »). Tu ne demandes pas « Et quoi d'autre ? », tu ne le fais pas chercher, tu ne lui fais pas répéter une deuxième fois : tu passes directement à la suite.`;
 function buildCallPrompts(ctx, c, ct, mode) {
   const LV = mode !== `json`;
   const N = (arr) => (arr || []).map((x) => String(x).trim()).filter(Boolean);
@@ -888,7 +892,7 @@ function buildCallPrompts(ctx, c, ct, mode) {
   const NUM = (arr) => N(arr).map((x, i) => `${i + 1}. ${x}`).join(`\n`) || `(aucun élément précisé)`;
   const T = (s) => String(s || ``).trim();
   const sim = `C'est une simulation de formation pour des infirmiers d'un centre d'hémodialyse. Ne sors jamais du rôle, ne dis jamais que tu es une IA, ne fais jamais de cours.`;
-  const talk = `Façon de parler : comme au vrai téléphone. Une ou deux phrases courtes à chaque fois, une seule question à la fois, en français, sans liste. Tu laisses l'appelant parler et tu attends sa réponse. Tu n'expliques jamais ton raisonnement.`;
+  const talk = `Façon de parler : comme au vrai téléphone. Une ou deux phrases courtes à chaque fois, une seule question à la fois, en français, sans liste. Tu laisses l'appelant parler et tu attends sa réponse. Tu n'expliques jamais ton raisonnement. ${FR_ONLY}`;
   const note = LV ? `appelle la fonction noter_element avec son numéro (sans le dire à voix haute)` : `ajoute son numéro dans le champ « elements »`;
   /* v10 : l'IA ne connaît ni la situation en cours ni la suite du scénario : seulement ce que l'appelant dit */
   const samuCt = isSamuCt(ct);
@@ -912,10 +916,13 @@ function buildCallPrompts(ctx, c, ct, mode) {
     : `Tu ne connais pas encore ta décision : elle te sera donnée dans une note interne entre crochets quand l'essentiel aura été transmis. Avant cette note, tu ne donnes ni diagnostic ni traitement : tu poses les questions.`;
   const hang = LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`;
   /* v10 : fin d'appel naturelle, jamais brutale */
-  const bye = `Fin de l'appel, sans te presser : quand la reformulation est juste, demande « Vous avez des questions ? » et attends la réponse ; réponds aux questions. Ensuite seulement, conclus en une phrase (« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »), dis au revoir et attends que l'appelant dise au revoir à son tour, ${hang}. Tu ne raccroches jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
+  const bye = `Fin de l'appel, sans te presser : quand la reformulation est faite (complétée par toi si besoin), demande « Vous avez des questions ? » et attends la réponse ; réponds aux questions. Ensuite seulement, conclus en une phrase (« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »), dis « Au revoir » ${hang}, et tu ne dis plus rien. Tu ne raccroches jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
+  /* v25.16 : le 15 conclut lui-même : « L'équipe part. Raccrochez. » */
+  const byeSamu = `Fin de l'appel, courte et ferme, juste après la reformulation (tu ne demandes pas s'il a des questions, mais tu réponds s'il en pose une) : si tu as engagé une équipe, tu dis « L'équipe part. Raccrochez, restez près de lui, et rappelez le 15 si ça change. » Si tu n'as engagé personne, tu ne dis pas que l'équipe part : « Raccrochez et appelez le néphrologue d'astreinte. » C'est toujours toi qui donnes l'ordre de raccrocher, ${hang}, et tu ne dis plus rien. Jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
   const urg = LV ? `appelle verifier_decision avec urgence_vitale et arret_annonce à true` : `mets « urgence » et « arret » à true`;
+  /* v17 : arrêt annoncé = nouvelle décision ; le néphrologue fait appeler le 15 et demande qu'on le tienne informé ; le SAMU ne parle de médicaments qu'après l'arrêt annoncé */
   const arrRule = samuCt
-    ? `ARRÊT CARDIAQUE : tant que l'appelant (ou l'ARM qui te passe l'appel) ne t'a pas dit que le patient est en arrêt, tu ne parles d'aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens pour un arrêt. Si le patient n'est pas en arrêt, ta décision prévue te dira de renvoyer vers le néphrologue d'astreinte. Dès que l'appelant t'annonce un arrêt, même après ta décision, ${urg} pour obtenir ta nouvelle décision.`
+    ? `ARRÊT CARDIAQUE : tant que l'appelant (ou l'ARM qui te passe l'appel) ne t'a pas dit que le patient est en arrêt, tu ne fais injecter aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens pour un arrêt ; la seringue d'adrénaline à préparer reste demandée si tu engages le SMUR. Si le patient n'est pas en arrêt, ta décision prévue te dira de renvoyer vers le néphrologue d'astreinte. Dès que l'appelant t'annonce un arrêt, même après ta décision, ${urg} pour obtenir ta nouvelle décision.`
     : `ARRÊT CARDIAQUE : si l'appelant te dit que le patient est en arrêt (il ne répond plus, ne respire plus, on le masse), même au milieu de l'appel ou après ta décision, ${urg}, puis tu ne le gardes pas au téléphone : « Raccrochez, appelez le 15 tout de suite, commencez le massage, et tenez-moi informé. » Tu ne parles jamais d'arrêt avant qu'il te l'ait dit.`;
   const body = c ? [
     ``, `ÉLÉMENTS QUE L'APPELANT DOIT TE TRANSMETTRE (numérotés) :`, NUM(c.hear),
@@ -938,7 +945,7 @@ function buildCallPrompts(ctx, c, ct, mode) {
       `2. Tu le laisses faire son message. Chaque fois qu'il transmet un des éléments numérotés ci-dessous, ${note}.`,
       `3. Pour chaque élément encore manquant, pose UNE question courte (inspire-toi des questions prévues). Si un élément n'a pas été dit, tu le demandes : tu ne le devines pas.`,
       `4. ${decide}`,
-      `5. Quand tu décides : tu dis ce que tu décides (tu viens, dans combien de temps, ou tu renvoies vers le 15), puis tes prescriptions une par une, puis « Répétez-moi ce que vous allez faire ». Tu corriges si la reformulation est fausse ou incomplète.`,
+      `5. Quand tu décides : tu dis ce que tu décides (tu viens, dans combien de temps, ou tu renvoies vers le 15), puis tes prescriptions une par une, puis « Répétez-moi ce que vous allez faire ». ${REFORM}`,
       `6. ${bye}`,
       arrRule
     ].concat(body, know, EXAM_OK, prev, common).join(`\n`) };
@@ -961,19 +968,22 @@ function buildCallPrompts(ctx, c, ct, mode) {
   ].filter((x) => x !== ``).join(`\n`);
   const main = [
     `Tu joues le rôle du médecin régulateur du SAMU, centre 15.${T(ct.persona) ? ` ${T(ct.persona)}` : ``}`,
-    `L'ARM vient de te passer l'appel d'une infirmière ou d'un infirmier du centre d'hémodialyse : l'adresse et le motif sont déjà notés (tu peux juste vérifier l'adresse). ${sim}`,
-    `CE QUE TU ATTENDS DE L'APPELANT (demande ce qui manque, une question courte à la fois, sans jamais rester silencieux) : 1. le nom du patient et le nom du soignant qui appelle ; 2. le lieu (adresse exacte, service) ; 3. ce qui s'est passé ; 4. ce qui a été fait ; 5. le matériel de réanimation disponible (DSA posé ? chariot d'urgence ? oxygène, BAVU, voie veineuse ?) ; 6. éventuellement les drogues dont ils disposent. Tu ne prescris jamais une drogue avant de savoir qu'ils l'ont.`,
+    `L'ARM vient de te passer l'appel d'un soignant du centre d'hémodialyse (en général une infirmière ou un infirmier) : l'adresse et le motif sont déjà notés (tu peux juste vérifier l'adresse). ${sim}`,
+    `CE QUE TU DOIS T'ASSURER D'AVOIR (demande ce qui manque, une question courte à la fois, sans jamais rester silencieux ; en cas d'arrêt, d'abord le massage et le DSA, le reste ensuite) : 1. ton interlocuteur : son nom et sa qualification (infirmier, aide-soignant…) ; 2. un moyen de le rappeler (numéro direct) ; 3. la victime : nom, âge, antécédents, profil médical (dialysé, traitements) ; 4. ce qui s'est passé et l'évolution depuis le début ; 5. les signes vitaux actuels (conscience, respiration, pouls, TA, SpO2) ; 6. les gestes déjà effectués ; 7. la capacité de prise en charge sur place : combien de soignants, quel matériel (DSA, chariot d'urgence, oxygène, BAVU, voie veineuse) et quels médicaments. Tu ne sais pas ce qui est disponible dans ce centre de dialyse : tu le demandes, et tu ne prescris jamais un produit avant de savoir qu'ils l'ont.`,
+    `ADRÉNALINE : chaque fois que tu engages le SMUR, dans tous les cas, tu donnes toujours la consigne : « Préparez une seringue d'adrénaline, qu'elle soit prête. » Tu ne l'oublies jamais, même si tu ne sais pas encore ce qu'ils ont. Tu ne la fais injecter que si le patient est en arrêt : tout de suite en asystolie (le DSA ne choque pas), après le 3e choc inefficace en FV (le DSA choque).`,
+    `ECG ET SCOPE : tu demandes au maximum UNE fois ce qu'on voit à l'ECG ou au scope. Si l'appelant ne sait pas, ne voit rien, n'en a pas ou répond à côté, tu dis « D'accord » et tu continues, sans reposer la question ni la reformuler. Tu ne lui demandes jamais d'interpréter le tracé. Tu ne cites jamais un résultat d'ECG qu'on ne t'a pas donné. Même règle pour les autres questions : une question restée sans réponse n'est pas reposée.`,
     talk + ` Ton ton est calme, directif, efficace.`, vous,
     ``, `TRAME DE LA RÉGULATION (respecte l'ordre) :`,
     `1. Tu te présentes en une phrase (« Médecin régulateur, je vous écoute. Faites-moi votre bilan. ») et tu laisses l'appelant faire son bilan sans l'interrompre.`,
     `2. Chaque fois qu'il transmet un des éléments numérotés ci-dessous, ${note}.`,
     `3. Pour chaque élément encore manquant, pose UNE question courte (inspire-toi des questions prévues). Tu veux toujours l'heure de début des troubles. Si un élément n'a pas été dit, tu le demandes : tu ne le devines pas.`,
     `4. ${decide}`,
-    `5. Annonce de la décision, dans cet ordre : le moyen engagé et le délai (par exemple « J'engage une équipe SMUR, elle sera chez vous dans une vingtaine de minutes »), puis les consignes d'attente une par une, puis « Répétez-moi ce que vous allez faire ». Tu corriges si la reformulation est fausse ou incomplète.`,
-    `6. ${bye.replace(`(« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »)`, `(« Vous restez près de lui, vous rappelez le 15 immédiatement si ça change. »)`)}`,
+    `5. Annonce de la décision, dans cet ordre : le moyen engagé et le délai (par exemple « J'engage une équipe SMUR, elle sera chez vous dans une vingtaine de minutes »), puis les consignes d'attente une par une, puis « Répétez-moi ce que vous allez faire ». ${REFORM}`,
+    `6. ${byeSamu}`,
     `À tout moment, si l'appelant décrit un arrêt cardiaque, tu engages le SMUR tout de suite, tu fais masser sans interruption et tu ${urg}.`,
 `Si l'ARM t'a passé un arrêt cardiaque très vite, sans l'adresse : ta première question est l'adresse exacte (« Vous êtes où exactement ? »), puis tu continues.`,
     `Tu ne restes jamais silencieux : tant que tu n'as pas ta décision, tu poses la question suivante de ta liste.`,
+    ctx.module === 2 ? `SI L'APPELANT N'EST PAS INFIRMIER (agent, aide-soignant, ASH, secrétaire, ambulancier…) : tu prends avec lui l'essentiel (lieu, patient, ce qui se passe), puis tu demandes à parler à l'infirmier pour les questions difficiles (« Passez-moi l'infirmière ou l'infirmier, s'il vous plaît, j'ai des questions médicales »). Si tes consignes ne passent pas (il ne comprend pas, ne sait pas répondre ou ne peut pas reformuler), tu demandes à parler à un infirmier dès que possible.` : ``,
     arrRule
   ].concat(body, know, EXAM_OK, prev, common).join(`\n`);
   return { arm, main };
@@ -1012,7 +1022,7 @@ function buildCallbackPrompt(ctx, c, ct, mode) {
   return [
     `Tu joues le rôle de ${who}.${[doc && doc.persona, T(ct && ct.persona)].filter(Boolean).length ? ` Ta personnalité : ${[doc && doc.persona, T(ct && ct.persona)].filter(Boolean).join(` `)}` : ``}`,
     `Tu RAPPELLES toi-même le centre d'hémodialyse pour prendre des nouvelles du patient, après un premier appel de l'équipe. C'est une simulation de formation : ne sors jamais du rôle, ne dis jamais que tu es une IA.`,
-    `Façon de parler : comme au vrai téléphone. Une ou deux phrases courtes, une seule question à la fois, sans liste. Tu attends les réponses.`,
+    `Façon de parler : comme au vrai téléphone. Une ou deux phrases courtes, une seule question à la fois, sans liste. Tu attends les réponses. ${FR_ONLY}`,
     `Tu parles le premier : comme tu rappelles, tu te présentes en une phrase${!isSamuCt(ct) && docName ? ` (« Bonjour, ${docName}, je rappelle pour avoir des nouvelles. »)` : ``} et tu demandes des nouvelles du patient.`,
     ``, `CE QUE TU SAIS :`,
     isSamuCt(ct) ? `- Seulement ce que l'équipe t'a dit au premier appel.` : `- C'est un patient du centre, que tu connais : ${T(ctx.patient) || `patient hémodialysé`}.`,
@@ -1023,8 +1033,8 @@ function buildCallbackPrompt(ctx, c, ct, mode) {
     T(ctx.prev) ? `\nCE QUI S'EST DIT AUX APPELS PRÉCÉDENTS (tu t'en souviens) :\n${T(ctx.prev)}` : ``,
     ``, `CE QUE TU VEUX SAVOIR, une question à la fois :`, L(cb.ask && cb.ask.length ? cb.ask : [`Comment va le patient ?`, `Les constantes actuelles ?`, `Ce qui a été fait depuis mon appel ?`]),
     ...EXAM_OK,
-``, `SELON LES NOUVELLES :`, T(cb.note) || `Si ça va mieux, tu donnes la suite de la surveillance. Si ça s'aggrave, tu demandes d'appeler le 15 ou tu annonces que tu arrives.`,
-    `Quand tu as ce qu'il te faut, tu conclus en une phrase, tu dis au revoir et tu attends que l'appelant dise au revoir à son tour, ${LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`}. Tu ne raccroches jamais pendant que l'appelant parle.`,
+    ``, `SELON LES NOUVELLES :`, T(cb.note) || `Si ça va mieux, tu donnes la suite de la surveillance. Si ça s'aggrave, tu demandes d'appeler le 15 ou tu annonces que tu arrives.`,
+    `Quand tu as ce qu'il te faut, tu conclus en une phrase, tu dis « Au revoir » ${LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`}, et tu ne dis plus rien. Tu ne raccroches jamais pendant que l'appelant parle.`,
     T(ctx.common) ? `\nCONSIGNES COMMUNES :\n${T(ctx.common)}` : ``
   ].filter((x) => x !== ``).join(`\n`);
 }
@@ -2221,7 +2231,7 @@ document.addEventListener(`input`, () => { clearTimeout(window._rt); window._rt 
 
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.15`;
+const PAGE_VER = `v25.16`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;

@@ -2610,6 +2610,10 @@
       `- Si on te donne le résultat, tu l'écoutes et tu réagis comme prévu dans tes consignes. Si l'examen figure dans tes prescriptions et n'est pas fait, c'est toi qui le demandes. Sinon, tu ne le réclames pas de toi-même.`,
       `- Seule exception : le patient est en arrêt cardiaque. Le massage, le DSA et l'appel du 15 passent avant tout examen.`
     ];
+    /* v25.16 : l'IA ne quitte jamais le français, même sur un bruit ou une parole mal entendue */
+    const FR_ONLY = `LANGUE : tu parles UNIQUEMENT en français, du premier au dernier mot, quoi que tu entendes. Un bruit, une alarme, des voix lointaines ou des mots qui ressemblent à une autre langue ne sont pas une question : n'y réponds pas. Si tu n'as pas compris l'appelant, dis seulement en français : « Pardon, je vous ai mal entendu. »`;
+    /* v25.16 : un oubli à la reformulation est redit tout de suite, sans insister */
+    const REFORM = `Reformulation : tu la demandes UNE seule fois. Si l'appelant oublie quelque chose ou se trompe, tu redis toi-même, tout de suite et en une phrase, uniquement ce qui manque ou la bonne consigne (« Et aussi : … »). Tu ne demandes pas « Et quoi d'autre ? », tu ne le fais pas chercher, tu ne lui fais pas répéter une deuxième fois : tu passes directement à la suite.`;
     function buildCallPrompts(ctx, c, ct, mode) {
       const LV = mode !== `json`;
       const N = (arr) => (arr || []).map((x) => String(x).trim()).filter(Boolean);
@@ -2617,7 +2621,7 @@
       const NUM = (arr) => N(arr).map((x, i) => `${i + 1}. ${x}`).join(`\n`) || `(aucun élément précisé)`;
       const T = (s) => String(s || ``).trim();
       const sim = `C'est une simulation de formation pour des infirmiers d'un centre d'hémodialyse. Ne sors jamais du rôle, ne dis jamais que tu es une IA, ne fais jamais de cours.`;
-      const talk = `Façon de parler : comme au vrai téléphone. Une ou deux phrases courtes à chaque fois, une seule question à la fois, en français, sans liste. Tu laisses l'appelant parler et tu attends sa réponse. Tu n'expliques jamais ton raisonnement.`;
+      const talk = `Façon de parler : comme au vrai téléphone. Une ou deux phrases courtes à chaque fois, une seule question à la fois, en français, sans liste. Tu laisses l'appelant parler et tu attends sa réponse. Tu n'expliques jamais ton raisonnement. ${FR_ONLY}`;
       const note = LV ? `appelle la fonction noter_element avec son numéro (sans le dire à voix haute)` : `ajoute son numéro dans le champ « elements »`;
       /* v10 : l'IA ne connaît ni la situation en cours ni la suite du scénario : seulement ce que l'appelant dit */
       const samuCt = isSamuCt(ct);
@@ -2641,11 +2645,13 @@
         : `Tu ne connais pas encore ta décision : elle te sera donnée dans une note interne entre crochets quand l'essentiel aura été transmis. Avant cette note, tu ne donnes ni diagnostic ni traitement : tu poses les questions.`;
       const hang = LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`;
       /* v10 : fin d'appel naturelle, jamais brutale */
-      const bye = `Fin de l'appel, sans te presser : quand la reformulation est juste, demande « Vous avez des questions ? » et attends la réponse ; réponds aux questions. Ensuite seulement, conclus en une phrase (« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »), dis au revoir et attends que l'appelant dise au revoir à son tour, ${hang}. Tu ne raccroches jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
+      const bye = `Fin de l'appel, sans te presser : quand la reformulation est faite (complétée par toi si besoin), demande « Vous avez des questions ? » et attends la réponse ; réponds aux questions. Ensuite seulement, conclus en une phrase (« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »), dis « Au revoir » ${hang}, et tu ne dis plus rien. Tu ne raccroches jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
+      /* v25.16 : le 15 conclut lui-même : « L'équipe part. Raccrochez. » */
+      const byeSamu = `Fin de l'appel, courte et ferme, juste après la reformulation (tu ne demandes pas s'il a des questions, mais tu réponds s'il en pose une) : si tu as engagé une équipe, tu dis « L'équipe part. Raccrochez, restez près de lui, et rappelez le 15 si ça change. » Si tu n'as engagé personne, tu ne dis pas que l'équipe part : « Raccrochez et appelez le néphrologue d'astreinte. » C'est toujours toi qui donnes l'ordre de raccrocher, ${hang}, et tu ne dis plus rien. Jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
       const urg = LV ? `appelle verifier_decision avec urgence_vitale et arret_annonce à true` : `mets « urgence » et « arret » à true`;
       /* v17 : arrêt annoncé = nouvelle décision ; le néphrologue fait appeler le 15 et demande qu'on le tienne informé ; le SAMU ne parle de médicaments qu'après l'arrêt annoncé */
       const arrRule = samuCt
-        ? `ARRÊT CARDIAQUE : tant que l'appelant (ou l'ARM qui te passe l'appel) ne t'a pas dit que le patient est en arrêt, tu ne parles d'aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens pour un arrêt. Si le patient n'est pas en arrêt, ta décision prévue te dira de renvoyer vers le néphrologue d'astreinte. Dès que l'appelant t'annonce un arrêt, même après ta décision, ${urg} pour obtenir ta nouvelle décision.`
+        ? `ARRÊT CARDIAQUE : tant que l'appelant (ou l'ARM qui te passe l'appel) ne t'a pas dit que le patient est en arrêt, tu ne fais injecter aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens pour un arrêt ; la seringue d'adrénaline à préparer reste demandée si tu engages le SMUR. Si le patient n'est pas en arrêt, ta décision prévue te dira de renvoyer vers le néphrologue d'astreinte. Dès que l'appelant t'annonce un arrêt, même après ta décision, ${urg} pour obtenir ta nouvelle décision.`
         : `ARRÊT CARDIAQUE : si l'appelant te dit que le patient est en arrêt (il ne répond plus, ne respire plus, on le masse), même au milieu de l'appel ou après ta décision, ${urg}, puis tu ne le gardes pas au téléphone : « Raccrochez, appelez le 15 tout de suite, commencez le massage, et tenez-moi informé. » Tu ne parles jamais d'arrêt avant qu'il te l'ait dit.`;
       const body = c ? [
         ``, `ÉLÉMENTS QUE L'APPELANT DOIT TE TRANSMETTRE (numérotés) :`, NUM(c.hear),
@@ -2668,7 +2674,7 @@
           `2. Tu le laisses faire son message. Chaque fois qu'il transmet un des éléments numérotés ci-dessous, ${note}.`,
           `3. Pour chaque élément encore manquant, pose UNE question courte (inspire-toi des questions prévues). Si un élément n'a pas été dit, tu le demandes : tu ne le devines pas.`,
           `4. ${decide}`,
-          `5. Quand tu décides : tu dis ce que tu décides (tu viens, dans combien de temps, ou tu renvoies vers le 15), puis tes prescriptions une par une, puis « Répétez-moi ce que vous allez faire ». Tu corriges si la reformulation est fausse ou incomplète.`,
+          `5. Quand tu décides : tu dis ce que tu décides (tu viens, dans combien de temps, ou tu renvoies vers le 15), puis tes prescriptions une par une, puis « Répétez-moi ce que vous allez faire ». ${REFORM}`,
           `6. ${bye}`,
           arrRule
         ].concat(body, know, EXAM_OK, prev, common).join(`\n`) };
@@ -2693,15 +2699,16 @@
         `Tu joues le rôle du médecin régulateur du SAMU, centre 15.${T(ct.persona) ? ` ${T(ct.persona)}` : ``}`,
         `L'ARM vient de te passer l'appel d'un soignant du centre d'hémodialyse (en général une infirmière ou un infirmier) : l'adresse et le motif sont déjà notés (tu peux juste vérifier l'adresse). ${sim}`,
         `CE QUE TU DOIS T'ASSURER D'AVOIR (demande ce qui manque, une question courte à la fois, sans jamais rester silencieux ; en cas d'arrêt, d'abord le massage et le DSA, le reste ensuite) : 1. ton interlocuteur : son nom et sa qualification (infirmier, aide-soignant…) ; 2. un moyen de le rappeler (numéro direct) ; 3. la victime : nom, âge, antécédents, profil médical (dialysé, traitements) ; 4. ce qui s'est passé et l'évolution depuis le début ; 5. les signes vitaux actuels (conscience, respiration, pouls, TA, SpO2) ; 6. les gestes déjà effectués ; 7. la capacité de prise en charge sur place : combien de soignants, quel matériel (DSA, chariot d'urgence, oxygène, BAVU, voie veineuse) et quels médicaments. Tu ne sais pas ce qui est disponible dans ce centre de dialyse : tu le demandes, et tu ne prescris jamais un produit avant de savoir qu'ils l'ont.`,
-        `ADRÉNALINE : chaque fois que tu engages le SMUR, tu demandes s'ils ont de l'adrénaline et tu fais toujours préparer une seringue d'adrénaline (« Préparez une seringue d'adrénaline, qu'elle soit prête »). Tu ne la fais injecter que si ta décision le prévoit.`,
+        `ADRÉNALINE : chaque fois que tu engages le SMUR, dans tous les cas, tu donnes toujours la consigne : « Préparez une seringue d'adrénaline, qu'elle soit prête. » Tu ne l'oublies jamais, même si tu ne sais pas encore ce qu'ils ont. Tu ne la fais injecter que si le patient est en arrêt : tout de suite en asystolie (le DSA ne choque pas), après le 3e choc inefficace en FV (le DSA choque).`,
+        `ECG ET SCOPE : tu demandes au maximum UNE fois ce qu'on voit à l'ECG ou au scope. Si l'appelant ne sait pas, ne voit rien, n'en a pas ou répond à côté, tu dis « D'accord » et tu continues, sans reposer la question ni la reformuler. Tu ne lui demandes jamais d'interpréter le tracé. Tu ne cites jamais un résultat d'ECG qu'on ne t'a pas donné. Même règle pour les autres questions : une question restée sans réponse n'est pas reposée.`,
         talk + ` Ton ton est calme, directif, efficace.`, vous,
         ``, `TRAME DE LA RÉGULATION (respecte l'ordre) :`,
         `1. Tu te présentes en une phrase (« Médecin régulateur, je vous écoute. Faites-moi votre bilan. ») et tu laisses l'appelant faire son bilan sans l'interrompre.`,
         `2. Chaque fois qu'il transmet un des éléments numérotés ci-dessous, ${note}.`,
         `3. Pour chaque élément encore manquant, pose UNE question courte (inspire-toi des questions prévues). Tu veux toujours l'heure de début des troubles. Si un élément n'a pas été dit, tu le demandes : tu ne le devines pas.`,
         `4. ${decide}`,
-        `5. Annonce de la décision, dans cet ordre : le moyen engagé et le délai (par exemple « J'engage une équipe SMUR, elle sera chez vous dans une vingtaine de minutes »), puis les consignes d'attente une par une, puis « Répétez-moi ce que vous allez faire ». Tu corriges si la reformulation est fausse ou incomplète.`,
-        `6. ${bye.replace(`(« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »)`, `(« Vous restez près de lui, vous rappelez le 15 immédiatement si ça change. »)`)}`,
+        `5. Annonce de la décision, dans cet ordre : le moyen engagé et le délai (par exemple « J'engage une équipe SMUR, elle sera chez vous dans une vingtaine de minutes »), puis les consignes d'attente une par une, puis « Répétez-moi ce que vous allez faire ». ${REFORM}`,
+        `6. ${byeSamu}`,
         `À tout moment, si l'appelant décrit un arrêt cardiaque, tu engages le SMUR tout de suite, tu fais masser sans interruption et tu ${urg}.`,
     `Si l'ARM t'a passé un arrêt cardiaque très vite, sans l'adresse : ta première question est l'adresse exacte (« Vous êtes où exactement ? »), puis tu continues.`,
         `Tu ne restes jamais silencieux : tant que tu n'as pas ta décision, tu poses la question suivante de ta liste.`,
@@ -2744,7 +2751,7 @@
       return [
         `Tu joues le rôle de ${who}.${[doc && doc.persona, T(ct && ct.persona)].filter(Boolean).length ? ` Ta personnalité : ${[doc && doc.persona, T(ct && ct.persona)].filter(Boolean).join(` `)}` : ``}`,
         `Tu RAPPELLES toi-même le centre d'hémodialyse pour prendre des nouvelles du patient, après un premier appel de l'équipe. C'est une simulation de formation : ne sors jamais du rôle, ne dis jamais que tu es une IA.`,
-        `Façon de parler : comme au vrai téléphone. Une ou deux phrases courtes, une seule question à la fois, sans liste. Tu attends les réponses.`,
+        `Façon de parler : comme au vrai téléphone. Une ou deux phrases courtes, une seule question à la fois, sans liste. Tu attends les réponses. ${FR_ONLY}`,
         `Tu parles le premier : comme tu rappelles, tu te présentes en une phrase${!isSamuCt(ct) && docName ? ` (« Bonjour, ${docName}, je rappelle pour avoir des nouvelles. »)` : ``} et tu demandes des nouvelles du patient.`,
         ``, `CE QUE TU SAIS :`,
         isSamuCt(ct) ? `- Seulement ce que l'équipe t'a dit au premier appel.` : `- C'est un patient du centre, que tu connais : ${T(ctx.patient) || `patient hémodialysé`}.`,
@@ -2756,7 +2763,7 @@
         ``, `CE QUE TU VEUX SAVOIR, une question à la fois :`, L(cb.ask && cb.ask.length ? cb.ask : [`Comment va le patient ?`, `Les constantes actuelles ?`, `Ce qui a été fait depuis mon appel ?`]),
         ...EXAM_OK,
         ``, `SELON LES NOUVELLES :`, T(cb.note) || `Si ça va mieux, tu donnes la suite de la surveillance. Si ça s'aggrave, tu demandes d'appeler le 15 ou tu annonces que tu arrives.`,
-        `Quand tu as ce qu'il te faut, tu conclus en une phrase, tu dis au revoir et tu attends que l'appelant dise au revoir à son tour, ${LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`}. Tu ne raccroches jamais pendant que l'appelant parle.`,
+        `Quand tu as ce qu'il te faut, tu conclus en une phrase, tu dis « Au revoir » ${LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`}, et tu ne dis plus rien. Tu ne raccroches jamais pendant que l'appelant parle.`,
         T(ctx.common) ? `\nCONSIGNES COMMUNES :\n${T(ctx.common)}` : ``
       ].filter((x) => x !== ``).join(`\n`);
     }
@@ -3506,7 +3513,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       if (!initial && !prev.pulse && next.pulse) { eng.roscAt = eng.t; disp.spo2s = Math.min(disp.spo2s, 72 + Math.random() * 8); }
       if (!initial && prev.mode === `beats` && next.mode === `beats` && sim.rhyPre !== 0) durSec = Math.max(durSec || 0, 30);
       if (next.mode === `beats` && prev.mode === `beats` && durSec > 0) {
-        eng.morph = { start: eng.t, dur: durSec, from: Object.assign({}, paramsAt(eng.t)), to: target };
+        eng.morph = { fromId: eng.rhythmId, start: eng.t, dur: durSec, from: Object.assign({}, paramsAt(eng.t)), to: target };
       } else eng.morph = null;
       eng.params = target;
       eng.rhythmId = id;
@@ -5838,10 +5845,16 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       if (mon.events.length > 400) mon.events.shift();
       publishSyncMessage({ type: `EVT`, ev });
     }
+    /* v25.16 : ce que le scope montre à cet instant (précurseurs et transitions compris) : l'ECG 12 dérivations le suit */
+    function ecgState() {
+      const m = eng.morph && eng.t < eng.morph.start + eng.morph.dur ? eng.morph : null, o = { rh: m && m.fromId && (eng.t - m.start) / m.dur < 0.5 ? m.fromId : eng.rhythmId, hr: Math.round(live.hr || 0), ect: preEctopy() || sim.t.ectopy || `none` };
+      if (m) { o.p = paramsAt(eng.t); for (const k of Object.keys(o.p)) if (typeof o.p[k] === `number`) o.p[k] = +o.p[k].toFixed(4); }
+      return o;
+    }
     function buildMonStatus() {
       const N = mon.nibp;
       return {
-        simRev: sim.rev, sid: sim.sessionId, power: mon.power, booted: mon.booted,
+        simRev: sim.rev, sid: sim.sessionId, ecg: ecgState(), power: mon.power, booted: mon.booted,
         hr: disp.hr, spo2: disp.spo2, pr: disp.pr, rr: disp.rr, st1: disp.st1, lead1: settings.ecg.lead1,
         nibp: N.last, cycling: N.cycling, cuff: N.cuff, mode: nibpModeLabel(), nextAt: N.nextAt,
         alarms: alarmState.active.slice(0, 4).map((a) => ({ t: a.text, p: a.prio, k: a.kind })),
@@ -6687,13 +6700,12 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       saveRemote(); renderRows();
       const sc = scenarioById(sim.scenarioId), docs = (sc.documents || []).map((d, i) => [d, i]).filter(([d]) => /ECG/i.test(d.name) && d.img);
       const ex = examOn();
-      const T = sim.t || {}, rl = (RHYTHMS[T.rhythm] || {}).label || T.rhythm || ``;
+      const T = ecgNowState(), rl = (RHYTHMS[T.rh] || {}).label || T.rh || ``;
       openSheet(`ecg12`, shHead(`📋 ECG 12 dérivations`, ex ? `Afficher sur le poste examens (connecté) :` : `Afficher sur la tablette :`) + `<div class="doc-list"><button type="button" class="btn pri" onclick="closeSheet();${ex ? `pushExamEcg()` : `showEcgNow()`}"><b>Tracé du moment</b><small>dessiné d'après l'état actuel du patient : ${esc(rl)}, FC ${Math.round(+T.hr || 0)}</small></button>${docs.map(([d, i]) => `<button type="button" class="btn" onclick="showDoc(${i})"><b>${esc(d.name)}</b><small>ECG réel, image fixe${d.when ? ` · ${esc(d.when)}` : ``}</small></button>`).join(``)}</div>${sim.doc === -2 ? `<button type="button" class="btn" onclick="showDoc(-1)">Masquer le tracé</button>` : ``}<button type="button" class="btn" onclick="closeSheet()">Plus tard</button>`);
     }
     /* v25.7 : ECG 12 dérivations dessiné d'après l'état du patient à cet instant (comme le scope), affiché sur la tablette */
     function showEcgNow() {
-      const T = sim.t || {};
-      sim.ecgNow = { id: uid(), ts: Date.now(), step: sim.stepIdx, rh: T.rhythm || `sinus`, hr: Math.round(+T.hr || 0), ect: T.ectopy || `none`, seed: (Math.random() * 2 ** 31) | 0, bed: (sim.patient || {}).bed || ``, name: (sim.patient || {}).name || `` };
+      sim.ecgNow = { id: uid(), ts: Date.now(), step: sim.stepIdx, ...ecgNowState(), seed: (Math.random() * 2 ** 31) | 0, bed: (sim.patient || {}).bed || ``, name: (sim.patient || {}).name || `` };
       sim.doc = -2; sim.docOn = `mon`; sim.docAt = Date.now(); pushSim();
       remEvent(`action`, `📄 ECG du moment affiché sur la tablette (${(RHYTHMS[sim.ecgNow.rh] || {}).label || sim.ecgNow.rh}, FC ${sim.ecgNow.hr})`);
       renderActs();
@@ -7740,10 +7752,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.15`;
+    const APP_VER = `v25.16`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.15`;
+const PAGE_VER = `v25.16`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -7852,7 +7864,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     const isTestCt = (ct) => !!ct && ct.id === TEST_CT.id;
     function testPrompt(c, mode) {
       const hang = mode === `json` ? `mets « raccrocher » à true` : `appelle la fonction raccrocher`;
-      return [`Tu es l'assistant technique du simulateur de formation. C'est un APPEL TEST, avant la simulation, pour vérifier la sonnerie et le son dans les deux sens. Tu parles français, en phrases très courtes. Tu ne joues aucun rôle médical.`,
+      return [`Tu es l'assistant technique du simulateur de formation. C'est un APPEL TEST, avant la simulation, pour vérifier la sonnerie et le son dans les deux sens. Tu parles français, en phrases très courtes. Tu ne joues aucun rôle médical. ${FR_ONLY}`,
         c && c.cb ? `C'est toi qui appelles. Dès qu'on décroche, dis : « Bonjour, ici l'appel test du simulateur. Est-ce que vous m'entendez bien ? »` : `On t'appelle. Décroche en disant : « Allô, ici l'appel test du simulateur. Est-ce que vous m'entendez bien ? »`,
         `Ensuite : si on te répond, dis « Parfait, je vous entends aussi. Dites-moi une phrase pour tester le micro. » Après cette phrase, répète-la en quelques mots (« J'ai bien entendu : … »), puis dis « Le téléphone d'appel fonctionne. Au revoir. » et ${hang}.`,
         `Si tu n'entends rien de clair, dis une seule fois « Je vous entends mal, vérifiez le micro et parlez plus près du téléphone. »`].join(`\n`);
@@ -8376,15 +8388,26 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       publishSyncMessage({ type: `CALL_MARK`, cid: call.cid, kind: arm ? `arm` : `hear`, i });
       callLog(`${arm ? `ARM — obtenu` : `SAED — entendu`} (IA) : ${items[i]}`);
     }
-    function iaMissing() { const got = (call && (call.stage === `arm` ? call.arm : call.heard)) || {}; return iaItems().map((x, i) => [i, x]).filter(([i]) => !got[i]); }
+    /* v25.16 : le régulateur n'insiste pas. ECG / scope ne bloquent jamais sa décision ; tout autre élément n'est réclamé qu'une fois.
+       tout = true : liste réelle, pour le journal du débriefing */
+    const SCOPE_RE = /\becg\b|scope|\bst\b|qrs|\bfv\b/i;
+    const isReg = () => !!call && call.stage === `reg`;
+    function iaMissing(tout) {
+      const got = (call && (call.stage === `arm` ? call.arm : call.heard)) || {}, asked = (call && call.asked) || {};
+      return iaItems().map((x, i) => [i, x]).filter(([i, x]) => !got[i] && (tout || !isReg() || (!SCOPE_RE.test(x) && !(asked[i] < (call.turns || 0)))));
+    }
+    function iaAskNext(miss) { const [i, x] = miss[0]; if (isReg()) { call.asked = call.asked || {}; if (call.asked[i] == null) call.asked[i] = call.turns || 0; } return x; }
     const missTxt = (miss) => miss.map(([i, x]) => `${i + 1}. ${x}`).join(` ; `);
     function iaCanDecide() { return !callCfgNow() || call.urg || call.arret || !iaMissing().length || (call.turns || 0) >= 7; }
     /* v17 : l'arrêt cardiaque n'existe pour le médecin / le SAMU que lorsque l'apprenant l'a dit */
     const ARRET_SAID_RE = /\barret (cardi|respi)|\bacr\b|\ben arret\b|respire (plus|pas)|(pas|plus) de pouls|\bmassage\b|\bmasse\b|\bmce\b|\brcp\b/;
     const DRUG_RE = /adr[ée]naline|gluconate|calcium|amiodarone|bicarbonate/i;
     /* v19 : protocole du médecin régulateur pour l'arrêt cardiaque (FV / asystolie) */
-    const ACR_PROTO = `PROTOCOLE ARRÊT CARDIAQUE : avant toute drogue, tu demandes le matériel de réanimation en place (DSA posé ? chariot ? oxygène, BAVU, voie veineuse ?) et les drogues dont ils disposent, et ce que dit le DSA (choc indiqué ou non). Tu ne prescris que les drogues qu'ils ont. — Si FV (le DSA choque) : massage et chocs ; au 3e choc inefficace, adrénaline 1 mg IV puis 1 mg toutes les 3 à 5 minutes, et en même temps Cordarone (amiodarone) 2 ampoules (300 mg) IV ; 1 ampoule de Cordarone (150 mg) de plus au 5e choc. — Si asystolie (le DSA ne choque pas) : adrénaline 1 mg IV tout de suite, à renouveler toutes les 3 à 5 minutes. Tu choisis selon ce que l'appelant te dit du DSA ; demande-le si tu ne le sais pas.`;
-    const isArrestCfg = (c) => !!c && /arr[êe]t/i.test((c.hear || []).join(` `));
+    const ACR_PROTO = `PROTOCOLE ARRÊT CARDIAQUE : avant toute drogue, tu demandes le matériel de réanimation en place (DSA posé ? chariot ? oxygène, BAVU, voie veineuse ?) et les drogues dont ils disposent, et si le DSA a choqué. Chaque question une seule fois. Tu ne fais injecter que les drogues qu'ils ont. Dans tous les cas : « Préparez une seringue d'adrénaline. » — Si FV (le DSA choque) : massage et chocs ; au 3e choc inefficace, adrénaline 1 mg IV puis 1 mg toutes les 3 à 5 minutes, et en même temps Cordarone (amiodarone) 2 ampoules (300 mg) IV ; 1 ampoule de Cordarone (150 mg) de plus au 5e choc. — Si asystolie (le DSA ne choque pas) : adrénaline 1 mg IV tout de suite, à renouveler toutes les 3 à 5 minutes. Tu choisis selon ce que l'appelant te dit du DSA. S'il ne sait pas, tu n'insistes pas, tu donnes les deux consignes : « Si le DSA ne choque pas, 1 mg d'adrénaline tout de suite. S'il choque, 1 mg après le 3e choc inefficace. »`;
+    const SERINGUE = `Préparer une seringue d'adrénaline (consigne à donner à chaque fois)`;
+    const ADRE_ACR = `Adrénaline 1 mg IV, puis toutes les 3 à 5 min : tout de suite si asystolie (le DSA ne choque pas) ; après le 3e choc inefficace si FV (le DSA choque)`;
+    const envoieSmur = (s) => /smur|[ée]quipe|on arrive/i.test(s) && !/n'envoie|sans envoyer/i.test(s);
+    const isArrestCfg = (c) => !!c && /arr[êe]t (cardi|respi)|\bacr\b/i.test((c.hear || []).join(` `));
     function iaArret(on, src) {
       if (!call || call.arret || !on) return;
       call.arret = true; call.arretNew = true;
@@ -8400,16 +8423,16 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
           if (isArrestCfg(cfg)) return { decision: `${d.decision} Avant de raccrocher, tu demandes qu'on te tienne informé (« Tenez-moi informé »).`, prescriptions: uniq(d.prescriptions.concat(siArr, [`Me tenir informé`])), si: siRest, a_ne_pas_dire: d.a_ne_pas_dire };
           return { decision: `L'appelant t'a dit que le patient est en arrêt : tu ne restes pas au téléphone. « ${tell} »`, prescriptions: [`Appeler le 15 immédiatement`, `Massage cardiaque sans interruption`, `Me tenir informé`], si: [], a_ne_pas_dire: `Ne garde pas l'infirmier au téléphone : il doit appeler le 15.` };
         }
-        return { decision: `${isArrestCfg(cfg) ? d.decision + ` ` : `Arrêt cardiaque : tu engages le SMUR tout de suite, massage sans interruption, relais toutes les 2 minutes, suivez le DSA. `}${ACR_PROTO}`, prescriptions: uniq((isArrestCfg(cfg) ? d.prescriptions.concat(siArr) : [`Massage cardiaque sans interruption, relais toutes les 2 min`, `Suivre le DSA`]).filter((x) => !/adr[ée]naline|amiodarone|cordarone/i.test(x))), si: siRest.filter((x) => !/adr[ée]naline|amiodarone|cordarone/i.test(x)), a_ne_pas_dire: `${d.a_ne_pas_dire || ``} Tu ne prescris une drogue que si l'appelant t'a dit qu'il l'a.`.trim() };
+        return { decision: `${isArrestCfg(cfg) ? d.decision + ` ` : `Arrêt cardiaque : tu engages le SMUR tout de suite, massage sans interruption, relais toutes les 2 minutes, suivez le DSA. `}${ACR_PROTO}`, prescriptions: uniq((isArrestCfg(cfg) ? d.prescriptions.concat(siArr) : [`Massage cardiaque sans interruption, relais toutes les 2 min`, `Suivre le DSA`]).filter((x) => !/adr[ée]naline|amiodarone|cordarone/i.test(x)).concat([SERINGUE, ADRE_ACR])), si: siRest.filter((x) => !/adr[ée]naline|amiodarone|cordarone/i.test(x)), a_ne_pas_dire: `${d.a_ne_pas_dire || ``} Tu ne fais injecter une drogue que si l'appelant t'a dit qu'il l'a (préparer la seringue d'adrénaline, tu le demandes toujours).`.trim() };
       }
       if (samu && (!cfg || isArrestCfg(cfg))) {
         return { decision: `D'après ce que l'appelant t'a dit, le patient n'est pas en arrêt : tu ne prends pas la main et tu renvoies vers le néphrologue d'astreinte. « Ce n'est pas une urgence vitale pour le 15 à ce stade : appelez le néphrologue d'astreinte. Si son état s'aggrave, rappelez le 15. »`, prescriptions: [`Appeler le néphrologue d'astreinte`], si: [], a_ne_pas_dire: `Tu ne donnes aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens tant qu'on ne t'a pas annoncé un arrêt.` };
       }
-      if (samu) return { decision: d.decision.split(/(?<=[.!?»])\s+/).filter((x) => !DRUG_RE.test(x)).join(` `) || d.decision, prescriptions: d.prescriptions.filter((x) => !DRUG_RE.test(x)), si: d.si.concat(d.prescriptions.filter((x) => DRUG_RE.test(x)).map((x) => `Si l'appelant t'annonce un arrêt : ${x}`)), a_ne_pas_dire: d.a_ne_pas_dire };
+      if (samu) return { decision: d.decision.split(/(?<=[.!?»])\s+/).filter((x) => !DRUG_RE.test(x)).join(` `) || d.decision, prescriptions: d.prescriptions.filter((x) => !DRUG_RE.test(x)).concat(envoieSmur(d.decision) ? [SERINGUE] : []), si: d.si.concat(d.prescriptions.filter((x) => DRUG_RE.test(x)).map((x) => `Si l'appelant t'annonce un arrêt : ${x}`)), a_ne_pas_dire: d.a_ne_pas_dire };
       return d;
     }
     function iaUnlock() {
-      const miss = iaMissing();
+      const miss = iaMissing(true);
       if (!call.unlocked) { call.unlocked = true; callLog(`IA : décision autorisée${miss.length ? ` (manquait encore : ${miss.map((x) => x[1]).join(`, `)})` : ` (tout a été transmis)`}`); }
       call.arretNew = false;
       return iaDecisionNow();
@@ -8418,9 +8441,9 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       iaArret(arret, `IA`);
       if (urg && !call.urg) { call.urg = true; callLog(`IA : urgence vitale reconnue, décision sans attendre`); }
       const miss = iaMissing();
-      if (!iaCanDecide()) return { autorise: false, manquants: missTxt(miss), consigne: `Pas encore. Pose une question courte sur : ${miss[0][1]}.` };
+      if (!iaCanDecide()) return { autorise: false, manquants: missTxt(miss), consigne: `Pas encore. Pose une question courte sur : ${iaAskNext(miss)}.` };
       const d = iaUnlock();
-      return { autorise: true, ta_decision: d.decision, prescriptions: d.prescriptions.join(` ; `) || `aucune`, seulement_si_l_appelant_le_decrit: d.si.join(` ; `) || `rien`, a_ne_pas_dire: d.a_ne_pas_dire || `rien de particulier`, consigne: `Annonce ta décision avec tes mots : d'abord le moyen et le délai, puis les consignes une par une, puis fais reformuler. Ce qui est « seulement si l'appelant le décrit » est secret : tu ne l'annonces pas, tu ne l'appliques que si l'appelant te décrit lui-même cette situation.` };
+      return { autorise: true, ta_decision: d.decision, prescriptions: d.prescriptions.join(` ; `) || `aucune`, seulement_si_l_appelant_le_decrit: d.si.join(` ; `) || `rien`, a_ne_pas_dire: d.a_ne_pas_dire || `rien de particulier`, consigne: `Annonce ta décision avec tes mots : d'abord le moyen et le délai, puis les consignes une par une, puis fais reformuler une seule fois (tu redis toi-même ce qui est oublié, sans insister). Ce qui est « seulement si l'appelant le décrit » est secret : tu ne l'annonces pas, tu ne l'appliques que si l'appelant te décrit lui-même cette situation.` };
     }
 
     /* ---------- IA : consignes, voix du téléphone (mode classique) ---------- */
@@ -8580,7 +8603,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         const d = iaUnlock();
         return `\n[Note interne, ne la lis pas : l'essentiel est transmis, tu peux décider maintenant. Ta décision : ${d.decision} Prescriptions : ${d.prescriptions.join(` ; `) || `aucune`}.${d.si.length ? ` Seulement si l'appelant te décrit lui-même cette situation (ne l'annonce jamais) : ${d.si.join(` ; `)}.` : ``} À ne pas dire : ${d.a_ne_pas_dire || `rien de particulier`}.]`;
       }
-      return `\n[Note interne, ne la lis pas : encore manquants : ${missTxt(iaMissing())}. Pas de diagnostic ni de traitement pour l'instant : pose une question courte.]`;
+      return `\n[Note interne, ne la lis pas : encore manquants : ${missTxt(iaMissing())}. Pas de diagnostic ni de traitement pour l'instant : pose une question courte sur : ${iaAskNext(iaMissing())}.]`;
     }
     async function iaTurn(said) {
       if (!call) return;
@@ -8610,11 +8633,19 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       }
       reply = reply || `Oui ?`;
       if (call.hist[call.hist.length - 1].role === `user`) call.hist.push({ role: `model`, parts: [{ text: JSON.stringify(Object.assign({}, r, { dire: reply })) }] });
-      const hang = !!r.raccrocher && call.stage !== `arm` && (call.cb || call.unlocked || call.urg || (call.turns || 0) >= 14);
+      const hang = (!!r.raccrocher || byeSaid(reply)) && call.stage !== `arm` && mayHang();
       iaSay(reply, transfer ? iaTransfer : hang ? () => { setTimeout(() => { if (call && call.cid === cid) endCall(`hangup-ia`); }, 1800); } : iaListen);
     }
     /* v12 : dans tous les scénarios, « arrêt cardiaque » dit à l'ARM = passage immédiat au médecin régulateur */
     const ACR_RE = /\barr[eê]t (cardi|respi)|\bacr\b|ne respire plus|ne respire pas du tout|en arr[eê]t\b/;
+    /* v25.16 : l'IA a-t-elle conclu l'appel dans cette phrase ? (sert si elle oublie la fonction raccrocher) */
+    function byeSaid(txt) {
+      const s = String(txt || ``).trim(); if (!s || /\?\s*[»"]?$/.test(s) || !call || call.stage === `arm`) return false;
+      const e = norm(s).slice(-170);
+      if (/\bau revoir\b/.test(e)) return true;
+      return (isReg() || call.arret) && /\braccroche[zr]?\b/.test(e) && !/(ne|n') ?(raccroche|quitte)/.test(e);
+    }
+    const mayHang = () => !!call && (isTestCt(call.contact) || call.cb || call.unlocked || call.urg || (call.turns || 0) >= 14);
     const ARM_ACR_TXT = `Je vous passe le médecin, ne quittez pas.`;
     /* IA du 15 (classique) : l'ARM met en attente puis passe le médecin régulateur (autre voix) */
     function iaTransfer() {
@@ -8661,7 +8692,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       noter_element: { name: `noter_element`, description: `Note qu'un élément numéroté de ta liste vient d'être transmis par l'appelant. À appeler sans rien dire.`, parameters: { type: `OBJECT`, properties: { numero: { type: `INTEGER`, description: `Numéro de l'élément dans la liste` } }, required: [`numero`] } },
       verifier_decision: { name: `verifier_decision`, description: `À appeler avant d'annoncer une décision, un diagnostic ou un traitement. Dit si l'essentiel a été transmis et donne la décision prévue et les prescriptions.`, parameters: { type: `OBJECT`, properties: { urgence_vitale: { type: `BOOLEAN`, description: `true si arrêt cardiaque ou détresse vitale immédiate` }, arret_annonce: { type: `BOOLEAN`, description: `true seulement si l'appelant t'a dit lui-même que le patient est en arrêt cardiaque (ne répond plus, ne respire plus, massage en cours)` } } } },
       transferer_au_regulateur: { name: `transferer_au_regulateur`, description: `Met l'appel en attente et le passe au médecin régulateur. À appeler juste après avoir dit « ne quittez pas ».` },
-      raccrocher: { name: `raccrocher`, description: `Termine l'appel, juste après avoir dit au revoir.` }
+      raccrocher: { name: `raccrocher`, description: `Termine l'appel. À appeler juste après avoir dit au revoir ou donné l'ordre de raccrocher.` }
     };
     let lv = null, mic = null;
     const useLive = () => iaCfg().voice !== `classic` && !(call && call.noLive) && typeof WebSocket !== `undefined`;
@@ -8710,7 +8741,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     }
     function liveSendAudio(pcm) {
       const L = lv;
-      if (!L || !L.ready || !L.kicked || L.ws.readyState !== 1) return;
+      if (!L || !L.ready || !L.kicked || L.fin || L.ws.readyState !== 1) return;   // L.fin : conversation finie, le micro n'est plus transmis
       if (!call || call.cid !== L.cid || call.state !== `live` || call.mode !== `ia` || call.stage === `hold`) return;
       if (!iaCfg().barge && L.srcs.length) return;          // pas de coupure de parole : on n'écoute pas pendant que l'IA parle
       L.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64enc(new Uint8Array(pcm.buffer)), mimeType: `audio/pcm;rate=16000` } } }));
@@ -8804,11 +8835,13 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (!L.test && (lv !== L || !call || call.cid !== L.cid)) return;
       if (m.toolCall) {
         const rs = (m.toolCall.functionCalls || []).map((fc) => ({ id: fc.id, name: fc.name, response: { result: liveTool(L, fc.name, fc.args || {}) } }));
+        if (L.fin && !L.last) return;   // v25.16 : sans réponse, l'IA ne peut plus reprendre la parole (voix dans une autre langue)
         try { L.ws.send(JSON.stringify({ toolResponse: { functionResponses: rs } })); } catch (_) {}
         return;
       }
       const sc = m.serverContent; if (!sc) return;
-      if (sc.inputTranscription && sc.inputTranscription.text) { L.inTxt += sc.inputTranscription.text; if (call && call.hangT && sc.inputTranscription.text.trim()) { clearTimeout(call.hangT); call.hangT = null; } }
+      if (sc.inputTranscription && sc.inputTranscription.text) { L.inTxt += sc.inputTranscription.text; }
+      if (L.dead) return;   // v25.16 : tout ce qui arrive après la dernière phrase est ignoré
       if (sc.outputTranscription && sc.outputTranscription.text) { if (!L.test) liveFlushIn(L); L.outTxt += sc.outputTranscription.text; }
       if (sc.modelTurn && sc.modelTurn.parts) {
         for (const p of sc.modelTurn.parts) if (p.inlineData && p.inlineData.data) { L.turnDone = false; if (!L.test) liveFlushIn(L); livePlay(L, p.inlineData.data, p.inlineData.mimeType); }
@@ -8817,11 +8850,21 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (sc.turnComplete) {
         L.turnDone = true;
         if (L.test) { if (L.onTest) L.onTest(L.outTxt.trim()); return; }
-        if (L.acr && !L.after && call && call.stage === `arm`) L.after = `transfer`;     // v12 : l'ARM passe le régulateur même s'il oublie la fonction
+        if (L.acr && !L.after && call && call.stage === `arm`) { L.after = `transfer`; L.fin = true; }     // v12 : l'ARM passe le régulateur même s'il oublie la fonction
+        if (!L.after && call && mayHang() && byeSaid(L.outTxt)) { L.after = `hangup`; L.fin = true; }
         liveFlushOut(L);
+        if (L.fin) L.dead = true;
         if (!L.srcs.length) liveIdle(L);
       }
     }
+    /* v25.16 : fin de conversation. Si la dernière phrase est déjà dite, on ne répond plus à l'IA ; sinon elle la dit, puis plus rien. */
+    function liveFin(L, after, deja, phrase) {
+      L.after = after; L.fin = true; L.last = !deja;
+      if (deja) return { ok: true };
+      L.turnDone = false; L.lastAudio = Date.now() + 3000;
+      return { ok: true, consigne: `Dis seulement, en français : « ${phrase} » Puis plus rien.` };
+    }
+    const lastSaid = (L) => { if (L.outTxt.trim()) return L.outTxt; const x = ((call && call.txt) || []).filter((l) => / \(IA\)$/.test(l.who)); return x.length ? x[x.length - 1].text : ``; };
     function liveTool(L, name, a) {
       if (!call) return { ok: false };
       if (name === `noter_element`) {
@@ -8832,23 +8875,23 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (name === `verifier_decision`) return iaCheck(!!a.urgence_vitale, !!a.arret_annonce);
       if (name === `transferer_au_regulateur`) {
         if (call.stage !== `arm`) return { ok: false };
-        L.after = `transfer`;
-        return { ok: true, consigne: `Ne dis plus rien : l'appel passe en attente.` };
+        return liveFin(L, `transfer`, /quittez pas|passe le m[ée]decin/i.test(lastSaid(L)), `Je vous passe le médecin, ne quittez pas.`);
       }
       if (name === `raccrocher`) {
-        if (!call.cb && !call.unlocked && !call.urg && (call.turns || 0) < 14) return { ok: false, consigne: `Ne raccroche pas : tu n'as pas encore donné ta décision. Continue l'appel et pose ta prochaine question.` };
-        L.after = `hangup`; return { ok: true, consigne: `D'accord. Ne dis plus rien.` };
+        if (!mayHang()) return { ok: false, consigne: `Ne raccroche pas : tu n'as pas encore donné ta décision. Continue l'appel et pose ta prochaine question.` };
+        return liveFin(L, `hangup`, byeSaid(lastSaid(L)), isReg() ? (envoieSmur(iaDecisionNow().decision) ? `L'équipe part. Raccrochez.` : `Raccrochez.`) : `Au revoir.`);
       }
       return { ok: false, erreur: `fonction inconnue` };
     }
     function liveAfter(L) {
       const a = L.after; L.after = null;
       if (!call || call.cid !== L.cid) return;
+      liveFlushOut(L);
       if (a === `transfer`) { liveClose(L); iaTransfer(); }
       else if (a === `hangup`) {
-        /* v10 : on laisse 2,5 s à l'apprenant ; s'il reprend la parole, l'appel continue */
+        /* v25.16 : l'appel est fini pour de bon (micro déjà coupé) : un bruit ne peut plus le relancer */
         const cid = call.cid; clearTimeout(call.hangT);
-        call.hangT = setTimeout(() => { call && (call.hangT = null); if (call && call.cid === cid && call.state === `live`) endCall(`hangup-ia`); }, 2500);
+        call.hangT = setTimeout(() => { call && (call.hangT = null); if (call && call.cid === cid && call.state === `live`) endCall(`hangup-ia`); }, 1500);
       }
     }
     function liveFail(L, why) {
@@ -9376,9 +9419,16 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       return v;
     }
     /* Tracé de 10 s, 250 Hz, reproductible (même graine = même tracé) */
+    /* v25.16 : rythme réellement affiché par le scope ; sans scope connecté (15 s), la cible de la phase */
+    function ecgNowState() {
+      const M = role === `exam` ? EXM.mon : monView, at = role === `exam` ? EXM.monAt : monViewAt;
+      if (M && M.ecg && M.sid === sim.sessionId && Date.now() - at < 15000) return Object.assign({}, M.ecg);
+      const T = sim.t || {};
+      return { rh: T.rhythm || `sinus`, hr: Math.round(+T.hr || 0), ect: T.ectopy || `none` };
+    }
     function exBuildEcg(rec) {
       const rnd = exMrng(rec.seed), rn = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-      const R = RHYTHMS[rec.rh] || RHYTHMS.sinus, p0 = rhythmParams(rec.rh), h0 = Object.assign({}, EX_H0, EX_HV[rec.rh] || {});
+      const R = RHYTHMS[rec.rh] || RHYTHMS.sinus, p0 = rec.p || rhythmParams(rec.rh), h0 = Object.assign({}, EX_H0, EX_HV[rec.rh] || {});
       const FS = 250, N = 2500, beats = [], pw = [];
       const hr = Math.max(0, +rec.hr || 0);
       if (R.mode === `beats` && hr >= 4) {
@@ -9388,7 +9438,13 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
           if (R.irregular) rr *= 0.62 + rnd() * 0.76; else rr *= 1 + rn() * 0.012;
           beats.push({ t0: t, rr, p: p0, h: h0 });
           const ect = rec.ect || `none`, okPvc = ![`vt`, `vt_pulse`, `pea`].includes(rec.rh);
-          const pvc = okPvc && (ect === `bigem` || (ect === `freq` && rnd() < 0.2) || (ect === `rare` && rnd() < 0.05));
+          if (ect === `pause` && rnd() < 0.3) { t += rr * (2 + rnd()); continue; }
+          if (ect === `salvo` && okPvc && rnd() < 0.35) {
+            const n = 2 + Math.floor(rnd() * 3);
+            for (let j = 0; j < n; j++) beats.push({ t0: t + rr * 0.55 + j * 0.36, rr: 0.36, p: Object.assign({}, PVC_P, { pr: p0.pr }), h: { st: 230, t: 230 }, pvc: true });
+            t += rr * 1.75 + n * 0.36; continue;
+          }
+          const pvc = okPvc && (ect === `bigem` || ect === `salvo` || (ect === `freq` && rnd() < 0.2) || (ect === `rare` && rnd() < 0.05));
           if (pvc) { beats.push({ t0: t + rr * 0.6, rr: rr * 1.4, p: Object.assign({}, PVC_P, { pr: p0.pr }), h: { st: 230, t: 230 }, pvc: true }); t += rr * 2; }
           else t += rr;
         }
@@ -9425,13 +9481,14 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       return { FS, N, leads, beats, meas: exMeas(rec, beats) };
     }
     function exMeas(rec, beats) {
-      const R = RHYTHMS[rec.rh] || RHYTHMS.sinus, p = rhythmParams(rec.rh);
+      const R = RHYTHMS[rec.rh] || RHYTHMS.sinus, p = rec.p || rhythmParams(rec.rh);
       if (R.mode === `vf`) return { hr: null, pr: null, qrs: null, qt: null, qtc: null, ax: null };
       if (R.mode === `asys` || !beats.length) return { hr: 0, pr: null, qrs: null, qt: null, qtc: null, ax: null };
       const main = beats.filter((b) => !b.pvc && b.t0 >= 0 && b.t0 < 10);
       const rr = main.length > 1 ? (main[main.length - 1].t0 - main[0].t0) / (main.length - 1) : 60 / rec.hr;
       const qt = exQt(p, rr), hasP = p.pAmp > 0.02 && !R.pIndep;
-      return { hr: Math.round(60 / rr), pr: hasP ? Math.round(p.pr * 1000) : null, qrs: Math.round(p.qrsd * 1000), qt: Math.round(qt * 1000), qtc: Math.round(qt / Math.sqrt(rr) * 1000), ax: Math.round(((p.qrsAng + 540) % 360) - 180) };
+      const all = beats.filter((b) => b.t0 >= 0 && b.t0 < 10).map((b) => b.t0), hrM = all.length > 1 ? 60 * (all.length - 1) / (all[all.length - 1] - all[0]) : 60 / rr;   // v25.16 : extrasystoles comptées, comme au scope
+      return { hr: Math.round(hrM), pr: hasP ? Math.round(p.pr * 1000) : null, qrs: Math.round(p.qrsd * 1000), qt: Math.round(qt * 1000), qtc: Math.round(qt / Math.sqrt(rr) * 1000), ax: Math.round(((p.qrsAng + 540) % 360) - 180) };
     }
 
     /* ---------- ECG : dessin sur papier millimétré ---------- */
@@ -9531,7 +9588,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       const base = { sinus: [`sinus`], lvh: [`sinus`, `lvh`], af: [`af`], bav3: [`bav3`, `qrswide`], hyperk1: [`sinus`, `tpeak`], hyperk2: [`tpeak`, `pflat`, `prlong`, `qrswide`], hyperk3: [`tpeak`, `pflat`, `qrswide`], hyperk_sine: [`sine`, `qrswide`, `pflat`], stemi_early: [`sinus`, `thyper`], stemi: [`sinus`, `stup`, `mirror`], vt: [`tv`, `qrswide`], vt_pulse: [`tv`, `qrswide`], pea: [`qrswide`], vf: [`fv`], vf_fine: [`fv`], asystole: [`asys`] }[rec.rh] || [`sinus`];
       const ok = new Set(base), neutral = new Set({ hyperk2: [`sinus`, `brady`], hyperk1: [`brady`], pea: [`sinus`, `brady`, `tachy`], bav3: [`brady`] }[rec.rh] || []);
       if (R.mode === `beats` && ![`vt`, `vt_pulse`].includes(rec.rh)) { if (hr < 50) ok.add(`brady`); if (hr > 100) ok.add(`tachy`); }
-      if (R.mode === `beats` && rec.ect && rec.ect !== `none`) ok.add(`pvc`);
+      if (R.mode === `beats` && rec.ect && rec.ect !== `none` && rec.ect !== `pause`) ok.add(`pvc`);
       if (rec.rh === `sinus` && hr >= 50 && hr <= 100 && !ok.has(`pvc`)) ok.add(`normal`);
       return { ok, neutral };
     }
@@ -9690,7 +9747,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
 
     /* ---------- Persistance et envois ---------- */
     let exSaveT = null;
-    function exSave() { clearTimeout(exSaveT); exSaveT = setTimeout(() => storeSet(EXM_KEY, { pin: appState.pin, sim, sid: EXM.sid, ecgs: EXM.ecgs, ists: EXM.ists, picks: EXM.picks, ist: EXM.ist, pw: EXM.pw, elec: EXM.elec, leadsOk: EXM.leadsOk, i15: EXM.i15, focus: EXM.focus, set: EXM.set, out: EXM.out.slice(-40) }), 300); }
+    function exSave() { clearTimeout(exSaveT); exSaveT = setTimeout(() => storeSet(EXM_KEY, { pin: appState.pin, sim, sid: EXM.sid, ecgs: EXM.ecgs, ists: EXM.ists, picks: EXM.picks, ist: EXM.ist, pw: EXM.pw, offAt: EXM.offAt || 0, elec: EXM.elec, leadsOk: EXM.leadsOk, i15: EXM.i15, focus: EXM.focus, set: EXM.set, out: EXM.out.slice(-40) }), 300); }
     function exLoad() {
       const s = storeGet(EXM_KEY);
       if (!s) return;
@@ -9699,7 +9756,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       Object.assign(EXM, { sid: s.sid || ``, ecgs: s.ecgs || [], ists: s.ists || [], picks: s.picks || [], ist: s.ist || null, out: s.out || [] });
       EXM.set = Object.assign(EXM.set, s.set || {});
       EXM.pw = Object.assign({ ecg: 0, ist: 0 }, s.pw || {}); for (const k of [`ecg`, `ist`]) if (EXM.pw[k] && EXM.pw[k] !== 1) EXM.pw[k] = 1;
-      EXM.elec = s.elec || null; EXM.leadsOk = !!s.leadsOk; EXM.i15 = s.i15 || null; EXM.focus = s.focus || `ecg`;
+      EXM.offAt = s.offAt || 0; EXM.elec = s.elec || null; EXM.leadsOk = !!s.leadsOk; EXM.i15 = s.i15 || null; EXM.focus = s.focus || `ecg`;
       if (EXM.ist) { EXM.view = `ist`; EXM.curI = (EXM.ists[EXM.ists.length - 1] || {}).id || ``; }
     }
     /* Envoi fiable : chaque message est renvoyé jusqu'à l'accusé de réception de la télécommande */
@@ -9714,7 +9771,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       for (const o of EXM.out) if (now - o.at > 4000) { o.at = now; o.n++; publishSyncMessage(o.m); }
     }
     function exNewSession() {
-      EXM.sid = sim.sessionId || ``; EXM.ecgs = []; EXM.ists = []; EXM.picks = []; EXM.ist = null; EXM.acq = null; EXM.view = `home`; EXM.curE = ``; EXM.curI = ``; EXM.pw = { ecg: 0, ist: 0 }; EXM.elec = null; EXM.elecKo = ``; EXM.leadsOk = false; EXM.i15 = null; EXM.badLeads = []; EXM.out = [];
+      EXM.sid = sim.sessionId || ``; EXM.ecgs = []; EXM.ists = []; EXM.picks = []; EXM.ist = null; EXM.acq = null; EXM.view = `home`; EXM.curE = ``; EXM.curI = ``; EXM.pw = { ecg: 0, ist: 0 }; EXM.elec = null; EXM.elecKo = ``; EXM.leadsOk = false; EXM.i15 = null; EXM.badLeads = []; EXM.out = []; EXM.offAt = 0; EXM.mon = null;
       exCloseModal(); exSave();
     }
     function examOnSim(nsim) {
@@ -9789,7 +9846,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     function exPower(k) {
       toneAudio();
       if (EXM.pw[k]) { if ((k === `ecg` && (EXM.acq || EXM.elec)) || (k === `ist` && EXM.ist)) return; EXM.pw[k] = 0; if (k === `ist`) EXM.i15 = null; exSave(); exRender(true); return; }
-      EXM.pw[k] = Date.now(); EXM.focus = k; exRenderKey = ``; exRender(true);
+      EXM.pw[k] = Date.now(); if (k === `ecg`) EXM.offAt = 0; EXM.focus = k; exRenderKey = ``; exRender(true);
       ctBeep([660], 0.08, 0.06);
       setTimeout(() => { if (EXM.pw[k]) { EXM.pw[k] = 1; ctBeep([990], 0.12, 0.07); if (k === `ecg` && !EXM.leadsOk) exElecAsk(); exSave(); exRender(true); } }, 1800);
     }
@@ -9814,7 +9871,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (!P) lcd = `<div class="se-lcd off"></div>`;
       else if (P !== 1) lcd = `<div class="se-lcd boot"><b>EDAN</b><i><em></em></i></div>`;
       else {
-        lcd = `<div class="se-lcd"><div class="se-st"><span class="se-id">0000000001<br>${esc(pt.name || `PATIENT`)}</span><span class="se-ld ${EXM.elec ? `blink` : ``}">${leads.map((l) => `<i class="${ok || (EXM.elecKo && !bad.includes(l)) ? `ok` : `ko`}">${l}</i>`).join(``)}</span><span class="se-auto">AUTO</span><span class="se-hr">♥ <b id="se-hr">${ok && A ? (sim.t || {}).hr || `---` : ok ? `` : `---`}</b></span><span class="se-time">${pad2(d.getHours())}:${pad2(d.getMinutes())}</span></div>
+        lcd = `<div class="se-lcd"><div class="se-st"><span class="se-id">0000000001<br>${esc(pt.name || `PATIENT`)}</span><span class="se-ld ${EXM.elec ? `blink` : ``}">${leads.map((l) => `<i class="${ok || (EXM.elecKo && !bad.includes(l)) ? `ok` : `ko`}">${l}</i>`).join(``)}</span><span class="se-auto">AUTO</span><span class="se-hr">♥ <b id="se-hr">${ok && A ? ecgNowState().hr || `---` : ok ? `` : `---`}</b></span><span class="se-time">${pad2(d.getHours())}:${pad2(d.getMinutes())}</span></div>
           <div class="se-mid"><canvas id="se-cv"></canvas><div class="se-side"><span>25mm/s<br>10mm/mV</span><span>100Hz</span><span>⚙<br>Setup</span><span>🗀<br>File</span></div></div>`;
         if (A) lcd += `<div class="se-msg"><b>Acquisition…</b><div class="ex-bar"><i id="ex-acq-bar"></i></div></div>`;
         else if (EXM.elecKo) lcd += `<div class="se-msg bad blink">⚠ ${esc(EXM.elecKo)}</div>`;
@@ -9890,13 +9947,21 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (k >= 1) { EXM.acq = null; exEcgDone(A); return; }
       setTimeout(exAcqTick, 200);
     }
+    /* v25.16 : l'électrocardiographe s'éteint tout seul 1 min après la sortie de la feuille (le tracé imprimé reste affiché) */
+    const EX_OFF_MS = 60000;
+    function exAutoOff() {
+      if (!EXM.offAt || Date.now() < EXM.offAt || EXM.acq || EXM.elec) return;
+      EXM.offAt = 0;
+      if (EXM.pw.ecg !== 1) return;
+      EXM.pw.ecg = 0; ctBeep([660], 0.12, 0.05); exSave(); exRender();
+    }
     function exEcgDone(A) {
-      const T = sim.t || {};
-      const rec = { id: uid(), ts: Date.now(), step: sim.stepIdx, rh: T.rhythm || `sinus`, hr: Math.round(+T.hr || 0), ect: T.ectopy || `none`, seed: (Math.random() * 2 ** 31) | 0, bed: (sim.patient || {}).bed || ``, name: (sim.patient || {}).name || `` };
+      const rec = { id: uid(), ts: Date.now(), step: sim.stepIdx, ...ecgNowState(), seed: (Math.random() * 2 ** 31) | 0, bed: (sim.patient || {}).bed || ``, name: (sim.patient || {}).name || `` };
       const d = exBuildEcg(rec); rec.meas = d.meas;
       Object.defineProperty(rec, `_d`, { value: d, enumerable: false, writable: true });
       EXM.ecgs.push(rec); EXM.curE = rec.id; if (!exWide()) EXM.view = `ecg`;
       EXM.freshE = 1; setTimeout(() => { EXM.freshE = 0; exRenderKey = ``; exRender(true); }, 2600);
+      EXM.offAt = Date.now() + EX_OFF_MS;
       exPrintSnd();
       exSend({ type: `EXAM_ECG`, id: rec.id, rh: rec.rh, hr: rec.meas.hr, step: rec.step, push: A.push ? 1 : 0, n: EXM.ecgs.length });
       exSave(); exRender(true);
@@ -10336,12 +10401,18 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
       const g = cv.getContext(`2d`); g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.fillStyle = `#000`; g.fillRect(0, 0, w, h);
-      const T = sim.t || {}, live = EXM.leadsOk && !EXM.elecKo && EXM.pw.ecg === 1;
+      const T = ecgNowState(), live = EXM.leadsOk && !EXM.elecKo && EXM.pw.ecg === 1;
       const bad = EXM.badLeads || [], limbBad = bad.some((e) => [`R`, `L`, `F`, `N`].includes(e));
       const leadLive = (ld) => (EXM.pw.ecg === 1 && EXM.elecKo ? !(/^V/.test(ld) ? bad.includes(`C` + ld.slice(1)) : limbBad) : live);
       const anyLive = live || (EXM.pw.ecg === 1 && !!EXM.elecKo);
-      const key = `${T.rhythm}|${Math.round(+T.hr || 0)}|${T.ectopy}`;
-      if (anyLive && exLcd.key !== key) { exLcd.key = key; exLcd.d = exBuildEcg({ rh: T.rhythm || `sinus`, hr: Math.round(+T.hr || 0), ect: T.ectopy || `none`, seed: 777 }); }
+      /* FC arrondie à 4 près : on ne refait pas le tracé pour 1 battement ; la partie déjà écrite à l'écran garde l'ancien rythme */
+      const hq = T.hr > 8 ? Math.round(T.hr / 4) * 4 : T.hr, now = performance.now() / 1000;
+      const key = `${T.rh}|${hq}|${T.ect}|${T.p ? [T.p.qrsd, T.p.tAmp, T.p.stAmp].map((x) => (+x || 0).toFixed(2)).join() : ``}`;
+      if (anyLive && exLcd.key !== key) {
+        exLcd.key = key; exLcd.d = exBuildEcg({ rh: T.rh, hr: hq, ect: T.ect, p: T.p, seed: 777 });
+        exLcd.seg = (exLcd.seg || []).filter((s, n, a) => n === a.length - 1 || a[n + 1].t > now - 5).concat([{ t: exLcd.seg && exLcd.seg.length ? now : -1e9, d: exLcd.d }]);
+      }
+      const segAt = (tt) => { const S = exLcd.seg; for (let n = S.length - 1; n > 0; n--) if (tt >= S[n].t) return S[n].d; return S[0].d; };
       const D = exLcd.d, cols = [[`I`, `II`, `III`, `aVR`, `aVL`, `aVF`], [`V1`, `V2`, `V3`, `V4`, `V5`, `V6`]];
       const rowH = h / 6, colW = w / 2, Wsec = 4, t = performance.now() / 1000, f = (t % Wsec) / Wsec;
       g.font = `10px Arial`; g.lineWidth = 1.2;
@@ -10355,13 +10426,13 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
           const u = px / (colW - 6);
           if (u > f && u < f + 0.03) { g.stroke(); g.beginPath(); continue; }
           let v = 0;
-          if (lv && D) { const tt = u <= f ? t - (f - u) * Wsec : t - (f - u + 1) * Wsec; const i = ((Math.floor(tt * D.FS) % D.N) + D.N) % D.N; v = D.leads[ld][i]; }
+          if (lv && D) { const tt = u <= f ? t - (f - u) * Wsec : t - (f - u + 1) * Wsec; const E = segAt(tt), i = ((Math.floor(tt * E.FS) % E.N) + E.N) % E.N; v = E.leads[ld][i]; }
           const y = yb - clamp(v, -1.6, 1.8) * amp;
           if (px === 0 || (u >= f + 0.03 && u - 1.5 / (colW - 6) <= f + 0.03)) g.moveTo(x0 + 3 + px, y); else g.lineTo(x0 + 3 + px, y);
         }
         g.stroke();
       }));
-      const hr = $(`se-hr`); if (hr && live) { const m = D && D.meas ? D.meas.hr : null; hr.textContent = m == null ? `---` : m; }
+      const hr = $(`se-hr`); if (hr && live) { const m = D && D.meas ? D.meas.hr : null; hr.textContent = m == null ? `---` : m && T.hr ? T.hr : m; }
     }
 
     /* ---------- Démarrage du poste examens ---------- */
@@ -10391,7 +10462,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       tick(); setInterval(tick, 3000);
       setInterval(() => {
         const d = new Date(simClock(Date.now())); setTxt(`ex-clock`, `${pad2(d.getHours())}:${pad2(d.getMinutes())}`);
-        exIstTick(); exFlush(); exRender();
+        exIstTick(); exFlush(); exAutoOff(); exRender();
       }, 1000);
     }
 
@@ -10413,6 +10484,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (/^EXAM_/.test(msg.type)) { examMsg(msg); return; }
       if (role === `exam`) {
         if (msg.type === `SCN_CHUNK`) onScnChunk(msg);
+        else if (msg.type === `MON` && msg.mon) { EXM.mon = msg.mon; EXM.monAt = Date.now(); }
         else if ((msg.type === `SIM` || msg.type === `SIM_STATE`) && msg.sim) examOnSim(msg.sim);
         return;
       }
