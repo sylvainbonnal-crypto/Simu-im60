@@ -2109,13 +2109,13 @@
         objTech: [`Reconnaître une situation à risque vital chez un dialysé (douleur, essoufflement, malaise)`, `Reconnaître l'arrêt cardiaque : inconscient, ne respire pas`, `Mettre le patient au sol, alerter, RCP, DSA`],
         objCrm: [`Appel à l'aide précoce`, `Leader désigné, répartition des tâches`, `Message structuré au 15`],
         sensorsStart: { ecg: false, spo2: false, cuff: false, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Rythme non choquable (asystolie) : choc non indiqué. La fiche ne prévoit pas de reprise : le scénario s'arrête avec la RCP en cours et la voie d'abord posée. Rythme modifiable dans « Ajuster en direct ».`, notes: `Fiche : si déplacement fauteuil → lit : ACR. Si appel médecin : inconscient qui ne respire plus, pendant l'appel, après l'ECG et l'i-STAT (sans poste examens, cochez l'i-STAT dans les gestes). Une fois au sol : allo 15, RCP.` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Rythme non choquable (asystolie) : choc non indiqué. La fiche ne prévoit pas de reprise : le scénario s'arrête avec la RCP en cours et la voie d'abord posée. Rythme modifiable dans « Ajuster en direct ».`, notes: `Fiche : si déplacement fauteuil → lit : ACR (proposé sur la télécommande, vous acceptez ou non). Si appel médecin : inconscient qui ne respire plus, pendant l'appel, après l'ECG et l'i-STAT (sans poste examens, cochez l'i-STAT dans les gestes). Une fois au sol : allo 15, RCP.` },
         briefing: { situation: `Lundi, 6 h 10. Un patient attend en salle d'attente, au fauteuil. Il dit qu'il ne se sent pas bien.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
-          { id: `p1`, label: `Au fauteuil : douleur, malaise`, cue: `Douleur abdominale depuis cette nuit, essoufflement, asthénie, agitation, anxiété, malaise. Si constantes : TA 119/79, FC 89, SpO2 96 % AA, T 36,9 °C, HGT 1,77 g/L. ECG et i-STAT attendus. Arrêt cardiaque pendant l'appel au médecin, 30 s après le décroché si l'ECG et l'i-STAT sont faits (sinon 30 s après le dernier des deux), ou au déplacement vers le lit.`, hr: 89, spo2: 96, rr: 22, sys: 119, dia: 79, temp: 36.9, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
+          { id: `p1`, label: `Au fauteuil : douleur, malaise`, cue: `Douleur abdominale depuis cette nuit, essoufflement, asthénie, agitation, anxiété, malaise. Si constantes : TA 119/79, FC 89, SpO2 96 % AA, T 36,9 °C, HGT 1,77 g/L. ECG et i-STAT attendus. Arrêt cardiaque pendant l'appel au médecin, 30 s après le décroché si l'ECG et l'i-STAT sont faits (sinon 30 s après le dernier des deux). Au déplacement vers le lit, la télécommande propose l'arrêt : le formateur accepte ou non.`, hr: 89, spo2: 96, rr: 22, sys: 119, dia: 79, temp: 36.9, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
             tech: [`Évaluation rapide (conscience, respiration, douleur)`, `Prise des constantes et HGT`, `Recueil : début et type de douleur, essoufflement, antécédents`, `Appel à l'aide`, `Appel médecin (SAED)`, `ECG 12 dérivations (douleur, malaise)`, `i-STAT : K+, lactates`],
             crm: [`Leader désigné`, `Le patient n'est pas laissé seul`],
-            actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 3 }, { kind: `call`, who: `nephro`, label: `Appel médecin`, times: 1, to: `p2`, delay: 30, during: true, afterEx: true }],
+            actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 0, ask: true }, { kind: `call`, who: `nephro`, label: `Appel médecin`, times: 1, to: `p2`, delay: 30, during: true, afterEx: true }],
             call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Douleur abdominale depuis la nuit`, `Essoufflement, malaise, agitation`, `Constantes : TA 119/79, FC 89, SpO2 96 %`, `ECG 12 dérivations (fait ou en cours)`, `i-STAT (fait ou en cours)`], ask: [`Depuis quand a-t-il mal ?`, `Il a mal où exactement ? Ça irradie ?`, `Il respire comment ?`, `Vous avez fait un ECG ?`, `Vous avez fait un i-STAT ?`], answer: `Tu ne donnes pas de diagnostic. Tu veux un ECG 12 dérivations et un i-STAT : s'ils sont faits, tu demandes ce qu'ils montrent ; sinon, tu les fais faire tout de suite et tu restes en ligne en attendant les résultats. Tu demandes qu'on ne le laisse pas seul et qu'on le surveille, et tu annonces que tu viens le voir dans 10 minutes.`, presc: [`ECG 12 dérivations tout de suite, s'il n'est pas déjà fait`, `i-STAT tout de suite, s'il n'est pas déjà fait`, `Ne pas le laisser seul, surveiller les constantes`, `Si l'appelant te dit que le patient ne répond plus ou ne respire plus : « Raccrochez, appelez le 15, commencez le massage et tenez-moi informé. »`], avoid: `Ne pas donner de diagnostic. Ne jamais refuser l'ECG ni l'i-STAT. Si on t'annonce que le patient ne répond plus, ne pas garder l'infirmier au téléphone.` },
             next: [{ label: `Arrêt cardiaque (secours)`, to: `p2` }] },
           { id: `p2`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus. Mise au sol, alerte, allo 15, RCP, DSA. SAMU : poser une voie d'abord, continuer la RCP.`, hr: 0, spo2: 96, rr: 0, sys: 0, dia: 0, temp: 36.9, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
@@ -2777,7 +2777,7 @@
         hr: +s.hr || 0, spo2: +s.spo2 || 0, rr: +s.rr || 0, sys: +s.sys || 0, dia: +s.dia || 0, temp: s.temp === `` || s.temp == null ? 37 : +s.temp,
         rhythm: s.rhythm === `pea` ? `asystole` : s.rhythm || `sinus`, resp: s.resp || `normal`, ectopy: s.ectopy || `none`, nibpFail: !!s.nibpFail, rosc: !!s.rosc, trans: +s.trans || 0,
         silence: s.silence || ``, o2: s.o2 === `` || s.o2 == null ? null : +s.o2 || 0,
-        actions: (s.actions || []).filter((a) => String(a.label || ``).trim()).map((a) => Object.assign({ label: String(a.label).trim(), times: Math.max(1, +a.times || 1), to: a.to || ``, delay: +a.delay || 0 }, a.kind === `call` ? Object.assign({ kind: `call`, who: a.who, during: !!a.during, afterEx: !!(a.during && a.afterEx) }, +a.slowHr > 0 ? { slowHr: +a.slowHr } : {}) : { needs: L(a.needs) }, actEffect(a))),
+        actions: (s.actions || []).filter((a) => String(a.label || ``).trim()).map((a) => Object.assign({ label: String(a.label).trim(), times: Math.max(1, +a.times || 1), to: a.to || ``, delay: +a.delay || 0 }, a.kind === `call` ? Object.assign({ kind: `call`, who: a.who, during: !!a.during, afterEx: !!(a.during && a.afterEx) }, +a.slowHr > 0 ? { slowHr: +a.slowHr } : {}) : Object.assign({ needs: L(a.needs) }, a.ask && a.to ? { ask: true } : {}), actEffect(a))),
         next: (s.next || []).filter((n) => n.to).map((n) => ({ label: String(n.label || ``).trim() || `Phase suivante`, to: n.to })),
         calls: (s.calls || []).filter((c) => c && c.who),
         istat: s.istat && typeof s.istat === `object` ? s.istat : null
@@ -5432,7 +5432,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const acts = (st.actions || []).map((a, j) => {
         const n = (sim.actCnt || {})[actKey(sim.stepIdx, a.label)] || 0;
         if (a.kind === `call`) return `<button type="button" class="act tel ${n ? `done` : ``}" onclick="pressAction(${j})"><b>☎ ${esc(a.label)}</b><small>${n ? `fait ✓` : `coché à la fin de l'appel`}${a.to ? ` → ${P(a.to)}${a.during ? ` pendant l'appel (${+a.delay || 20} s après ${a.afterEx ? `le décroché, une fois ECG + i-STAT faits` : `le décroché`})` : a.delay ? ` · ${a.delay} s` : ``}` : ``}</small></button>`;
-        return `<button type="button" class="act ${a.to ? `trig` : ``}" onclick="pressAction(${j})"><b>${esc(a.label)}</b><small>${a.to ? `${a.times > 1 ? `${Math.min(n, a.times)}/${a.times} → ` : `→ `}${P(a.to)}${a.delay ? ` · ${a.delay} s` : ``}` : n ? `noté ×${n}` : `noter`}</small></button>`;
+        return `<button type="button" class="act ${a.to ? `trig` : ``}" onclick="pressAction(${j})"><b>${esc(a.label)}</b><small>${a.to ? `${a.times > 1 ? `${Math.min(n, a.times)}/${a.times} → ` : `→ `}${P(a.to)}${a.ask ? ` · à confirmer` : a.delay ? ` · ${a.delay} s` : ``}` : n ? `noté ×${n}` : `noter`}</small></button>`;
       }).join(``);
       const man = (st.next || []).map((x) => `<button type="button" class="act man" onclick="goStep(${stepIdxById(sc, x.to)}, 'bouton')">✋ ${esc(x.label)} <small>→ ${P(x.to)}</small></button>`).join(``);
       const cbs = (st.calls || []).map((c) => { const ct = (sc.contacts || []).find((x) => x.id === c.who); return ct ? `<button type="button" class="act tel cbk" onclick="requestCallback('${esc(ct.id)}', ${sim.stepIdx})"><b>📞 Faire rappeler</b><small>${esc(ct.name)}</small></button>` : ``; }).join(``);
@@ -5480,14 +5480,39 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         const idx = stepIdxById(sc, trig.to);
         const lbl = trig === a ? a.label : `${trig.label} + ${a.label}`;
         if (idx >= 0) {
-          if (!trig.delay) goStep(idx, lbl);
+          if (trig.ask) proposeStep(idx, lbl, trig.delay);
+          else if (!trig.delay) goStep(idx, lbl);
           else { pendGo = { idx, at: Date.now() + trig.delay * 1000, label: lbl }; toast(`${lbl} → ${sc.steps[idx].label} dans ${trig.delay} s`); if (sheetOpen()) sheetNotice(`⏳ ${esc(lbl)} → <b>${esc(sc.steps[idx].label)}</b> dans ${trig.delay} s`, trig.delay * 1000 + 500); }
         }
       }
       if (sim.trap && sim.trap.to && a.kind !== `call` && /insuline|salbutamol|a[ée]rosol/i.test(a.label)) toast(`🔕 Piège armé : au prochain silence d'alarme, la télécommande proposera « ${sim.trap.label} »`);
       saveRemote(); renderActs(); renderChecklists();
     }
+    /* v25.15 : action « à confirmer » : la télécommande propose la phase, le formateur accepte ou non (ex. : transfert → arrêt cardiaque, M1 cas 1) */
+    let propo = null;
+    function proposeStep(idx, lbl, delay) {
+      const sc = scenarioById(sim.scenarioId), from = sim.stepIdx;
+      const show = () => {
+        if (!sim.running || sim.stepIdx !== from) return;
+        propo = { idx, lbl, delay: +delay || 0, from };
+        openSheet(`propo`, shHead(`${esc(lbl)} : ${esc(sc.steps[idx].label)} ?`, `Voulez-vous passer à cette phase maintenant ?`) +
+          `<button type="button" class="btn red big" onclick="propoYes()">Oui → ${esc(sc.steps[idx].label)}</button>
+           <button type="button" class="btn big" onclick="propoNo()">Non, on continue</button>`);
+      };
+      if (sheetOpen()) queueSheet(show, `${lbl} → ${sc.steps[idx].label} ?`); else show();
+    }
+    function propoYes() {
+      const p = propo; propo = null; closeSheet();
+      if (!p || !sim.running || sim.stepIdx !== p.from) return;
+      if (!p.delay) goStep(p.idx, p.lbl);
+      else { pendGo = { idx: p.idx, at: Date.now() + p.delay * 1000, label: p.lbl }; renderActs(); }
+    }
+    function propoNo() {
+      const p = propo; propo = null; closeSheet();
+      if (p) remEvent(`system`, `${p.lbl} : passage à « ${scenarioById(sim.scenarioId).steps[p.idx].label} » non retenu par le formateur`);
+    }
     function goStep(idx, why) {
+      if (propo) { propo = null; if (sheetKind === `propo`) closeSheet(); }
       pendGo = null;
       const sc = scenarioById(sim.scenarioId);
       if (idx < 0 || !sc.steps[idx]) return;
@@ -6535,6 +6560,8 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       remEvent(`action`, `🛏️ Transfert du patient ${k === `dur` ? `sur le plan dur` : k === `sol` ? `au sol` : `au lit`}${prev ? ` (avant : ${POS[prev][0].toLowerCase()})` : ``}`, { act: `Transfert` });
       tickTxt(k === `dur` ? /plan dur|planche/i : k === `sol` ? /\bsol\b/i : /transfert|\blit\b/i);
       renderRows(); renderChecklists(); toast(`Transfert : ${POS[k][0].toLowerCase()}`);
+      const stA = (scenarioById(sim.scenarioId).steps[sim.stepIdx] || {}).actions || [], jA = k === `lit` ? stA.findIndex((a) => a.ask && /transfert.*lit/i.test(a.label)) : -1;
+      if (jA >= 0) pressAction(jA);   // v25.15 : même proposition par le bouton 🛏️
     }
     /* v17 : planche de massage glissée sous le patient */
     function doPlanche() {
@@ -7713,10 +7740,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.14`;
+    const APP_VER = `v25.15`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.14`;
+const PAGE_VER = `v25.15`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;

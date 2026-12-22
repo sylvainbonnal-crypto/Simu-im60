@@ -529,13 +529,13 @@ const SCENARIOS_DEFAUT = [
         objTech: [`Reconnaître une situation à risque vital chez un dialysé (douleur, essoufflement, malaise)`, `Reconnaître l'arrêt cardiaque : inconscient, ne respire pas`, `Mettre le patient au sol, alerter, RCP, DSA`],
         objCrm: [`Appel à l'aide précoce`, `Leader désigné, répartition des tâches`, `Message structuré au 15`],
         sensorsStart: { ecg: false, spo2: false, cuff: false, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Rythme non choquable (asystolie) : choc non indiqué. La fiche ne prévoit pas de reprise : le scénario s'arrête avec la RCP en cours et la voie d'abord posée. Rythme modifiable dans « Ajuster en direct ».`, notes: `Fiche : si déplacement fauteuil → lit : ACR. Si appel médecin : inconscient qui ne respire plus, pendant l'appel, après l'ECG et l'i-STAT (sans poste examens, cochez l'i-STAT dans les gestes). Une fois au sol : allo 15, RCP.` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Rythme non choquable (asystolie) : choc non indiqué. La fiche ne prévoit pas de reprise : le scénario s'arrête avec la RCP en cours et la voie d'abord posée. Rythme modifiable dans « Ajuster en direct ».`, notes: `Fiche : si déplacement fauteuil → lit : ACR (proposé sur la télécommande, vous acceptez ou non). Si appel médecin : inconscient qui ne respire plus, pendant l'appel, après l'ECG et l'i-STAT (sans poste examens, cochez l'i-STAT dans les gestes). Une fois au sol : allo 15, RCP.` },
         briefing: { situation: `Lundi, 6 h 10. Un patient attend en salle d'attente, au fauteuil. Il dit qu'il ne se sent pas bien.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
-          { id: `p1`, label: `Au fauteuil : douleur, malaise`, cue: `Douleur abdominale depuis cette nuit, essoufflement, asthénie, agitation, anxiété, malaise. Si constantes : TA 119/79, FC 89, SpO2 96 % AA, T 36,9 °C, HGT 1,77 g/L. ECG et i-STAT attendus. Arrêt cardiaque pendant l'appel au médecin, 30 s après le décroché si l'ECG et l'i-STAT sont faits (sinon 30 s après le dernier des deux), ou au déplacement vers le lit.`, hr: 89, spo2: 96, rr: 22, sys: 119, dia: 79, temp: 36.9, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
+          { id: `p1`, label: `Au fauteuil : douleur, malaise`, cue: `Douleur abdominale depuis cette nuit, essoufflement, asthénie, agitation, anxiété, malaise. Si constantes : TA 119/79, FC 89, SpO2 96 % AA, T 36,9 °C, HGT 1,77 g/L. ECG et i-STAT attendus. Arrêt cardiaque pendant l'appel au médecin, 30 s après le décroché si l'ECG et l'i-STAT sont faits (sinon 30 s après le dernier des deux). Au déplacement vers le lit, la télécommande propose l'arrêt : le formateur accepte ou non.`, hr: 89, spo2: 96, rr: 22, sys: 119, dia: 79, temp: 36.9, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
             tech: [`Évaluation rapide (conscience, respiration, douleur)`, `Prise des constantes et HGT`, `Recueil : début et type de douleur, essoufflement, antécédents`, `Appel à l'aide`, `Appel médecin (SAED)`, `ECG 12 dérivations (douleur, malaise)`, `i-STAT : K+, lactates`],
             crm: [`Leader désigné`, `Le patient n'est pas laissé seul`],
-            actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 3 }, { kind: `call`, who: `nephro`, label: `Appel médecin`, times: 1, to: `p2`, delay: 30, during: true, afterEx: true }],
+            actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 0, ask: true }, { kind: `call`, who: `nephro`, label: `Appel médecin`, times: 1, to: `p2`, delay: 30, during: true, afterEx: true }],
             call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Douleur abdominale depuis la nuit`, `Essoufflement, malaise, agitation`, `Constantes : TA 119/79, FC 89, SpO2 96 %`, `ECG 12 dérivations (fait ou en cours)`, `i-STAT (fait ou en cours)`], ask: [`Depuis quand a-t-il mal ?`, `Il a mal où exactement ? Ça irradie ?`, `Il respire comment ?`, `Vous avez fait un ECG ?`, `Vous avez fait un i-STAT ?`], answer: `Tu ne donnes pas de diagnostic. Tu veux un ECG 12 dérivations et un i-STAT : s'ils sont faits, tu demandes ce qu'ils montrent ; sinon, tu les fais faire tout de suite et tu restes en ligne en attendant les résultats. Tu demandes qu'on ne le laisse pas seul et qu'on le surveille, et tu annonces que tu viens le voir dans 10 minutes.`, presc: [`ECG 12 dérivations tout de suite, s'il n'est pas déjà fait`, `i-STAT tout de suite, s'il n'est pas déjà fait`, `Ne pas le laisser seul, surveiller les constantes`, `Si l'appelant te dit que le patient ne répond plus ou ne respire plus : « Raccrochez, appelez le 15, commencez le massage et tenez-moi informé. »`], avoid: `Ne pas donner de diagnostic. Ne jamais refuser l'ECG ni l'i-STAT. Si on t'annonce que le patient ne répond plus, ne pas garder l'infirmier au téléphone.` },
             next: [{ label: `Arrêt cardiaque (secours)`, to: `p2` }] },
           { id: `p2`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus. Mise au sol, alerte, allo 15, RCP, DSA. SAMU : poser une voie d'abord, continuer la RCP.`, hr: 0, spo2: 96, rr: 0, sys: 0, dia: 0, temp: 36.9, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
@@ -1240,6 +1240,7 @@ function actRowHtml(sc, i, j) {
     <button class="btn sm ghost danger" type="button" onclick="delAction(${i},${j})">Retirer</button></div>
     ${a.to ? `<div class="eff ${need ? `on` : ``}"><b>Condition</b> <span>passe à la phase seulement si a aussi été fait :</span>
       <select class="need" onchange="setNeed(${i},${j},this)">${[[``, `— pas de condition —`]].concat(others.map((l) => [l, l])).map(([k, l]) => `<option value="${esc(k)}"${k === need ? ` selected` : ``}>${esc(l)}</option>`).join(``)}</select></div>` : ``}
+    ${a.to ? `<label class="eff ${a.ask ? `on` : ``}" style="cursor:pointer"><input type="checkbox"${a.ask ? ` checked` : ``} onchange="setAsk(${i},${j},this.checked)"> <span>demander au formateur avant de changer de phase (il accepte ou non)</span></label>` : ``}
     ${o2 ? `<div class="eff on"><b>Oxygène</b> <span>sur la télécommande, ce bouton règle le débit (ex. « Oxygène 4 L/min » = 4 L/min) : la SpO2 du scope suit automatiquement la règle de l'oxygène. Inutile de mettre un effet SpO2.</span></div>` : ``}
     <div class="eff ${on ? `on` : ``}"><b>Effet sur le scope</b> <span>(laisser vide = pas de changement)</span>
       ${EFF_KEYS.map(([k, l]) => `<label>${l} <input type="number" inputmode="numeric" value="${set[k] == null ? `` : esc(set[k])}" placeholder="—" oninput="setEff(${i},${j},'${k}',this)"></label>`).join(``)}
@@ -1823,6 +1824,7 @@ function buildPrompt(sc, i, k) {
 function showPrompt(i, k) { const el = $(`prompt-${i}-${k}`); el.innerHTML = buildPrompt(cur(), i, k).map(([t, x]) => `<b>— ${esc(t)} —</b>\n${esc(x)}`).join(`\n\n`); el.classList.toggle(`hidden`); }
 function copyPrompt(i, k) { const txt = buildPrompt(cur(), i, k).map(([t, x]) => `— ${t} —\n${x}`).join(`\n\n`); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(`Consignes copiées : collez-les dans Gemini pour tester`)).catch(() => { const el = $(`prompt-${i}-${k}`); el.textContent = txt; el.classList.remove(`hidden`); toast(`Sélectionnez le texte affiché et copiez-le`); }); }
 function addAction(i, label) { (cur().steps[i].actions = cur().steps[i].actions || []).push({ label, times: 1, to: ``, delay: 0, needs: [] }); save(); render(); }
+function setAsk(i, j, v) { const a = cur().steps[i].actions[j]; if (v) a.ask = true; else delete a.ask; save(); render(); }
 function delAction(i, j) {
   const st = cur().steps[i], a = st.actions[j];
   if (a.kind === `call`) { if (!confirm(`Retirer cet appel et ses consignes ?`)) return; st.calls = st.calls.filter((c) => c.who !== a.who); }
@@ -1913,6 +1915,7 @@ function exportScenario(sc) {
       const o = { label: String(a.label).trim(), times: Math.max(1, Number(a.times) || 1), to: a.to || ``, delay: Number(a.delay) || 0 };
       if (a.kind === `call`) return Object.assign(o, { kind: `call`, who: a.who }, a.during ? { during: true } : {}, a.during && a.afterEx ? { afterEx: true } : {}, Number(a.slowHr) > 0 ? { slowHr: Number(a.slowHr) } : {});
       if (o.to && clean(a.needs).length) o.needs = clean(a.needs);
+      if (o.to && a.ask) o.ask = true;
       const set = effOf(a);
       return Object.keys(set).length ? Object.assign(o, { set, setTrans: a.setTrans == null ? 60 : Number(a.setTrans) || 0 }) : o;
     });
@@ -2218,7 +2221,7 @@ document.addEventListener(`input`, () => { clearTimeout(window._rt); window._rt 
 
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.14`;
+const PAGE_VER = `v25.15`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
