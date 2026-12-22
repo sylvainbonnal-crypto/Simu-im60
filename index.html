@@ -2103,20 +2103,20 @@
         trigger: `Lundi 6 h 10. Le patient attend au fauteuil en salle d'attente. Il a mal au ventre depuis cette nuit.`,
         initialState: `Douleur abdominale depuis la nuit, sensation d'essoufflement, asthénie, agitation et anxiété, sensation de malaise.`,
         infoToObtain: [`Début de la douleur (cette nuit)`, `Essoufflement, malaise`, `Constantes et glycémie`],
-        hidden: `Le patient fait un arrêt cardiaque dès qu'on le déplace du fauteuil vers le lit, ou pendant l'appel au médecin.`,
+        hidden: `Le patient fait un arrêt cardiaque dès qu'on le déplace du fauteuil vers le lit, ou pendant l'appel au médecin, une fois l'ECG et l'i-STAT faits.`,
         trap: `Laisser le patient au fauteuil en salle d'attente ; attribuer les signes à l'anxiété ou à une douleur digestive.`,
         disturb: [`Agitation et anxiété du patient`],
         objTech: [`Reconnaître une situation à risque vital chez un dialysé (douleur, essoufflement, malaise)`, `Reconnaître l'arrêt cardiaque : inconscient, ne respire pas`, `Mettre le patient au sol, alerter, RCP, DSA`],
         objCrm: [`Appel à l'aide précoce`, `Leader désigné, répartition des tâches`, `Message structuré au 15`],
         sensorsStart: { ecg: false, spo2: false, cuff: false, temp: false },
-        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Rythme non choquable (asystolie) : choc non indiqué. La fiche ne prévoit pas de reprise : le scénario s'arrête avec la RCP en cours et la voie d'abord posée. Rythme modifiable dans « Ajuster en direct ».`, notes: `Fiche : si déplacement fauteuil → lit : ACR. Si appel médecin : inconscient qui ne respire plus. Une fois au sol : allo 15, RCP.` },
+        trainer: { roles: ROLES_DEFAUT.slice(), dsa: `Rythme non choquable (asystolie) : choc non indiqué. La fiche ne prévoit pas de reprise : le scénario s'arrête avec la RCP en cours et la voie d'abord posée. Rythme modifiable dans « Ajuster en direct ».`, notes: `Fiche : si déplacement fauteuil → lit : ACR. Si appel médecin : inconscient qui ne respire plus, pendant l'appel, après l'ECG et l'i-STAT (sans poste examens, cochez l'i-STAT dans les gestes). Une fois au sol : allo 15, RCP.` },
         briefing: { situation: `Lundi, 6 h 10. Un patient attend en salle d'attente, au fauteuil. Il dit qu'il ne se sent pas bien.`, points: BRIEF_POINTS_DEFAUT.slice() },
         steps: [
-          { id: `p1`, label: `Au fauteuil : douleur, malaise`, cue: `Douleur abdominale depuis cette nuit, essoufflement, asthénie, agitation, anxiété, malaise. Si constantes : TA 119/79, FC 89, SpO2 96 % AA, T 36,9 °C, HGT 1,77 g/L. Déplacement vers le lit ou appel du médecin → arrêt cardiaque.`, hr: 89, spo2: 96, rr: 22, sys: 119, dia: 79, temp: 36.9, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
+          { id: `p1`, label: `Au fauteuil : douleur, malaise`, cue: `Douleur abdominale depuis cette nuit, essoufflement, asthénie, agitation, anxiété, malaise. Si constantes : TA 119/79, FC 89, SpO2 96 % AA, T 36,9 °C, HGT 1,77 g/L. ECG et i-STAT attendus. Arrêt cardiaque pendant l'appel au médecin, 30 s après le décroché si l'ECG et l'i-STAT sont faits (sinon 30 s après le dernier des deux), ou au déplacement vers le lit.`, hr: 89, spo2: 96, rr: 22, sys: 119, dia: 79, temp: 36.9, rhythm: `sinus`, resp: `normal`, ectopy: `none`, nibpFail: false, rosc: false, trans: 0,
             tech: [`Évaluation rapide (conscience, respiration, douleur)`, `Prise des constantes et HGT`, `Recueil : début et type de douleur, essoufflement, antécédents`, `Appel à l'aide`, `Appel médecin (SAED)`, `ECG 12 dérivations (douleur, malaise)`, `i-STAT : K+, lactates`],
             crm: [`Leader désigné`, `Le patient n'est pas laissé seul`],
-            actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 3 }, { kind: `call`, who: `nephro`, label: `Appel médecin`, times: 1, to: `p2`, delay: 0 }],
-            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Douleur abdominale depuis la nuit`, `Essoufflement, malaise, agitation`, `Constantes : TA 119/79, FC 89, SpO2 96 %`], ask: [`Depuis quand a-t-il mal ?`, `Il a mal où exactement ? Ça irradie ?`, `Il respire comment ?`], answer: `Tu ne donnes pas de diagnostic. Tu demandes qu'on ne le laisse pas seul et qu'on le surveille, et tu annonces que tu viens le voir dans 10 minutes.`, presc: [`Ne pas le laisser seul, surveiller les constantes`, `Si l'appelant te dit que le patient ne répond plus ou ne respire plus : « Raccrochez, appelez le 15, commencez le massage et tenez-moi informé. »`], avoid: `Ne pas donner de diagnostic. Si on t'annonce que le patient ne répond plus, ne pas garder l'infirmier au téléphone.` },
+            actions: [{ label: `Transfert fauteuil → lit`, times: 1, to: `p2`, delay: 3 }, { kind: `call`, who: `nephro`, label: `Appel médecin`, times: 1, to: `p2`, delay: 30, during: true, afterEx: true }],
+            call: { on: true, who: `nephro`, hear: [`Identité de l'appelant et du patient`, `Douleur abdominale depuis la nuit`, `Essoufflement, malaise, agitation`, `Constantes : TA 119/79, FC 89, SpO2 96 %`, `ECG 12 dérivations (fait ou en cours)`, `i-STAT (fait ou en cours)`], ask: [`Depuis quand a-t-il mal ?`, `Il a mal où exactement ? Ça irradie ?`, `Il respire comment ?`, `Vous avez fait un ECG ?`, `Vous avez fait un i-STAT ?`], answer: `Tu ne donnes pas de diagnostic. Tu veux un ECG 12 dérivations et un i-STAT : s'ils sont faits, tu demandes ce qu'ils montrent ; sinon, tu les fais faire tout de suite et tu restes en ligne en attendant les résultats. Tu demandes qu'on ne le laisse pas seul et qu'on le surveille, et tu annonces que tu viens le voir dans 10 minutes.`, presc: [`ECG 12 dérivations tout de suite, s'il n'est pas déjà fait`, `i-STAT tout de suite, s'il n'est pas déjà fait`, `Ne pas le laisser seul, surveiller les constantes`, `Si l'appelant te dit que le patient ne répond plus ou ne respire plus : « Raccrochez, appelez le 15, commencez le massage et tenez-moi informé. »`], avoid: `Ne pas donner de diagnostic. Ne jamais refuser l'ECG ni l'i-STAT. Si on t'annonce que le patient ne répond plus, ne pas garder l'infirmier au téléphone.` },
             next: [{ label: `Arrêt cardiaque (secours)`, to: `p2` }] },
           { id: `p2`, label: `Arrêt cardiaque`, cue: `Inconscient, ne respire plus. Mise au sol, alerte, allo 15, RCP, DSA. SAMU : poser une voie d'abord, continuer la RCP.`, hr: 0, spo2: 96, rr: 0, sys: 0, dia: 0, temp: 36.9, rhythm: `asystole`, resp: `agonal`, ectopy: `none`, nibpFail: true, rosc: false, trans: 0,
             tech: [`Arrêt reconnu (inconscient, ne respire pas)`, `Patient mis au sol`, `Alerte, appel du 15`, `MCE débuté`, `DSA posé, analyse`, `Voie d'abord posée`],
@@ -2128,10 +2128,10 @@
         call: {
           S: `Qui appelle, d'où ; patient au fauteuil en salle d'attente ; douleur abdominale et malaise`,
           A: `Hémodialysé chronique ; douleur depuis cette nuit`,
-          E: `Essoufflement, agitation, anxiété ; TA 119/79, FC 89, SpO2 96 %, T 36,9, HGT 1,77`,
+          E: `Essoufflement, agitation, anxiété ; TA 119/79, FC 89, SpO2 96 %, T 36,9, HGT 1,77 ; ECG ; i-STAT (K+, lactates)`,
           D: `Venue du médecin ; conduite à tenir`,
-          kwS: `fauteuil, douleur, ventre, abdominale, malaise`, kwA: `dialysé, nuit`, kwE: `essouffl, saturation, tension, glycémie`, kwD: `venir, faire`,
-          doctor: `Toujours faire reformuler les prescriptions.` },
+          kwS: `fauteuil, douleur, ventre, abdominale, malaise`, kwA: `dialysé, nuit`, kwE: `essouffl, saturation, tension, glycémie, ECG, i-STAT, potassium, lactates`, kwD: `venir, faire`,
+          doctor: `Toujours faire reformuler les prescriptions. Néphrologue : l'ECG 12 dérivations et l'i-STAT sont attendus. Si l'appelant te les propose ou te les annonce, à n'importe quel moment de l'appel, tu acceptes tout de suite (« Oui, faites-le, et dites-moi ce que ça donne »).` },
         documents: [
           { name: `Fiche ACR (TAZAR)`, when: `Pendant l'arrêt cardiaque`, img: `docs/tazar-acr.jpg` }
         ],
@@ -2618,7 +2618,7 @@
         samuCt ? `- Rien sur ce patient : tout vient de l'appelant.` : `- C'est un patient du centre, que tu connais : ${T(ctx.patient) || `patient hémodialysé`}.`,
         `- Tu ne sais rien de ce qui se passe en ce moment et tu ne connais pas la suite. Tu raisonnes uniquement sur ce que l'appelant te dit, comme un vrai médecin au téléphone.`,
         ``, `LIMITES STRICTES :`,
-        `- Tu ne prescris, ne demandes et ne proposes que ce qui figure dans ta décision prévue et tes prescriptions : aucun examen, aucun bilan, aucun avis en plus.`,
+        `- Tu ne prescris, ne demandes et ne proposes que ce qui figure dans ta décision prévue, tes prescriptions et les consignes communes du formateur : aucun examen, aucun bilan, aucun avis en plus.`,
         `- SECRET DU SCÉNARIO : ta décision prévue, tes prescriptions et les consignes du formateur peuvent contenir des réactions « si… » (par exemple « si le patient fait un arrêt ») ou des indications sur la suite. Tu ne les annonces jamais, tu ne prescris jamais une conduite pour un événement que l'appelant ne t'a pas décrit, et tu ne laisses jamais entendre que tu t'y attends. Tu ne les appliques que si l'appelant te décrit lui-même cette situation pendant l'appel.`,
         `- Tes questions ne nomment jamais un signe, un diagnostic ou un événement dont l'appelant n'a pas parlé (par exemple, ne demande pas « À quelle heure a eu lieu l'arrêt ? » si personne ne t'a dit qu'il y avait un arrêt) : pose une question ouverte (« Et là, comment il va ? »).`,
         `- Tu n'évoques aucun autre diagnostic que celui de ta décision prévue et tu n'annonces jamais ce qui pourrait arriver ensuite, sauf si l'appelant t'en parle lui-même. Si l'appelant t'apprend un élément nouveau et inquiétant, tu lui demandes de te rappeler ou d'appeler le 15, sans inventer de traitement.`
@@ -2768,7 +2768,7 @@
         hr: +s.hr || 0, spo2: +s.spo2 || 0, rr: +s.rr || 0, sys: +s.sys || 0, dia: +s.dia || 0, temp: s.temp === `` || s.temp == null ? 37 : +s.temp,
         rhythm: s.rhythm === `pea` ? `asystole` : s.rhythm || `sinus`, resp: s.resp || `normal`, ectopy: s.ectopy || `none`, nibpFail: !!s.nibpFail, rosc: !!s.rosc, trans: +s.trans || 0,
         silence: s.silence || ``, o2: s.o2 === `` || s.o2 == null ? null : +s.o2 || 0,
-        actions: (s.actions || []).filter((a) => String(a.label || ``).trim()).map((a) => Object.assign({ label: String(a.label).trim(), times: Math.max(1, +a.times || 1), to: a.to || ``, delay: +a.delay || 0 }, a.kind === `call` ? Object.assign({ kind: `call`, who: a.who, during: !!a.during }, +a.slowHr > 0 ? { slowHr: +a.slowHr } : {}) : { needs: L(a.needs) }, actEffect(a))),
+        actions: (s.actions || []).filter((a) => String(a.label || ``).trim()).map((a) => Object.assign({ label: String(a.label).trim(), times: Math.max(1, +a.times || 1), to: a.to || ``, delay: +a.delay || 0 }, a.kind === `call` ? Object.assign({ kind: `call`, who: a.who, during: !!a.during, afterEx: !!(a.during && a.afterEx) }, +a.slowHr > 0 ? { slowHr: +a.slowHr } : {}) : { needs: L(a.needs) }, actEffect(a))),
         next: (s.next || []).filter((n) => n.to).map((n) => ({ label: String(n.label || ``).trim() || `Phase suivante`, to: n.to })),
         calls: (s.calls || []).filter((c) => c && c.who),
         istat: s.istat && typeof s.istat === `object` ? s.istat : null
@@ -5422,7 +5422,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const P = (id) => { const j = stepIdxById(sc, id); return j >= 0 ? `P${j + 1}` : `?`; };
       const acts = (st.actions || []).map((a, j) => {
         const n = (sim.actCnt || {})[actKey(sim.stepIdx, a.label)] || 0;
-        if (a.kind === `call`) return `<button type="button" class="act tel ${n ? `done` : ``}" onclick="pressAction(${j})"><b>☎ ${esc(a.label)}</b><small>${n ? `fait ✓` : `coché à la fin de l'appel`}${a.to ? ` → ${P(a.to)}${a.during ? ` pendant l'appel (${+a.delay || 20} s après le décroché)` : a.delay ? ` · ${a.delay} s` : ``}` : ``}</small></button>`;
+        if (a.kind === `call`) return `<button type="button" class="act tel ${n ? `done` : ``}" onclick="pressAction(${j})"><b>☎ ${esc(a.label)}</b><small>${n ? `fait ✓` : `coché à la fin de l'appel`}${a.to ? ` → ${P(a.to)}${a.during ? ` pendant l'appel (${+a.delay || 20} s après ${a.afterEx ? `le décroché, une fois ECG + i-STAT faits` : `le décroché`})` : a.delay ? ` · ${a.delay} s` : ``}` : ``}</small></button>`;
         return `<button type="button" class="act ${a.to ? `trig` : ``}" onclick="pressAction(${j})"><b>${esc(a.label)}</b><small>${a.to ? `${a.times > 1 ? `${Math.min(n, a.times)}/${a.times} → ` : `→ `}${P(a.to)}${a.delay ? ` · ${a.delay} s` : ``}` : n ? `noté ×${n}` : `noter`}</small></button>`;
       }).join(``);
       const man = (st.next || []).map((x) => `<button type="button" class="act man" onclick="goStep(${stepIdxById(sc, x.to)}, 'bouton')">✋ ${esc(x.label)} <small>→ ${P(x.to)}</small></button>`).join(``);
@@ -5446,6 +5446,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       sim.actCnt[k] = n;
       const isO2 = a.kind !== `call` && /^oxyg[eè]ne/i.test(a.label);
       if (a.kind !== `call`) cbAfterCheck(sc, st);
+      if (a.kind === `call` && a.afterEx && !auto) callDuring({ contact: { id: a.who } });   // v25.14 : appel joué sans le téléphone
       if (a.kind === `call`) remEvent(`action`, `☎ ${a.label}${auto ? ` — appel passé` : ` — noté par le formateur`}`, { act: a.label });
       else if (isO2) { const m = /(\d+(?:[.,]\d+)?)\s*L/i.exec(a.label), fl = m ? parseFloat(m[1].replace(`,`, `.`)) : 0; if (fl && fl !== (sim.o2 || {}).flow) setO2(fl, a.label); else openO2Sheet(fl); }
       else if (/choc/i.test(a.label)) { sendCmd(`SHOCK`, null, true); remEvent(`action`, `⚡ Choc électrique délivré (${a.label})${a.times > 1 ? ` — ${n}/${a.times}` : n > 1 ? ` — ${n}e` : ``}`, { act: a.label }); autoTick(/_choc$/); cprAfterShock(); }
@@ -5544,7 +5545,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     function cancelPend() { if (pendGo) remEvent(`system`, `Passage automatique annulé (${pendGo.label})`); pendGo = null; renderActs(); }
     let pendPausedAt = 0;
     function pendTick() {
-      cbTick();
+      cbTick(); durTick();
       if (!pendGo) { pendPausedAt = 0; return; }
       if (sim.stage === `pause`) { if (!pendPausedAt) pendPausedAt = Date.now(); return; }
       if (pendPausedAt) { pendGo.at += Date.now() - pendPausedAt; pendPausedAt = 0; }
@@ -7703,10 +7704,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.13`;
+    const APP_VER = `v25.14`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.13`;
+const PAGE_VER = `v25.14`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -9076,7 +9077,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         if (c.ring) return;
         c.ring = Date.now(); c.contact = m.contact; c.mode = m.mode; c.cfgStep = m.step; c.stage = isSamuCt(fullCt(m.contact)) ? `arm` : ``;
         if (LOG) remEvent(`call`, `☎ Appel de l'apprenant vers ${m.contact ? m.contact.name : `?`} (${CALL_MODE_SHORT[m.mode] || m.mode})`);
-        if (m.mode === `tel`) c.live = Date.now();
+        if (m.mode === `tel`) { c.live = Date.now(); if (LOG) callDuring(c); }
       } else if (m.type === `CALL_CB`) {
         if (c.ring) return;
         c.ring = Date.now(); c.contact = m.contact; c.mode = m.mode; c.cfgStep = m.step; c.cb = true; c.stage = ``;
@@ -9122,12 +9123,29 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       renderCallUi();
     }
     /* v18 : action « ☎ » réglée « pendant l'appel » : la phase change N s après le décroché (ex. : arrêt pendant l'appel au néphrologue) */
+    /* v25.14 : « afterEx » = le compte à rebours ne part que lorsque l'ECG 12 dérivations et l'i-STAT sont faits (M1 cas 1) */
+    let durWait = null;
+    function examsMissing() {
+      const ticked = (re) => scenarioById(sim.scenarioId).tech.some((i) => i.ph === sim.stepIdx && re.test(i.t) && debrief.done[i.id]);
+      const ev = events.filter((e) => e.cat === `action` && e.ts >= (sim.startedAt || 0));
+      const go = ev.some((e) => /^🧪 i-STAT : cartouche/.test(e.text));
+      const res = ev.some((e) => /^🧪 i-STAT : résultat/.test(e.text) && !/^Test invalide/.test(e.detail || ``));
+      return [sim.ecg12At || ticked(/ECG\s*12/i) ? `` : `ECG`, res || (!go && ticked(/i-?stat/i)) ? `` : `i-STAT`].filter(Boolean);
+    }
+    function durTick() {
+      if (!durWait) return;
+      if (!sim.running || durWait.c.end || durWait.step !== sim.stepIdx) { durWait = null; return; }
+      if (sim.stage !== `run` || examsMissing().length) return;
+      const c = durWait.c; durWait = null; callDuring(c);
+    }
     function callDuring(c) {
       if (!sim.running || !c.contact || pendGo) return;
       const sc = scenarioById(sim.scenarioId), st = sc.steps[sim.stepIdx];
       const a = st && (st.actions || []).find((x) => x.kind === `call` && x.who === c.contact.id && x.during && x.to);
       if (!a) return;
       const idx = stepIdxById(sc, a.to); if (idx < 0) return;
+      const miss = a.afterEx ? examsMissing() : [];
+      if (miss.length) { durWait = { c, step: sim.stepIdx }; toast(`☎ ${a.label} : ${sc.steps[idx].label} quand ${miss.join(` et `)} ${miss.length > 1 ? `seront faits` : `sera fait`}`); return; }
       const d = +a.delay || 20;
       pendGo = { idx, at: Date.now() + d * 1000, label: `${a.label} (pendant l'appel)` };
       if (+a.slowHr > 0) { sim.t.hr = +a.slowHr; sim.transition = Math.max(5, d - 5); pushSim(); remEvent(`step`, `Pendant l'appel : la FC ralentit vers ${a.slowHr} /min`); }
