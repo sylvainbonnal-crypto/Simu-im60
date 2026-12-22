@@ -1085,7 +1085,7 @@ function load() {
   lib.forEach(normalize);
   let m0 = 0; lib.forEach((s) => { if (st0.h[s.id] && st0.h[s.id] === av0[s.id]) { const h = gsHash(JSON.stringify(s)); if (h !== av0[s.id]) { st0.h[s.id] = h; m0++; } } });
   if (m0) { gsEcrire(st0); ajout++; }
-  if (!gsCfg()) ajout += majOrig();
+  if (!gsCfg()) { ajout += majOrig(); lib.forEach((s) => { if (nomSync(s)) ajout++; }); }
   if (!lib.find((s) => s.id === curId)) curId = lib[0].id;
   if (ajout) { try { localStorage.setItem(STORE, JSON.stringify({ lib, curId })); } catch (_) {} }
   try { const p = new URLSearchParams(location.search).get(`pin`) || localStorage.getItem(STORE + `_pin`); if (p) $(`pin`).value = p; } catch (_) {}
@@ -1328,9 +1328,9 @@ const VIEWS = {
       <div style="height:12px"></div>
       ${inp(`trainer.notes`, `Ce qu'on se dit entre nous (points de vigilance, matériel à préparer…)`, { area: true })}
       </div>
-      <div class="card"><h3>Patient <span class="public-tag">Apprenants</span></h3><p class="sub">Le nom et le lit s'affichent en haut du scope.</p>
+      <div class="card"><h3>Patient <span class="public-tag">Apprenants</span></h3>${cur().dossier ? nomAide() : `<p class="sub">Le nom et le lit s'affichent en haut du scope.</p>`}
       <div class="grid">
-        ${inp(`name`, `Nom affiché sur le scope`, { ph: `M. P.` })}
+        ${cur().dossier ? nomChamps() : inp(`name`, `Nom affiché sur le scope`, { ph: `M. P.` })}
         ${inp(`bed`, `Lit`, { ph: `LIT 02` })}
         ${inp(`patient`, `Description du patient`)}
       </div>
@@ -1484,7 +1484,7 @@ const DOS_D={rh:RHYTHMS,ist:{},met:{},img:{},logo:`docs/logo-atir.png`,bras:`doc
 /* valeurs i-STAT : lues dans le simulateur (index.html), jamais recopiées ici */
 fetch(`index.html`).then((r)=>r.text()).then((t)=>{const o=(k)=>{const s=t.indexOf(`const ${k} = {`),i=t.indexOf(`{`,s);let d=0;for(let j=i;j<t.length;j++){d+=(t[j]===`{`)-(t[j]===`}`);if(!d)return Function(`return (`+t.slice(i,j+1)+`)`)();}return {};};DOS_D.ist=o(`EX_IST`);DOS_D.met=o(`EX_MET`);}).catch(()=>{});
 const DOS_CSS="body{margin:0;background:#e9edf0}.bar{text-align:center;padding:12px}.bar button{font:700 17px system-ui;padding:12px 20px}#out{width:210mm;margin:0 auto}#out .doc{margin-bottom:8mm}#out .frm{padding:12mm}@media print{body{background:#fff}.bar{display:none}#out{width:auto;margin:0}#out .doc{margin:0}#out .frm{padding:0}}.doc{background:#fff;color:#111;font:9.5pt/1.35 Arial,Helvetica,sans-serif;box-sizing:border-box}\n.doc *{box-sizing:border-box}\n.pg{width:210mm;min-height:296mm;padding:11mm 11mm 22mm;position:relative;break-after:page;page:pat}\n.pg.fs{height:296mm;min-height:0;overflow:hidden;padding:4mm 6mm 8mm;font-size:7.8pt;line-height:1.14}\n.fict{font-size:7.5pt;color:#8a1f1f;text-align:center;border:.3mm solid #c77;padding:.6mm;margin-bottom:2mm;letter-spacing:.02em}\n.pg .foot{position:absolute;left:11mm;right:11mm;bottom:8mm;border-top:.3mm solid #555;padding-top:1.5mm;display:flex;justify-content:space-between;font-size:8pt;color:#555}\n.doc table{border-collapse:collapse;width:100%}\n.fs td,.fs th{border:.25mm solid #111;padding:.5mm .8mm;font-weight:400;text-align:center;vertical-align:middle}\n.fs .g{background:#ddd}.fs .l{text-align:left}.fs .sec{border:.5mm solid #111;font-weight:700;font-size:9pt;text-align:left;padding:.7mm 1.5mm;margin-top:-.25mm}\n.fs table{margin-top:-.25mm;table-layout:fixed}\n.hw{color:#1b3f94;font-weight:600}\n.u{font-weight:700;text-decoration:underline}\n.box{border:.3mm solid #111;padding:2mm 3mm}\n.pg p{margin:0 0 2.5mm}.sig{color:#1b3f94;font:italic 13pt Georgia,serif}\n.frm{page:form;break-after:page;padding:0}\n.frm h1{font-size:15pt;margin:0 0 1mm;color:#8a1f1f}.frm h2{font-size:11.5pt;margin:4.5mm 0 1.5mm;border-bottom:.4mm solid #8a1f1f;padding-bottom:.6mm;break-after:avoid}\n.frm .sub{color:#555;margin:0 0 3mm}.frm ul{margin:0 0 1mm;padding-left:5mm}.frm li{margin:.4mm 0}\n.frm p{margin:0 0 1.5mm}\n.frm td,.frm th{border:.25mm solid #999;padding:1.1mm 1.6mm;text-align:left;vertical-align:top;font-size:9pt}.frm th{background:#f1e6e6}\n.frm tr{break-inside:avoid}\n.ph{border:.3mm solid #888;margin:0 0 3mm;break-inside:avoid}.ph .h{background:#f1e6e6;padding:1.2mm 2mm;font-weight:700;display:flex;justify-content:space-between;gap:4mm}\n.ph .b{padding:1.5mm 2mm}.ph .v{font-weight:700;margin-bottom:1mm}.ck{list-style:none;padding-left:0!important}.ck li:before{content:\"☐ \"}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:0 5mm}.frm figure{margin:0 0 4mm;break-inside:avoid;text-align:center}.frm figure img{max-width:100%;max-height:105mm;border:.25mm solid #999}.frm figcaption{font-weight:700;text-align:left;margin-bottom:1mm}\n.miss{border:.4mm dashed #b55;padding:4mm;color:#8a1f1f}\n@page pat{size:A4;margin:0}\n@page form{size:A4;margin:12mm 12mm 15mm;@bottom-left{content:\"DOSSIER FORMATEUR — ne pas laisser aux apprenants\";font:8pt Arial;color:#8a1f1f}@bottom-right{content:counter(page);font:8pt Arial;color:#555}}\n";
-const {PAT_DOCS,FORM_DOCS,FICHES,genere,cap,p2}=(()=>{
+const {PAT_DOCS,FORM_DOCS,FICHES,genere,cap,nomP,p2}=(()=>{
 /* Générateur des dossiers à imprimer. Lit le scénario de l'éditeur + la fiche patient (D.fiches, plus tard sc.dossier). */
 const FICHES=Object.fromEntries(SCENARIOS_DEFAUT.map((s)=>[s.id,s.dossier]).filter((x)=>x[1]));
 const fiche=sc=>sc.dossier||FICHES[sc.id];
@@ -1500,6 +1500,7 @@ const JR=['DIMANCHE','LUNDI','MARDI','MERCREDI','JEUDI','VENDREDI','SAMEDI'];
 const lundiDe=d=>plus(d,-((d.getDay()+6)%7));
 const FICT='DOCUMENT FICTIF — formation « gestes d’urgence en dialyse » — ne pas utiliser pour un vrai patient';
 const cap=x=>x[0]+x.slice(1).toLowerCase();
+const nomP=x=>String(x||'').toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 const li=a=>(a||[]).filter(x=>String(x).trim()).map(x=>`<li>${E(x)}</li>`).join('');
 function ctx(sc,jour){const f=fiche(sc);if(!f)return null;const L=lundiDe(jour),J=plus(L,f.j||0),y=J.getFullYear()-f.age,[d,m]=f.naiss.split('/').map(Number);const an=new Date(J.getFullYear(),m-1,d)>J?y-1:y;
  const F_=f.sexe==='F',V=F_?-2.097+0.1069*f.taille+0.2466*f.ps:2.447-0.09516*f.age+0.1074*f.taille+0.3362*f.ps;
@@ -1563,7 +1564,7 @@ const P={
  prec(c,D){return P.seance(c,D,true)},jour(c,D){return P.seance(c,D,false)}
 };
 const rhy=(D,k)=>(D.rh.find(x=>x[0]===k)||[k,k])[1];
-const nomme=(sc,h)=>{const f=fiche(sc);if(!f)return h;const n=`${f.sexe==='F'?'Mme':'M.'} ${cap(f.nom)}`;return(f.alias||[]).reduce((t,a)=>t.split(a).join(n),h)};
+const nomme=(sc,h)=>{const f=fiche(sc);if(!f)return h;const n=`${f.sexe==='F'?'Mme':'M.'} ${nomP(f.nom)}`;return(f.alias||[]).reduce((t,a)=>t.split(a).join(n),h)};
 const titre=(sc,s)=>`<h1>${E(sc.short)}</h1><p class="sub"><b>${s}</b> · module ${sc.module} · ${E(sc.bed)} · début ${E(sc.startTime)}</p>`;
 const vit=s=>s.hr===0&&s.sys===0?'Pas de pouls':`FC ${s.hr} · TA ${s.nibpFail?'imprenable':s.sys+'/'+s.dia} · SpO2 ${s.spo2} % · FR ${s.rr} · T° ${fr(s.temp)}`;
 const F={
@@ -1580,7 +1581,7 @@ const F={
 };
 function genere(D,scs,docs,jour){let h='';for(const sc of scs){const c=ctx(sc,jour);for(const[k,l]of PAT_DOCS)if(docs.includes(k))h+=c?P[k](c,D):'';if(!c&&PAT_DOCS.some(x=>docs.includes(x[0])))h+=`<section class="doc frm"><div class="miss"><b>${E(sc.short)}</b><br>Dossier patient à créer : la fiche de ce patient (nom, âge, traitements, séance précédente) n’est pas encore écrite.</div></section>`;for(const[k]of FORM_DOCS)if(docs.includes(k))h+=`<section class="doc frm">${nomme(sc,F[k](sc,D,c))}</section>`}return h}
 
-return{PAT_DOCS,FORM_DOCS,FICHES,genere,cap,p2};})();
+return{PAT_DOCS,FORM_DOCS,FICHES,genere,cap,nomP,p2};})();
 /* ---------- Onglet « Dossiers » de l'éditeur ---------- */
 const dosLignes=(a)=>(a||[]).map((x)=>x.join(` | `)).join(`\n`);
 function dosUpd(path,el,n){const v=el.value.split(`\n`).filter((l)=>l.trim()).map((l)=>{const p=l.split(`|`).map((x)=>x.trim());while(p.length<n)p.push(``);return p.slice(0,n-1).concat(p.slice(n-1).join(` | `));});setPath(cur(),path,v);save();}
@@ -1595,20 +1596,42 @@ function dosAvk(on){const f=cur().dossier;if(on)f.avk={nom:`Warfarine (Coumadine
 let dosSel=new Set(PAT_DOCS.map((x)=>x[0])),dosQui=`un`,dosJour=(()=>{const d=new Date();if(d.getDay()%6===0)d.setDate(d.getDate()+2);/* le week-end : semaine suivante */return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;})();
 function dosPreset(k){dosSel=new Set(k===`pat`?PAT_DOCS.map((x)=>x[0]):k===`form`?FORM_DOCS.map((x)=>x[0]):k===`all`?PAT_DOCS.concat(FORM_DOCS).map((x)=>x[0]):[]);render();}
 function dosCoche(k,on){if(on)dosSel.add(k);else dosSel.delete(k);}
-function dosCreer(){if(FICHES[cur().id]){cur().dossier=deep(FICHES[cur().id]);cur().dossier.nomEcrit=[cur().name].concat(cur().dossier.nomEcrit||[]);save();render();return;}const m=deep(FICHES.sc2);Object.assign(m,{alias:[],nom:`NOM`,prenom:`Prénom`,tr:[[`Vie quotidienne`,``,``,``]],corrige:[],bruit:``,valider:[],notes:[]});delete m.jn;cur().dossier=m;save();render();}
-const dosNomDe=(f)=>`${f.sexe===`F`?`Mme`:`M.`} ${cap(f.nom)}`;
-function dosNomPartout(){const sc=cur(),f=sc.dossier,n=dosNomDe(f),old=(f.alias||[]).concat(f.nomEcrit||[]).filter((x)=>x&&x!==n);const ks=Object.keys(sc).filter((k)=>![`dossier`,`id`,`documents`].includes(k));ks.forEach((k)=>{let t=JSON.stringify(sc[k]);old.forEach((o)=>{t=t.split(o).join(n);});sc[k]=JSON.parse(t);});sc.name=n;f.nomEcrit=[n];save();render();toast(`Nom mis à jour : ${n}`);}
+function dosCreer(){if(FICHES[cur().id]){cur().dossier=deep(FICHES[cur().id]);cur().dossier.nomEcrit=[cur().name].concat(cur().dossier.nomEcrit||[]);nomDuScope(cur());nomPartout(cur());save();render();return;}const m=deep(FICHES.sc2);Object.assign(m,{alias:[],nom:`NOM`,prenom:`Prénom`,tr:[[`Vie quotidienne`,``,``,``]],corrige:[],bruit:``,valider:[],notes:[]});delete m.jn;m.nomEcrit=[cur().name];cur().dossier=m;nomDuScope(cur());nomPartout(cur());save();render();}
+const dosNomDe=(f)=>`${f.sexe===`F`?`Mme`:`M.`} ${nomP(f.nom)}`;
+/* v25.10 : UN SEUL NOM. La fiche patient (civilité, nom, prénom) fait foi ; le scope, les textes et les documents suivent tout seuls. */
+/* remplace l'ancien nom, seulement précédé de M. / Mme / Monsieur / Madame (« frisson », « Frissons » ne bougent pas) */
+function nomRempl(olds,f){const n=dosNomDe(f),lg=(f.sexe===`F`?`Madame `:`Monsieur `)+nomP(f.nom),q=(x)=>x.replace(/[.*+?^${}()|[\]\\]/g,`\\$&`),L=[];
+  olds.filter(Boolean).forEach((o)=>{if(!/^(M\.|Mme|Mr|Monsieur|Madame) /i.test(o))o=`M. `+o;/* nom tapé sans civilité */L.push([new RegExp(q(o)+`(?!\\p{L})`,`gu`),n]);const m=/^(?:M\.|Mme) (.{2,})$/.exec(o);if(m&&!/^\p{L}\.$/u.test(m[1])){L.push([new RegExp(`(?:Monsieur|Madame) `+q(m[1])+`(?!\\p{L})`,`gu`),lg]);L.push([new RegExp(`(?:M\\.|Mr|Mme) (?:`+q(m[1])+`|`+q(m[1].toUpperCase())+`)(?!\\p{L})`,`gu`),n]);}});
+  return (t)=>L.reduce((a,[re,b])=>a.replace(re,()=>b),t);}
+function nomPartout(sc){const f=sc.dossier,n=dosNomDe(f),fix=nomRempl([...new Set((f.alias||[]).concat(f.nomEcrit||[]))].filter((x)=>x!==n),f);
+  const w=(v,k)=>typeof v===`string`?(v.startsWith(`data:`)?v:fix(v)):Array.isArray(v)?v.map((x)=>w(x)):v&&typeof v===`object`?(Object.keys(v).forEach((c)=>{if(![`alias`,`nomEcrit`,`nom`,`prenom`,`id`,`documents`].includes(c))v[c]=w(v[c],c);}),v):v;
+  w(sc);sc.name=n;f.nomEcrit=[n];return fix;}
+/* lit un nom tapé dans l'ancien champ du scope : « M. Dupont », « Mme DUPONT Anne ». Initiales seules : rien. */
+function nomLu(t,f){let x=String(t||``).split(`,`)[0].trim(),sexe=null;const c=/^(?:(M\.?|Mr\.?|Monsieur)|(Mme\.?|Mlle\.?|Madame|Mademoiselle))\s+/i.exec(x);if(c){sexe=c[2]?`F`:`M`;x=x.slice(c[0].length).trim();}
+  if(x.replace(/[^\p{L}]/gu,``).length<2||/^(\p{L}\.\s*)+$/u.test(x))return null;
+  const m=x.split(/\s+/),maj=m.filter((y)=>y===y.toUpperCase()&&y.length>1);let nom=x,prenom=null;
+  if(m.length>1&&!/^(de|du|des|la|le|les|el|al|ben|van|von|di|da)$/i.test(m[0])){if(maj.length&&maj.length<m.length){nom=maj.join(` `);prenom=m.filter((y)=>!maj.includes(y)).join(` `);}else if(m[0].toLowerCase()===String(f.prenom||``).toLowerCase())nom=m.slice(1).join(` `);else{nom=m[0];prenom=m.slice(1).join(` `);}}
+  return{sexe,nom:nom.toUpperCase(),prenom};}
+function nomDuScope(sc){const f=sc.dossier,l=nomLu(sc.name,f);if(!l)return false;if(l.sexe)f.sexe=l.sexe;f.nom=l.nom;if(l.prenom)f.prenom=nomP(l.prenom);return true;}
+/* rattrape un nom changé d'un seul côté avant la v25.10 ; true si le scénario a changé */
+function nomSync(sc){const f=sc&&sc.dossier;if(!f||!f.nom)return false;const e=(f.nomEcrit||[])[0];if(!e)return false;
+  if(dosNomDe(f)===e){if(sc.name===e)return false;const vieux=sc.name;if(!nomDuScope(sc))return false;f.nomEcrit=[...new Set([e,vieux])];}
+  nomPartout(sc);return true;}
+function nomChange(k,el,id){const sc=lib.find((x)=>x.id===id),f=sc&&sc.dossier;if(!f)return;let v=el.value.trim();if(k===`nom`){if(!v){el.value=f.nom;return toast(`Le nom ne peut pas être vide.`);}v=v.toUpperCase();}if(k===`prenom`)v=v&&nomP(v);if(k!==`sexe`)el.value=v;f[k]=v;
+  const fix=nomPartout(sc);document.querySelectorAll(`#view textarea, #view input[type=text]`).forEach((x)=>{const y=fix(x.value);if(y!==x.value)x.value=y;});document.querySelectorAll(`.nom-scope`).forEach((x)=>{x.textContent=sc.name;});save();toast(`Nom mis à jour partout : ${sc.name}`);}
+const nomChamps=()=>{const f=cur().dossier,t=(k,l)=>`<label class="f"><span>${l}</span><input type="text" value="${esc(f[k])}" onchange="nomChange('${k}',this,'${esc(cur().id)}')"></label>`;return `<label class="f"><span>Civilité</span><select onchange="nomChange('sexe',this,'${esc(cur().id)}')"><option value="M"${f.sexe===`F`?``:` selected`}>M.</option><option value="F"${f.sexe===`F`?` selected`:``}>Mme</option></select></label>${t(`nom`,`Nom du patient`)}${t(`prenom`,`Prénom`)}`;};
+const nomAide=()=>`<p class="sub">Sur le scope : <b class="nom-scope">${esc(cur().name)}</b>. Le nom change tout seul partout : scope, textes et documents à imprimer.</p>`;
 function dosImprimer(){const scs=dosQui===`un`?[cur()]:lib.filter((s)=>String(s.module)===dosQui.slice(1)).sort((a,b)=>String(a.short).localeCompare(String(b.short),`fr`,{numeric:true}));
   if(!dosSel.size)return toast(`Cochez au moins un document.`);
   const [y,m,d]=dosJour.split(`-`).map(Number);const w=window.open(``,`_blank`);if(!w)return toast(`Autorisez les fenêtres pour cette page, puis recommencez.`);
-  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><base href="${location.href}"><title>Dossiers ${esc(scs.length===1?scs[0].short:`module ${dosQui.slice(1)}`)}</title><style>${DOS_CSS}</style></head><body><div class="bar"><button onclick="const t=Date.now();(function f(){[...document.images].every(i=>i.complete)||Date.now()-t>6000?print():setTimeout(f,150)})()">🖨 Imprimer ou enregistrer en PDF</button></div><div id="out">${genere(DOS_D,scs,[...dosSel],new Date(y,m-1,d))}</div></body></html>`);w.document.close();}
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><base href="${location.href}"><title>Dossiers ${esc(scs.length===1?scs[0].short:`module ${dosQui.slice(1)}`)}</title><style>${DOS_CSS}</style></head><body><div class="bar"><button onclick="const t=Date.now();(function f(){[...document.images].every(i=>i.complete)||Date.now()-t>6000?print():setTimeout(f,150)})()">🖨 Imprimer ou enregistrer en PDF</button></div><div id="out">${genere(DOS_D,scs.map((s)=>{const c=deep(s);nomSync(c);return c;}),[...dosSel],new Date(y,m-1,d))}</div></body></html>`);w.document.close();}
 VIEWS.dossier=function(){const sc=cur(),f=sc.dossier,ck=(l)=>l.map(([k,t])=>`<label style="display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" style="width:20px;height:20px" ${dosSel.has(k)?`checked`:``} onchange="dosCoche('${k}',this.checked)">${t}</label>`).join(``);
   const N=(p,l)=>inp(`dossier.`+p,l,{type:`number`}),T=(p,l)=>inp(`dossier.`+p,l);
   return `<div class="card"><h3>🖨 Imprimer les dossiers</h3><div class="grid two"><label class="f"><span>Quels patients ?</span><select onchange="dosQui=this.value">${[[`un`,`Ce patient seulement`],[`m1`,`Tout le module 1`],[`m2`,`Tout le module 2`]].map(([k,l])=>`<option value="${k}" ${dosQui===k?`selected`:``}>${l}</option>`).join(``)}</select></label><label class="f"><span>Semaine de la simulation</span><input type="date" value="${dosJour}" onchange="dosJour=this.value||dosJour"></label></div>
   <p><button class="btn sm" type="button" onclick="dosPreset('pat')">Dossier patient</button> <button class="btn sm" type="button" onclick="dosPreset('form')">Dossier formateur</button> <button class="btn sm" type="button" onclick="dosPreset('all')">Les deux</button> <button class="btn sm" type="button" onclick="dosPreset('')">Rien</button></p>
   <div class="grid two"><div><b>Patient (apprenants)</b>${ck(PAT_DOCS)}</div><div><b>Formateur</b>${ck(FORM_DOCS)}</div></div><p><button class="btn pri" type="button" onclick="dosImprimer()">Préparer l'impression</button></p></div>`+(!f?`<div class="card"><h3>Fiche patient</h3><p>Ce scénario n'a pas encore de fiche patient.</p><button class="btn" type="button" onclick="dosCreer()">+ Créer la fiche patient</button></div>`:`<div class="card"><h3>Fiche patient</h3><p class="sub">Ces informations remplissent tous les documents. Les dates, le poids à perdre et l'UF se calculent seuls.</p>
-  <div class="grid two">${T(`nom`,`Nom`)}${T(`prenom`,`Prénom`)}${N(`age`,`Âge`)}${T(`naiss`,`Jour et mois de naissance (JJ/MM)`)}${sel(`dossier.sexe`,`Sexe`,[[`M`,`Homme`],[`F`,`Femme`]])}${N(`taille`,`Taille (cm)`)}${N(`ps`,`Poids sec (kg)`)}${N(`prec.arr`,`Poids à l'arrivée, séance précédente (kg)`)}${T(`allergie`,`Allergies`)}${T(`abord`,`Abord vasculaire`)}</div>
-  <p><button class="btn sm" type="button" onclick="dosNomPartout()">Mettre ce nom partout dans le scénario</button></p>
+  <div class="grid two">${nomChamps()}${N(`age`,`Âge`)}${T(`naiss`,`Jour et mois de naissance (JJ/MM)`)}${N(`taille`,`Taille (cm)`)}${N(`ps`,`Poids sec (kg)`)}${N(`prec.arr`,`Poids à l'arrivée, séance précédente (kg)`)}${T(`allergie`,`Allergies`)}${T(`abord`,`Abord vasculaire`)}</div>
+  ${nomAide()}
   <label class="f"><span>Antécédents <em>(rubrique | année | texte)</em></span><textarea rows="6" oninput="dosAtcdUpd(this)">${esc(dosAtcd(f))}</textarea></label>
   <h3>Prescription de dialyse</h3><div class="grid two">${T(`hd.par`,`Médecin prescripteur`)}${T(`jours`,`Jours de dialyse`)}${N(`hd.duree`,`Durée (heures)`)}${T(`hd.rein`,`Type de rein`)}${N(`hd.k`,`Bain K+ (mmol/L)`)}${T(`hd.ca`,`Bain calcium (mmol/L)`)}${N(`hd.na`,`Sodium (mmol/L)`)}${N(`hd.bic`,`Bicarbonate (mmol/L)`)}${N(`hd.qb`,`Débit sang`)}${N(`hd.qd`,`Débit dialysat`)}${N(`hd.t`,`Température du bain`)}${N(`hd.uf`,`UF maximale (mL/h)`)}${T(`hd.anti`,`Anticoagulant`)}${T(`hd.charge`,`Dose de charge`)}${T(`epo.0`,`EPO : prescription`)}${T(`epo.1`,`EPO : produit à cocher`)}${T(`fer.0`,`Fer : prescription`)}${T(`fer.1`,`Fer : produit à cocher`)}</div>
   <h3>Ordonnance</h3>${dosTxt(`dossier.ttt`,`En rapport avec la maladie <em>(médicament | posologie)</em>`,2)}${dosTxt(`dossier.ttt2`,`Sans rapport <em>(médicament | posologie)</em>`,2)}
@@ -1816,7 +1839,7 @@ function openFile(input) {
       const d = JSON.parse(rd.result);
       const arr = d.format === `im60-bibliotheque` ? d.scenarios : [d];
       if (!arr.every((s) => s && Array.isArray(s.steps))) throw new Error();
-      arr.forEach((s) => { delete s.format; delete s.version; delete s.savedAt; normalize(s); const i = lib.findIndex((x) => x.id === s.id);
+      arr.forEach((s) => { delete s.format; delete s.version; delete s.savedAt; normalize(s); nomSync(s); const i = lib.findIndex((x) => x.id === s.id);
         if (i >= 0) { if (confirm(`« ${s.short} » existe déjà. Le remplacer ? (Annuler = garder les deux)`)) lib[i] = s; else { s.id = uid(`sc`); s.short += ` (importé)`; lib.push(s); } } else lib.push(s); });
       curId = arr[arr.length - 1].id; save(); render(); toast(`${arr.length} scénario${arr.length > 1 ? `s` : ``} ouvert${arr.length > 1 ? `s` : ``}`);
     } catch (_) { toast(`Ce fichier n'est pas un scénario iM60.`); }
@@ -1950,7 +1973,8 @@ async function gsSync(main) {
     m.forEach((z) => { if (z.del) delete st.h[z.id]; else st.h[z.id] = z.h; st.v[z.id] = z.u; });
     recu += gsRecoit(j.sc, st, avant, null);
     gsEcrire(st);
-    const maj = majOrig(); if (maj) { recu += maj; gsRe = true; }   /* le tableau recevra la dernière version d'origine */
+    const ecrit = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    const maj = majOrig() + (ecrit ? 0 : lib.filter((s) => nomSync(s)).length); if (maj) { recu += maj; gsRe = true; }   /* le tableau recevra la dernière version d'origine */
     if (recu) {
       if (!lib.length) lib = deep(SCENARIOS_DEFAUT).map((x) => (normalize(x), x));
       if (!lib.some((x) => x.id === curId)) curId = lib[0].id;
@@ -2048,9 +2072,10 @@ function simpleView() {
   <div class="card"><h3>1. Le scénario</h3>
     <div class="grid">
       ${fld(`Nom du scénario`, `<input type="text" value="${esc(sc.short)}" placeholder="Ex. : Sc. 5 — Hypoglycémie" oninput="sShort(this)">`)}
-      ${fld(`Nom du patient sur le scope`, `<input type="text" value="${esc(sc.name)}" placeholder="Ex. : M. P." oninput="upd('name', this)">`)}
+      ${sc.dossier ? nomChamps() : fld(`Nom du patient sur le scope`, `<input type="text" value="${esc(sc.name)}" placeholder="Ex. : M. P." oninput="upd('name', this)">`)}
       ${sel(`module`, `Module`, [1, 2, 3, 4, 5, 6, 7, 8, 9].map((m) => [m, `Module ${m}`]), `renderLib()`)}
     </div>
+    ${sc.dossier ? nomAide() : ``}
     <div style="height:10px"></div>
     ${fld(`Situation de départ lue aux apprenants <span class="public-tag">Apprenants</span>`, ta(sc.briefing.situation, `upd('briefing.situation', this)`, `Ex. : Lundi 10 h. M. P., hémodialysé, arrive en fauteuil. Il a fait un malaise au lever.`, 3))}
   </div>
@@ -2093,7 +2118,7 @@ document.addEventListener(`input`, () => { clearTimeout(window._rt); window._rt 
 
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.9`;
+const PAGE_VER = `v25.10`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
