@@ -2665,12 +2665,12 @@
       /* v10 : fin d'appel naturelle, jamais brutale */
       const bye = `Fin de l'appel, sans te presser : quand la reformulation est faite (complétée par toi si besoin), demande « Vous avez des questions ? » et attends la réponse ; réponds aux questions. Ensuite seulement, conclus en une phrase (« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »), dis « Au revoir » ${hang}, et tu ne dis plus rien. Tu ne raccroches jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
       /* v25.16 : le 15 conclut lui-même : « L'équipe part. Raccrochez. » */
-      const byeSamu = `Fin de l'appel, courte et ferme, juste après la reformulation (tu ne demandes pas s'il a des questions, mais tu réponds s'il en pose une) : si tu as engagé une équipe, tu dis « L'équipe part. Raccrochez, restez près de lui, et rappelez le 15 si ça change. » Si tu n'as engagé personne, tu ne dis pas que l'équipe part : « Raccrochez et appelez le néphrologue d'astreinte. » C'est toujours toi qui donnes l'ordre de raccrocher, ${hang}, et tu ne dis plus rien. Jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
+      const byeSamu = `Fin de l'appel, courte et ferme, juste après la reformulation (tu ne demandes pas s'il a des questions, mais tu réponds s'il en pose une) : si tu as engagé une équipe, tu dis « L'équipe part. Raccrochez, restez près de lui, et rappelez le 15 si ça change. Au revoir, vous pouvez raccrocher. » Si tu n'as engagé personne, tu ne dis pas que l'équipe part : « Raccrochez et appelez le néphrologue d'astreinte. Au revoir, vous pouvez raccrocher. » Dans tous les cas, tes tout derniers mots sont « Au revoir, vous pouvez raccrocher. », dits une seule fois, ${hang}, et tu ne dis plus rien. Jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
       const urg = LV ? `appelle verifier_decision avec urgence_vitale et arret_annonce à true` : `mets « urgence » et « arret » à true`;
       /* v17 : arrêt annoncé = nouvelle décision ; le néphrologue fait appeler le 15 et demande qu'on le tienne informé ; le SAMU ne parle de médicaments qu'après l'arrêt annoncé */
       const arrRule = samuCt
         ? `ARRÊT CARDIAQUE : tant que l'appelant (ou l'ARM qui te passe l'appel) ne t'a pas dit que le patient est en arrêt, tu ne fais injecter aucun médicament (ni adrénaline, ni calcium) et tu n'envoies pas de moyens pour un arrêt ; la seringue d'adrénaline à préparer reste demandée si tu engages le SMUR. Si le patient n'est pas en arrêt, ta décision prévue te dira de renvoyer vers le néphrologue d'astreinte. Dès que l'appelant t'annonce un arrêt, même après ta décision, ${urg} pour obtenir ta nouvelle décision.`
-        : `ARRÊT CARDIAQUE : si l'appelant te dit que le patient est en arrêt (il ne répond plus, ne respire plus, on le masse), même au milieu de l'appel ou après ta décision, ${urg}, puis tu ne le gardes pas au téléphone : « Raccrochez, appelez le 15 tout de suite, commencez le massage, et tenez-moi informé. » Tu ne parles jamais d'arrêt avant qu'il te l'ait dit.`;
+        : `ARRÊT CARDIAQUE : si l'appelant te dit que le patient est en arrêt (il ne répond plus, ne respire plus, on le masse), même au milieu de l'appel ou après ta décision, ${urg}, puis tu ne le gardes pas au téléphone : « Raccrochez, appelez le 15 tout de suite, commencez le massage, et tenez-moi informé. Au revoir. » Tu ne parles jamais d'arrêt avant qu'il te l'ait dit.`;
       const body = c ? [
         ``, `ÉLÉMENTS QUE L'APPELANT DOIT TE TRANSMETTRE (numérotés) :`, NUM(c.hear),
         ``, `QUESTIONS PRÉVUES SI UN ÉLÉMENT MANQUE :`, L(c.ask),
@@ -2781,7 +2781,7 @@
         ``, `CE QUE TU VEUX SAVOIR, une question à la fois :`, L(cb.ask && cb.ask.length ? cb.ask : [`Comment va le patient ?`, `Les constantes actuelles ?`, `Ce qui a été fait depuis mon appel ?`]),
         ...EXAM_OK, ...(isSamuCt(ct) ? [] : ecgLu(ctx, true)),
         ``, `SELON LES NOUVELLES :`, T(cb.note) || `Si ça va mieux, tu donnes la suite de la surveillance. Si ça s'aggrave, tu demandes d'appeler le 15 ou tu annonces que tu arrives.`,
-        `Quand tu as ce qu'il te faut, tu conclus en une phrase, tu dis « Au revoir » ${LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`}, et tu ne dis plus rien. Tu ne raccroches jamais pendant que l'appelant parle.`,
+        `Quand tu as ce qu'il te faut, tu conclus en une phrase, tu dis « ${isSamuCt(ct) ? `Au revoir, vous pouvez raccrocher.` : `Au revoir.`} » ${LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`}, et tu ne dis plus rien. Tu ne raccroches jamais pendant que l'appelant parle.`,
         T(ctx.common) ? `\nCONSIGNES COMMUNES :\n${T(ctx.common)}` : ``
       ].filter((x) => x !== ``).join(`\n`);
     }
@@ -7837,10 +7837,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.24`;
+    const APP_VER = `v25.25`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.24`;
+const PAGE_VER = `v25.25`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -8525,7 +8525,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       const ARR_SI = /arr[êe]t|respire|r[ée]pond/i, siArr = d.si.filter((x) => ARR_SI.test(x)), siRest = d.si.filter((x) => !ARR_SI.test(x));
       if (call.arret) {
         if (!samu) {
-          const tell = `Raccrochez, appelez le 15 tout de suite, commencez le massage, et tenez-moi informé.`;
+          const tell = `Raccrochez, appelez le 15 tout de suite, commencez le massage, et tenez-moi informé. Au revoir.`;
           if (isArrestCfg(cfg)) return { decision: `${d.decision} Avant de raccrocher, tu demandes qu'on te tienne informé (« Tenez-moi informé »).`, prescriptions: uniq(d.prescriptions.concat(siArr, [`Me tenir informé`])), si: siRest, a_ne_pas_dire: d.a_ne_pas_dire };
           return { decision: `L'appelant t'a dit que le patient est en arrêt : tu ne restes pas au téléphone. « ${tell} »`, prescriptions: [`Appeler le 15 immédiatement`, `Massage cardiaque sans interruption`, `Me tenir informé`], si: [], a_ne_pas_dire: `Ne garde pas l'infirmier au téléphone : il doit appeler le 15.` };
         }
@@ -8751,9 +8751,10 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         else if (call.armTurns >= 8) { transfer = true; reply += ` Je vous passe le médecin régulateur, ne quittez pas.`; }
         reply = reply || `Je vous passe le médecin régulateur, ne quittez pas.`;
       }
+      const hang = (!!r.raccrocher || byeSaid(reply)) && call.stage !== `arm` && mayHang();
+      if (hang) reply = `${reply} ${closeMiss(reply)}`.trim();
       reply = reply || `Oui ?`;
       if (call.hist[call.hist.length - 1].role === `user`) call.hist.push({ role: `model`, parts: [{ text: JSON.stringify(Object.assign({}, r, { dire: reply })) }] });
-      const hang = (!!r.raccrocher || byeSaid(reply)) && call.stage !== `arm` && mayHang();
       iaSay(reply, transfer ? iaTransfer : hang ? () => { setTimeout(() => { if (call && call.cid === cid) endCall(`hangup-ia`); }, 1800); } : iaListen);
     }
     /* v12 : dans tous les scénarios, « arrêt cardiaque » dit à l'ARM = passage immédiat au médecin régulateur */
@@ -8764,6 +8765,14 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       const e = norm(s).slice(-170);
       if (/\bau revoir\b/.test(e)) return true;
       return (isReg() || call.arret) && /\braccroche[zr]?\b/.test(e) && !/(ne|n') ?(raccroche|quitte)/.test(e);
+    }
+    /* v25.25 : formule de fin. Le 15 : « Au revoir, vous pouvez raccrocher. » ; les autres médecins : « Au revoir. »
+       Rend ce qui reste à dire, ou rien si la dernière phrase la contient déjà. */
+    function closeMiss(txt) {
+      const e = norm(txt).slice(-170), bye = /\bau revoir\b/.test(e);
+      if (!call || !isSamuCt(fullCt(call.contact))) return bye ? `` : `Au revoir.`;
+      if (/\bvous pouvez raccrocher\b/.test(e)) return bye ? `` : `Au revoir.`;
+      return bye ? `Vous pouvez raccrocher.` : `Au revoir, vous pouvez raccrocher.`;
     }
     const mayHang = () => !!call && (isTestCt(call.contact) || call.cb || call.unlocked || call.urg || (call.turns || 0) >= 14);
     const ARM_ACR_TXT = `Je vous passe le médecin, ne quittez pas.`;
@@ -8968,6 +8977,11 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (!L.test && (lv !== L || !call || call.cid !== L.cid)) return;
       if (m.toolCall) {
         if (L.waitAt) L.waitAt = Date.now();
+        /* v25.25 : la transcription suit la voix avec un léger retard ; on l'attend pour ne pas faire répéter « Au revoir » */
+        if ((m.toolCall.functionCalls || []).some((fc) => fc.name === `raccrocher`)) {
+          await new Promise((ok) => setTimeout(ok, 600));
+          if (L.closing || lv !== L || !call || call.cid !== L.cid) return;
+        }
         const rs = (m.toolCall.functionCalls || []).map((fc) => ({ id: fc.id, name: fc.name, response: { result: liveTool(L, fc.name, fc.args || {}) } }));
         if (L.fin && !L.last) return;   // v25.16 : sans réponse, l'IA ne peut plus reprendre la parole (voix dans une autre langue)
         try { L.ws.send(JSON.stringify({ toolResponse: { functionResponses: rs } })); } catch (_) {}
@@ -8978,14 +8992,24 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (L.dead) return;   // v25.16 : tout ce qui arrive après la dernière phrase est ignoré
       if (sc.outputTranscription && sc.outputTranscription.text) { if (!L.test) liveFlushIn(L); L.outTxt += sc.outputTranscription.text; }
       if (sc.modelTurn && sc.modelTurn.parts) {
-        for (const p of sc.modelTurn.parts) if (p.inlineData && p.inlineData.data) { L.turnDone = false; L.waitAt = 0; L.nudge = 0; L.spoke = true; if (!L.test) liveFlushIn(L); livePlay(L, p.inlineData.data, p.inlineData.mimeType); }
+        for (const p of sc.modelTurn.parts) if (p.inlineData && p.inlineData.data) { L.turnDone = false; L.ask = false; L.waitAt = 0; L.nudge = 0; L.spoke = true; if (!L.test) liveFlushIn(L); livePlay(L, p.inlineData.data, p.inlineData.mimeType); }
       }
       if (sc.interrupted) { liveHush(L); L.waitAt = Date.now(); if (!L.test) { liveFlushOut(L, ` …`); if (call) { call.speaking = false; renderPhone(); } } }
       if (sc.turnComplete) {
+        if (L.ask) { liveFlushOut(L); return; }   // v25.25 : on attend la formule de fin (sans elle, l'appel se coupe après quelques secondes)
         L.turnDone = true;
         if (L.test) { if (L.onTest) L.onTest(L.outTxt.trim()); return; }
         if (L.acr && !L.after && call && call.stage === `arm`) { L.after = `transfer`; L.fin = true; }     // v12 : l'ARM passe le régulateur même s'il oublie la fonction
-        if (!L.after && call && mayHang() && byeSaid(L.outTxt)) { L.after = `hangup`; L.fin = true; }
+        if (!L.after && call && mayHang() && byeSaid(L.outTxt)) {
+          const miss = closeMiss(L.outTxt);
+          if (miss) {   // v25.25 : il a conclu sans la formule de fin : on la lui fait dire
+            liveFlushOut(L);
+            const f = liveFin(L, `hangup`, false, miss);
+            try { L.ws.send(JSON.stringify({ realtimeInput: { text: `(${f.consigne})` } })); } catch (_) {}
+            return;
+          }
+          L.after = `hangup`; L.fin = true;
+        }
         liveFlushOut(L);
         if (L.fin) L.dead = true;
         if (L.spoke) L.gate = false;
@@ -8996,6 +9020,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     function liveFin(L, after, deja, phrase) {
       L.after = after; L.fin = true; L.last = !deja;
       if (deja) return { ok: true };
+      if (after === `hangup`) L.ask = L.asked = true;
       L.turnDone = false; L.lastAudio = Date.now() + 3000;
       return { ok: true, consigne: `Dis seulement, en français : « ${phrase} » Puis plus rien.` };
     }
@@ -9014,7 +9039,9 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       }
       if (name === `raccrocher`) {
         if (!mayHang()) return { ok: false, consigne: `Ne raccroche pas : tu n'as pas encore donné ta décision. Continue l'appel et pose ta prochaine question.` };
-        return liveFin(L, `hangup`, byeSaid(lastSaid(L)), isReg() ? (envoieSmur(iaDecisionNow().decision) ? `L'équipe part. Raccrochez.` : `Raccrochez.`) : `Au revoir.`);
+        if (L.asked) { L.last = false; return { ok: true }; }   // formule de fin déjà demandée : on ne la fait pas répéter
+        const der = lastSaid(L), miss = closeMiss(der);
+        return liveFin(L, `hangup`, !miss, `${isReg() && !byeSaid(der) && envoieSmur(iaDecisionNow().decision) ? `L'équipe part. ` : ``}${miss}`);
       }
       return { ok: false, erreur: `fonction inconnue` };
     }
