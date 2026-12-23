@@ -5316,7 +5316,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       remote: [`Sur la télécommande`, `La télécommande sonne : touchez « Décrocher » et parlez dans le micro du téléphone. Pendant l'appel, la fiche de la phase (ce que le médecin doit entendre, sa réponse, les prescriptions) s'affiche.`],
       doctor: [`Sur un autre téléphone (poste médecin)`, `Le formateur qui joue le médecin ouvre le « poste médecin » (QR code). Quand ça sonne : il décroche lui-même, ou touche « Laisser l'IA », puis peut reprendre la main à tout moment. Pour le 15, il joue d'abord l'ARM, met en attente, puis le médecin régulateur. Il peut aussi rappeler les apprenants pour prendre des nouvelles.`],
       tel: [`Vrai numéro de téléphone`, `Le téléphone d'appel compose ce numéro comme un appel normal : il lui faut une carte SIM. L'heure de l'appel est notée, sa durée est approximative.`],
-      ia: [`IA (le médecin est joué par l'IA)`, `Le téléphone d'appel discute à la voix avec l'IA (Gemini), qui suit les consignes de l'interlocuteur pour la phase en cours (au 15 : l'ARM, puis le médecin régulateur). Le poste médecin et la télécommande affichent la conversation et peuvent « Reprendre la main ». Clé d'accès à saisir une seule fois sur le téléphone d'appel (appui long 3 s sur l'heure). La transcription arrive au journal. La voix des apprenants est envoyée à Google : prévenez-les.`]
+      ia: [`IA (le médecin est joué par l'IA)`, `Le téléphone d'appel discute à la voix avec l'IA (Gemini), qui suit les consignes de l'interlocuteur pour la phase en cours (au 15 : l'ARM, puis le médecin régulateur). Le poste médecin et la télécommande affichent la conversation et peuvent « Reprendre la main ». Clé d'accès à mettre une seule fois sur cette télécommande (« QR téléphone d'appel »), puis scannez ce QR code avec le téléphone d'appel. La transcription arrive au journal. La voix des apprenants est envoyée à Google : prévenez-les.`]
     };
     const callCfg = () => { sim.call = Object.assign({ mode: `remote`, tel: `` }, sim.call || {}); return sim.call; };
     function renderCallMode() {
@@ -5376,7 +5376,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       if (m.type === `CALL_RING`) { devTest.txt = `le téléphone appelle…`; toast(`🔧 Appel test reçu du téléphone d'appel`); }
       else if (m.type === `CALL_ANSWER`) { devTest.ok = true; devTest.txt = `décroché ✓ — vérifiez le son`; toast(`🔧 Appel test : décroché ✓`); }
       else if (m.type === `CALL_END`) {
-        const why = { declined: `refusé`, 'declined-learner': `refusé sur le téléphone`, noanswer: `sans réponse`, 'noanswer-learner': `pas décroché`, busy: `ligne occupée`, 'no-key': `IA sans clé : réglages du téléphone (appui long 3 s sur l'heure)`, 'no-number': `aucun numéro programmé` }[m.why];
+        const why = { declined: `refusé`, 'declined-learner': `refusé sur le téléphone`, noanswer: `sans réponse`, 'noanswer-learner': `pas décroché`, busy: `ligne occupée`, 'no-key': `Clé IA manquante sur le téléphone d'appel : scannez son QR code avec la clé`, 'no-number': `aucun numéro programmé` }[m.why];
         devTest.txt = why ? `échec — ${why}` : devTest.ok ? `terminé ✓ (${fmtDur(m.dur || 0)})` : `terminé`;
         toast(`🔧 Appel test : ${devTest.txt}`);
       }
@@ -5394,10 +5394,21 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     function setCallTel(v) { callCfg().tel = String(v || ``).replace(/[^\d+]/g, ``); pushSim(); renderCallMode(); }
     const callModeLbl = () => CALL_MODES[callCfg().mode][0];
     function showQrSheet(k) {
-      const Q = MAINT_QR[k], url = getPairingUrl(k);
+      const Q = MAINT_QR[k], url0 = getPairingUrl(k), key = k === `phone` ? iaCfg().key : ``;
+      const url = key ? `${url0}#ia=${encodeURIComponent(key)}` : url0;   // v25.18 : la clé voyage dans le QR seulement, jamais par le relais
       openSheet(`qr`, shHead(Q[0], `Scannez avec l'appareil photo du téléphone concerné`) +
         `<div style="display:flex;justify-content:center"><div class="qr-box">${createQrSvg(url, 240)}<span>PIN ${appState.pin}</span></div></div>
-         <div class="muted">${Q[1]}</div><div class="muted" style="word-break:break-all">${esc(url)}</div>`);
+         ${k === `phone` ? `<div class="${key ? `ok-t` : `ko-t`}" id="qr-ia">${key ? `🔑 Ce QR code contient la clé IA : ne le montrez pas aux apprenants, ne le photographiez pas.` : `🔑 Pas de clé IA dans ce QR code. Collez-la ici une seule fois (utile seulement pour les appels par l'IA) :`}</div>
+         ${key ? `` : `<input type="password" id="qr-ia-in" placeholder="Clé d'accès Gemini" autocomplete="off">`}
+         <div class="row"><button type="button" class="btn${key ? `` : ` pri`}" onclick="${key ? `qrIaKey('')` : `qrIaKey($('qr-ia-in').value)`}">${key ? `Effacer la clé de la télécommande` : `Mettre la clé dans le QR code`}</button></div>` : ``}
+         <div class="muted">${Q[1]}</div><div class="muted" style="word-break:break-all">${esc(url0)}</div>`);
+    }
+    /* v25.18 : clé IA saisie une fois sur la télécommande, donnée au téléphone d'appel par son QR code */
+    function qrIaKey(v) {
+      v = String(v || ``).trim();
+      if (v && (/\s/.test(v) || v.length < 20 || encodeUtf8(`${getPairingUrl(`phone`)}#ia=${encodeURIComponent(v)}`).length > 154)) { toast(`Cette clé ne semble pas correcte : recopiez-la en entier`); return; }
+      iaSave({ key: v }); toast(v ? `Clé enregistrée : scannez ce QR code avec le téléphone d'appel` : `Clé effacée de la télécommande`);
+      showQrSheet(`phone`);
     }
 
 
@@ -6253,6 +6264,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         [prep.dsaOk === sim.scenarioId, prep.dsaOk === sim.scenarioId ? `DSA de formation réglé` : `DSA de formation à régler : touchez ici`, prep.dsaOk === sim.scenarioId ? `` : `openDsaSheet()`]
       ];
       if (cm === `doctor`) items.splice(2, 0, [dOn(`doctor`), dOn(`doctor`) ? `Poste médecin connecté` : `Poste médecin non connecté : touchez ici pour son QR code`, dOn(`doctor`) ? `` : `showQrSheet('doctor')`]);
+      if (cm === `ia` && dOn(`phone`) && devSeen.phoneKey === false) items.splice(2, 0, [false, `Clé IA manquante sur le téléphone d'appel : touchez ici, puis scannez le QR code`, `showQrSheet('phone')`]);
       const html = items.map(([ok, t, go]) => `<div class="ck-line ${ok ? `ok` : `ko blink`}"${go ? ` onclick="${go}"` : ``}><span>${ok ? `✓` : `!`}</span>${esc(t)}</div>`).join(``);
       if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; }
       const btn = $(`btn-launch`);
@@ -7752,10 +7764,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.16`;
+    const APP_VER = `v25.18`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.16`;
+const PAGE_VER = `v25.18`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -9190,7 +9202,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         c.end = Date.now();
         if (m.txt && m.txt.length && !c.txt.length) c.txt = m.txt;
         if (LOG) {
-          const why = { declined: `refusé`, 'declined-learner': `refusé par les apprenants`, noanswer: `sans réponse`, 'noanswer-learner': `les apprenants n'ont pas décroché`, busy: `ligne occupée`, 'cancel-cb': `rappel annulé`, 'no-number': `aucun numéro programmé`, 'no-key': `IA sans clé`, 'hangup-trainer': `raccroché par le formateur`, 'hangup-ia': `raccroché par l'interlocuteur (IA)` }[m.why] || `terminé`;
+          const why = { declined: `refusé`, 'declined-learner': `refusé par les apprenants`, noanswer: `sans réponse`, 'noanswer-learner': `les apprenants n'ont pas décroché`, busy: `ligne occupée`, 'cancel-cb': `rappel annulé`, 'no-number': `aucun numéro programmé`, 'no-key': `Clé IA manquante sur le téléphone d'appel`, 'hangup-trainer': `raccroché par le formateur`, 'hangup-ia': `raccroché par l'interlocuteur (IA)` }[m.why] || `terminé`;
           const dur = m.dur || (c.live ? c.end - c.live : 0);
           const tr = c.txt.map((l) => `${l.who} : ${l.text}`).join(`\n`);
           remEvent(`call`, `Fin ${c.cb ? `du rappel` : `d'appel`} — ${why}${dur ? ` · durée ${m.why === `tel` ? `≈ ` : ``}${fmtDur(dur)}` : ``}`, tr ? { detail: tr } : null);
@@ -9261,7 +9273,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
 
     /* ---------- Aiguillage des messages d'appel (tous les rôles) ---------- */
     function handleCallMsg(m) {
-      if (m.type === `DEV`) { devSeen[m.kind] = Date.now(); if (role === `remote` && curTab === `prep`) renderCallDevs(); return true; }
+      if (m.type === `DEV`) { devSeen[m.kind] = Date.now(); if (m.kind === `phone`) devSeen.phoneKey = m.key; if (role === `remote` && curTab === `prep`) renderCallDevs(); return true; }
       if (m.type === `CALL_LOG`) { if (role === `remote` && (!m.sid || m.sid === sim.sessionId)) { remEvent(`call`, m.text, m.extra || null); if (/^✗ Erreur d'appel/.test(m.text)) toast(m.text); } return true; }
       if (m.type === `CALL_CB_DUE`) { if (role === `doctor`) { cbDue = m; buzz(); ctBeep([880, 1175], 0.25, 0.12); renderCallUi(); } return true; }
       if (!/^CALL_/.test(m.type)) return false;
@@ -9308,7 +9320,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     }
     let devScnAt = 0;
     function deviceTick() {
-      publishSyncMessage({ type: `DEV`, kind: role });
+      publishSyncMessage({ type: `DEV`, kind: role, key: role === `phone` ? !!iaCfg().key : undefined });
       if (!sim.rev) publishSyncMessage({ type: `PH_REQ` });
       if (sim.scenarioId && sim.scenarioId !== `free` && !SCENARIOS.some((x) => x.id === sim.scenarioId) && Date.now() - devScnAt > 8000) { devScnAt = Date.now(); publishSyncMessage({ type: `SCN_REQ`, id: sim.scenarioId }); }
       const ck = $(`ph-clock`); if (ck) ck.textContent = hhmm(Date.now());
@@ -9317,6 +9329,11 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     }
     function initDevice(r) {
       role = r;
+      const ik = r === `phone` && /^#ia=(.+)$/.exec(window.location.hash);
+      if (ik) {   // v25.18 : clé reçue par le QR code, retirée aussitôt de l'adresse
+        try { iaSave({ key: decodeURIComponent(ik[1]).trim() }); setTimeout(() => toast(`Clé IA reçue ✓`), 600); } catch (_) {}
+        try { history.replaceState(null, ``, window.location.pathname + window.location.search); } catch (_) {}
+      }
       loadDevice();
       $(`view-monitor`).classList.add(`hidden`);
       $(`view-remote`).classList.add(`hidden`);
