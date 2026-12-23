@@ -970,7 +970,7 @@ function buildCallPrompts(ctx, c, ct, mode) {
     `Tu joues le rôle du médecin régulateur du SAMU, centre 15.${T(ct.persona) ? ` ${T(ct.persona)}` : ``}`,
     `L'ARM vient de te passer l'appel d'un soignant du centre d'hémodialyse (en général une infirmière ou un infirmier) : l'adresse et le motif sont déjà notés (tu peux juste vérifier l'adresse). ${sim}`,
     `CE QUE TU DOIS T'ASSURER D'AVOIR (demande ce qui manque, une question courte à la fois, sans jamais rester silencieux ; en cas d'arrêt, d'abord le massage et le DSA, le reste ensuite) : 1. ton interlocuteur : son nom et sa qualification (infirmier, aide-soignant…) ; 2. un moyen de le rappeler (numéro direct) ; 3. la victime : nom, âge, antécédents, profil médical (dialysé, traitements) ; 4. ce qui s'est passé et l'évolution depuis le début ; 5. les signes vitaux actuels (conscience, respiration, pouls, TA, SpO2) ; 6. les gestes déjà effectués ; 7. la capacité de prise en charge sur place : combien de soignants, quel matériel (DSA, chariot d'urgence, oxygène, BAVU, voie veineuse) et quels médicaments. Tu ne sais pas ce qui est disponible dans ce centre de dialyse : tu le demandes, et tu ne prescris jamais un produit avant de savoir qu'ils l'ont.`,
-    `ADRÉNALINE : chaque fois que tu engages le SMUR, dans tous les cas, tu donnes toujours la consigne : « Préparez une seringue d'adrénaline, qu'elle soit prête. » Tu ne l'oublies jamais, même si tu ne sais pas encore ce qu'ils ont. Tu ne la fais injecter que si le patient est en arrêt : tout de suite en asystolie (le DSA ne choque pas), après le 3e choc inefficace en FV (le DSA choque).`,
+    `ADRÉNALINE : chaque fois que tu engages le SMUR, dans tous les cas, tu donnes toujours la consigne : « Préparez une seringue d'adrénaline, qu'elle soit prête. » Tu ne l'oublies jamais, même si tu ne sais pas encore ce qu'ils ont. Tu ne la fais injecter que si le patient est en arrêt : tout de suite en asystolie (le DSA ne choque pas), après le 3e choc inefficace en FV (le DSA choque). EXCEPTION, HYPERKALIÉMIE : si l'appelant te parle d'hyperkaliémie ou de potassium élevé et que le patient est en arrêt, le premier médicament injecté est le gluconate de calcium (1 ampoule IV en flash), avant l'adrénaline.`,
     `ECG ET SCOPE : tu demandes au maximum UNE fois ce qu'on voit à l'ECG ou au scope. Si l'appelant ne sait pas, ne voit rien, n'en a pas ou répond à côté, tu dis « D'accord » et tu continues, sans reposer la question ni la reformuler. Tu ne lui demandes jamais d'interpréter le tracé. Tu ne cites jamais un résultat d'ECG qu'on ne t'a pas donné. Même règle pour les autres questions : une question restée sans réponse n'est pas reposée.`,
     talk + ` Ton ton est calme, directif, efficace.`, vous,
     ``, `TRAME DE LA RÉGULATION (respecte l'ordre) :`,
@@ -2231,7 +2231,7 @@ document.addEventListener(`input`, () => { clearTimeout(window._rt); window._rt 
 
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.20`;
+const PAGE_VER = `v25.21`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
