@@ -447,6 +447,7 @@
     .tabbar button { min-height: 62px; border: 0; background: none; color: var(--ink-2); font-size: 12.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
     .tabbar button svg { width: 22px; height: 22px; }
     .tabbar button.sel { color: var(--primary); box-shadow: inset 0 3px 0 var(--primary); }
+    .qr-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     .toast { position: fixed; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 80; max-width: 90vw; padding: 9px 14px; border-radius: 10px; background: #1f3d44; border: 1px solid var(--primary); font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
     @media (max-width: 360px) { .tb { font-size: 11px; } .tb .i { font-size: 18px; } .r-timer { font-size: 15px; } }
 
@@ -1508,6 +1509,7 @@
 
   <!-- ONGLET 1 : PRÉPARATION -->
   <div id="tab-prep" class="r-page">
+    <button type="button" class="btn big" onclick="showQrSheet('monitor')">🔗 Relier un appareil (QR code)</button>
     <div class="card fm-box"></div>
 
     <div class="card">
@@ -3153,7 +3155,13 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       { size: 33, total: 100, data: 80, ec: 20, blocks: 1, rem: 7, align: [6, 26] },
       { size: 37, total: 134, data: 108, ec: 26, blocks: 1, rem: 7, align: [6, 30] },
       { size: 41, total: 172, data: 136, ec: 18, blocks: 2, rem: 7, align: [6, 34] },
-      { size: 45, total: 196, data: 156, ec: 20, blocks: 2, rem: 0, align: [6, 22, 38] }
+      { size: 45, total: 196, data: 156, ec: 20, blocks: 2, rem: 0, align: [6, 22, 38] },
+      { size: 49, total: 242, data: 194, ec: 24, blocks: 2, rem: 0, align: [6, 24, 42] },
+      { size: 53, total: 292, data: 232, ec: 30, blocks: 2, rem: 0, align: [6, 26, 46] },
+      { data: 0 },   // v25.20 : versions 10 et 12 (blocs inégaux) non utilisées
+      { size: 61, total: 404, data: 324, ec: 20, blocks: 4, rem: 0, align: [6, 30, 54] },
+      { data: 0 },
+      { size: 69, total: 532, data: 428, ec: 26, blocks: 4, rem: 0, align: [6, 34, 62] }
     ];
 
     const GF_EXP = new Uint8Array(512);
@@ -3201,19 +3209,19 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     function createQrSvg(text, pxSize) {
       const payload = encodeUtf8(text);
       let ver = 1;
-      while (ver < QR_VER_L.length && QR_VER_L[ver].data < payload.length + 2) {
+      while (ver < QR_VER_L.length && QR_VER_L[ver].data < payload.length + (ver < 10 ? 2 : 3)) {
         ver++;
       }
       if (ver >= QR_VER_L.length) ver = QR_VER_L.length - 1;
-      const spec = QR_VER_L[ver];
+      const spec = QR_VER_L[ver], qhd = ver < 10 ? 2 : 3;
 
       const bits = [];
       function pushBits(val, count) {
         for (let i = count - 1; i >= 0; i--) bits.push((val >> i) & 1);
       }
       pushBits(0b0100, 4);
-      pushBits(Math.min(payload.length, spec.data - 2), 8);
-      for (let i = 0; i < Math.min(payload.length, spec.data - 2); i++) {
+      pushBits(Math.min(payload.length, spec.data - qhd), ver < 10 ? 8 : 16);
+      for (let i = 0; i < Math.min(payload.length, spec.data - qhd); i++) {
         pushBits(payload[i], 8);
       }
       const maxBits = spec.data * 8;
@@ -3313,8 +3321,10 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       }
 
       /* Version 7 info block */
-      if (ver === 7) {
-        const vInfo = 0x07c94;
+      if (ver >= 7) {
+        let vr = ver << 12;
+        for (let i = 17; i >= 12; i--) if ((vr >> i) & 1) vr ^= 0x1f25 << (i - 12);
+        const vInfo = (ver << 12) | vr;
         for (let i = 0; i < 18; i++) {
           const bit = (vInfo >> i) & 1;
           const a = Math.floor(i / 3);
@@ -4906,7 +4916,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       if (!((sim.stage || `prep`) === `prep`)) { toast(`Simulation en cours : mise à jour après la fin de séance.`); return; }
       const sy = storeGet(`atir-sync`) || {};
       if (!(sy.u && sy.k && /^https:\/\/script\.google(usercontent)?\.com\//.test(sy.u))) {
-        tabEtat(`⚠ Ce téléphone n'est pas relié au tableau Google : ouvrez-y une fois le lien « Copier le lien pour un autre formateur » de l'espace formateur. En attendant, utilisez « Envoyer au simulateur » dans l'éditeur.`, true); return;
+        tabEtat(`⚠ Ce téléphone n'est pas relié au tableau Google : touchez « 🔗 Relier un appareil » en haut de Préparation. En attendant, utilisez « Envoyer au simulateur » dans l'éditeur.`, true); return;
       }
       tabBusy = true; tabAt = Date.now(); tabEtat(`⟳ Lecture des scénarios du tableau Google…`);
       try {
@@ -5303,7 +5313,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         : net === `ok` ? `Aucune formation datée d'aujourd'hui dans la liste commune (relue à ${h}). Créez-la dans le portail ou l'espace formateur.`
         : net === `cle` ? `⚠ Liste commune : clé refusée. Reliez ce téléphone dans l'espace formateur (Sauvegarde › Liste commune).`
         : net === `ko` ? `⚠ Liste commune injoignable (internet ?). Formation du jour non trouvée sur ce téléphone.`
-        : `Ce téléphone n'est pas relié à la liste commune : ouvrez une fois sur ce téléphone le lien « Copier le lien pour un autre formateur » de l'espace formateur. Sinon, envoi depuis le PC avec le code de salon.`;
+        : `Ce téléphone n'est pas relié à la liste commune : touchez « 🔗 Relier un appareil » en haut de Préparation. Sinon, envoi depuis le PC avec le code de salon.`;
       autoDayBusy = false;
       renderAutoDay();
     }
@@ -5393,22 +5403,61 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     }
     function setCallTel(v) { callCfg().tel = String(v || ``).replace(/[^\d+]/g, ``); pushSim(); renderCallMode(); }
     const callModeLbl = () => CALL_MODES[callCfg().mode][0];
-    function showQrSheet(k) {
-      const Q = MAINT_QR[k], url0 = getPairingUrl(k), key = k === `phone` ? iaCfg().key : ``;
-      const url = key ? `${url0}#ia=${encodeURIComponent(key)}` : url0;   // v25.18 : la clé voyage dans le QR seulement, jamais par le relais
-      openSheet(`qr`, shHead(Q[0], `Scannez avec l'appareil photo du téléphone concerné`) +
-        `<div style="display:flex;justify-content:center"><div class="qr-box">${createQrSvg(url, 240)}<span>PIN ${appState.pin}</span></div></div>
-         ${k === `phone` ? `<div class="${key ? `ok-t` : `ko-t`}" id="qr-ia">${key ? `🔑 Ce QR code contient la clé IA : ne le montrez pas aux apprenants, ne le photographiez pas.` : `🔑 Pas de clé IA dans ce QR code. Collez-la ici une seule fois (utile seulement pour les appels par l'IA) :`}</div>
-         ${key ? `` : `<input type="password" id="qr-ia-in" placeholder="Clé d'accès Gemini" autocomplete="off">`}
-         <div class="row"><button type="button" class="btn${key ? `` : ` pri`}" onclick="${key ? `qrIaKey('')` : `qrIaKey($('qr-ia-in').value)`}">${key ? `Effacer la clé de la télécommande` : `Mettre la clé dans le QR code`}</button></div>` : ``}
-         <div class="muted">${Q[1]}</div><div class="muted" style="word-break:break-all">${esc(url0)}</div>`);
+    /* ---------- v25.20 : le QR code relie tout (PIN, tableau Google, clé IA) ----------
+       Les clés ne sont que dans le QR affiché par la télécommande : jamais dans celui de la tablette (vu par les apprenants), jamais par le relais. */
+    const QR_ALL = () => Object.assign({ monitor: [`Tablette (scope)`, `La tablette posée devant les apprenants : elle s'ouvre sur le scope, avec le bon PIN.`] }, MAINT_QR);
+    const QR_TABS = [[`monitor`, `Tablette`], [`phone`, `Téléphone d'appel`], [`exam`, `Poste examens`], [`doctor`, `Poste médecin`], [`remote`, `Autre télécommande`]];
+    const GS_BASE = `https://script.google.com/`, gsOk = (u) => /^https:\/\/script\.google(usercontent)?\.com\/[\w\/.-]+$/.test(u || ``);
+    const lnkGs = () => { const o = storeGet(`atir-sync`) || {}; return gsOk(o.u) && o.k ? o : null; };
+    function linkHash() {
+      const g = lnkGs(), key = iaCfg().key, p = [];
+      if (key) p.push(`ia=${encodeURIComponent(key)}`);
+      if (g) p.push(`gs=${encodeURIComponent(g.u.startsWith(GS_BASE) ? g.u.slice(GS_BASE.length) : g.u)}`, `gk=${encodeURIComponent(g.k)}`);
+      return p.length ? `#${p.join(`&`)}` : ``;
     }
-    /* v25.18 : clé IA saisie une fois sur la télécommande, donnée au téléphone d'appel par son QR code */
+    const linkFits = (u) => encodeUtf8(u).length <= 425;
+    /* Appareil qui scanne : enregistre, puis retire aussitôt les clés de l'adresse */
+    function linkRecv() {
+      const h = window.location.hash;
+      if (!/^#(ia|gs)=/.test(h)) return;
+      const q = new URLSearchParams(h.slice(1)), ia = (q.get(`ia`) || ``).trim(), gs = q.get(`gs`) || ``, gk = q.get(`gk`) || ``, ok = [];
+      try { history.replaceState(null, ``, window.location.pathname + window.location.search); } catch (_) {}
+      if (ia) { iaSave({ key: ia }); ok.push(`clé IA`); }
+      const u = gs && (/^https:/.test(gs) ? gs : GS_BASE + gs);
+      if (gk && gsOk(u)) {
+        const old = lnkGs();
+        if (!old || (old.u === u && old.k === gk) || confirm(`Cet appareil est déjà relié à un autre tableau Google. Le remplacer par celui du QR code ?`)) { try { localStorage.setItem(`atir-sync`, JSON.stringify({ u, k: gk })); ok.push(`tableau Google`); } catch (_) {} }
+      }
+      if (ok.length) setTimeout(() => toast(`Appareil relié ✓ ${ok.join(` + `)}`), 900);
+    }
+    function showQrSheet(k) {
+      const Q = QR_ALL()[k], url0 = getPairingUrl(k), g = lnkGs(), key = iaCfg().key, url = url0 + linkHash();
+      openSheet(`qr`, shHead(`Relier : ${Q[0]}`, `Scannez avec l'appareil photo de l'appareil à relier`) +
+        `<div class="qr-tabs">${QR_TABS.map(([id, t]) => `<button type="button" class="btn sm${id === k ? ` pri` : ``}" onclick="showQrSheet('${id}')">${t}</button>`).join(``)}</div>
+         <div style="display:flex;justify-content:center"><div class="qr-box">${createQrSvg(linkFits(url) ? url : url0, 290)}<span>PIN ${appState.pin}</span></div></div>
+         <div class="${g ? `ok-t` : `ko-t`}">${g ? `✓ Tableau Google : dans le QR code` : `✗ Tableau Google : pas dans le QR code. Dans l'espace formateur d'un appareil déjà relié (onglet Sauvegarde), touchez « Copier le lien pour un autre formateur », puis collez-le ici :`}</div>
+         ${g ? `` : `<input type="password" id="qr-gs-in" placeholder="Lien de l'espace formateur" autocomplete="off"><div class="row"><button type="button" class="btn pri" onclick="qrGsLink($('qr-gs-in').value)">Relier au tableau Google</button></div>`}
+         <div class="${key ? `ok-t` : `ko-t`}">${key ? `✓ Clé IA : dans le QR code` : `✗ Clé IA : pas dans le QR code. Collez-la ici, une seule fois :`}</div>
+         ${key ? `` : `<input type="password" id="qr-ia-in" placeholder="Clé d'accès Gemini" autocomplete="off"><div class="row"><button type="button" class="btn pri" onclick="qrIaKey($('qr-ia-in').value)">Ajouter la clé IA</button></div>`}
+         ${g || key ? `<div class="muted">🔒 Ce QR code contient vos clés : ne le montrez pas aux apprenants, ne le photographiez pas.</div>` : ``}
+         <div class="muted">${Q[1]}</div>
+         ${key ? `<div class="row"><button type="button" class="btn sm" onclick="qrIaKey('')">Changer la clé IA</button></div>` : ``}`);
+      sheetQrK = k;
+    }
+    let sheetQrK = `phone`;
     function qrIaKey(v) {
       v = String(v || ``).trim();
-      if (v && (/\s/.test(v) || v.length < 20 || encodeUtf8(`${getPairingUrl(`phone`)}#ia=${encodeURIComponent(v)}`).length > 154)) { toast(`Cette clé ne semble pas correcte : recopiez-la en entier`); return; }
-      iaSave({ key: v }); toast(v ? `Clé enregistrée : scannez ce QR code avec le téléphone d'appel` : `Clé effacée de la télécommande`);
-      showQrSheet(`phone`);
+      if (v && (/\s/.test(v) || v.length < 20 || v.length > 120)) { toast(`Cette clé ne semble pas correcte : recopiez-la en entier`); return; }
+      iaSave({ key: v }); toast(v ? `Clé IA enregistrée ✓` : `Clé IA effacée de cet appareil : collez la nouvelle`);
+      showQrSheet(sheetQrK);
+    }
+    function qrGsLink(v) {
+      try {
+        const m = /#c=([\w-]+)/.exec(String(v || ``)), o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, `+`).replace(/_/g, `/`)), (c) => c.charCodeAt(0))));
+        if (!gsOk(o.u) || !o.k) throw 0;
+        localStorage.setItem(`atir-sync`, JSON.stringify({ u: String(o.u), k: String(o.k) }));
+      } catch (_) { toast(`Ce lien n'est pas le bon : recopiez-le depuis l'espace formateur`); return; }
+      toast(`Tableau Google relié ✓`); showQrSheet(sheetQrK); autoDay(true); tabSync(true);
     }
 
 
@@ -7440,7 +7489,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     function fmStatus() {
       const pend = debPending().out.length, h = (t) => hhmm(t || Date.now());
       if (debBusy) return [``, `⟳ Envoi au tableau Google…`];
-      if (debRes.st === `lien`) return [`ko`, `⚠ Ce téléphone n'est pas relié au tableau Google : ouvrez une fois sur ce téléphone le lien « Copier le lien pour un autre formateur » de l'espace formateur. Rien n'est perdu : tout est gardé ici et partira dès qu'il sera relié.`];
+      if (debRes.st === `lien`) return [`ko`, `⚠ Ce téléphone n'est pas relié au tableau Google : touchez « 🔗 Relier un appareil » en haut de Préparation. Rien n'est perdu : tout est gardé ici et partira dès qu'il sera relié.`];
       if (debRes.st === `vieux`) return [`ko`, `⚠ Le programme du tableau Google doit être mis à jour (version 7, « Débriefings du simulateur »). Rien n'est perdu : tout partira dès qu'il sera à jour.`];
       if (debRes.st === `cle`) return [`ko`, `⚠ Tableau Google : clé refusée. Reliez ce téléphone dans l'espace formateur (Sauvegarde › Liste commune).`];
       if (pend && (debRes.st === `net` || debRes.st === `lecture` || debRes.st === `part`)) return [`ko`, `⚠ ${pend} formation${pend > 1 ? `s` : ``} pas encore dans le tableau Google (dernier essai à ${h(debRes.at)}, internet ?). Nouvel essai toutes les minutes. Ne videz pas ce téléphone.`];
@@ -7764,10 +7813,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.18`;
+    const APP_VER = `v25.20`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.18`;
+const PAGE_VER = `v25.20`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -9329,11 +9378,6 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     }
     function initDevice(r) {
       role = r;
-      const ik = r === `phone` && /^#ia=(.+)$/.exec(window.location.hash);
-      if (ik) {   // v25.18 : clé reçue par le QR code, retirée aussitôt de l'adresse
-        try { iaSave({ key: decodeURIComponent(ik[1]).trim() }); setTimeout(() => toast(`Clé IA reçue ✓`), 600); } catch (_) {}
-        try { history.replaceState(null, ``, window.location.pathname + window.location.search); } catch (_) {}
-      }
       loadDevice();
       $(`view-monitor`).classList.add(`hidden`);
       $(`view-remote`).classList.add(`hidden`);
@@ -10596,6 +10640,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       const urlRole = params.get(`role`);
       const urlPin = params.get(`pin`);
       EMBED = params.get(`embed`) === `1`;
+      linkRecv();
       if (urlRole === `split`) { initSplit(urlPin && /^\d{4}$/.test(urlPin) ? urlPin : appState.pin); return; }
       if (urlRole === `exam`) { initExam(urlPin); return; }
       if (urlRole === `phone` || urlRole === `doctor`) {
