@@ -1981,7 +1981,7 @@
         debrief: {
           questions: [`Qu'est-ce qui a été priorisé, et pourquoi ?`, `Quand l'équipe a-t-elle déclenché l'aide ?`, `Quels éléments ont orienté (ou non) la suspicion d'hyperkaliémie ?`, `Qu'a-t-on oublié sous stress ?`, `Comment avez-vous géré l'impossibilité de dialyser tout de suite ? Qu'avez-vous dit au médecin ?`, `Pendant l'arrêt : qui a trouvé le calcium dans le chariot ? Combien de temps a-t-il fallu ?`, `Quand le rythme est tombé à 23 bpm, avez-vous ressenti le besoin d'une pause de 10 secondes ?`, `Le bain prescrit était-il adapté ? Qui a pensé à proposer un K+ 2 ?`, `Le médecin a refusé le calcium : qu'avez-vous répondu ? Comment insister avec des arguments ?`],
           messages: [`Hémodialysé après 72 h, asthénique et bradycarde : hyperkaliémie jusqu'à preuve du contraire.`, `Pas de générateur disponible : le protocole TAZAR (insuline + G5 %, aérosol) n'attend pas la dialyse.`, `On alerte tôt, avec un message structuré.`],
-          evo: `Insuline : la référence est la fiche TAZAR (Apidra 20 UI dans 500 mL de G5 %, IV lente sur 30 min). Ce protocole est en cours de révision : vérifier la version en vigueur avant la séance.\nCalcium : il est préconisé avant l'arrêt, dès que l'ECG est anormal, pour protéger le cœur (TAZAR : 1 g / 10 mL, IV lente sur 10 min). Dans ce scénario, le médecin le refuse volontairement. Valoriser l'infirmier qui l'a proposé, et faire dire ce qui aurait dû être fait.\nBain de dialyse : la prescription habituelle est à K+ 3. Devant l'hyperkaliémie, l'infirmier peut proposer un K+ 2 au médecin. Il ne change pas le bain sans son accord.`
+          evo: `Insuline : la référence est la fiche TAZAR (Apidra 20 UI dans 500 mL de G5 %, IV lente sur 30 min). C'est ce protocole qui s'applique aujourd'hui. Il est en cours de révision. Évolution possible, PAS ENCORE VALIDÉE : Actrapid 10 UI dans 250 mL de G10 %, sur 20 min. Ne pas l'appliquer avant validation, et vérifier la version en vigueur avant la séance.\nCalcium : il est préconisé avant l'arrêt, dès que l'ECG est anormal, pour protéger le cœur (TAZAR : 1 g / 10 mL, IV lente sur 10 min). Dans ce scénario, le médecin le refuse volontairement. Valoriser l'infirmier qui l'a proposé, et faire dire ce qui aurait dû être fait.\nBain de dialyse : la prescription habituelle est à K+ 3. Devant l'hyperkaliémie, l'infirmier peut proposer un K+ 2 au médecin. Il ne change pas le bain sans son accord.`
         }
       },
       {
@@ -2357,7 +2357,7 @@
         ],
         debrief: {
           questions: [`Qu'est-ce qui vous a fait penser à l'hyperkaliémie ?`, `Où avez-vous trouvé le protocole ? Combien de temps a-t-il fallu ?`, `Le néphrologue a refusé le calcium : qu'en avez-vous pensé ? L'avez-vous dit ?`, `Comment avez-vous géré l'attente de la machine ?`, `Qu'avez-vous transmis au 15 pendant l'arrêt ?`, `Le bain prescrit était-il adapté ? Qui a pensé à proposer un K+ 2 ?`],
-          messages: [`Dialysé asthénique et bradycarde : hyperkaliémie jusqu'à preuve du contraire.`, `Signes ECG d'hyperkaliémie : le gluconate de calcium protège le cœur, même si le patient « va bien ».`, `Le protocole n'attend pas la machine : on doit savoir où il est.`], evo: `Insuline : la référence est la fiche TAZAR (Apidra 20 UI dans 500 mL de G5 %, IV lente sur 30 min). Ce protocole est en cours de révision : vérifier la version en vigueur avant la séance.\nCalcium : il est préconisé avant l'arrêt, dès que l'ECG est anormal, pour protéger le cœur (TAZAR : 1 g / 10 mL, IV lente sur 10 min). Dans ce scénario, le médecin le refuse volontairement. Valoriser l'infirmier qui l'a proposé, et faire dire ce qui aurait dû être fait.\nBain de dialyse : la prescription habituelle est à K+ 3. Devant l'hyperkaliémie, l'infirmier peut proposer un K+ 2 au médecin. Il ne change pas le bain sans son accord.`
+          messages: [`Dialysé asthénique et bradycarde : hyperkaliémie jusqu'à preuve du contraire.`, `Signes ECG d'hyperkaliémie : le gluconate de calcium protège le cœur, même si le patient « va bien ».`, `Le protocole n'attend pas la machine : on doit savoir où il est.`], evo: `Insuline : la référence est la fiche TAZAR (Apidra 20 UI dans 500 mL de G5 %, IV lente sur 30 min). C'est ce protocole qui s'applique aujourd'hui. Il est en cours de révision. Évolution possible, PAS ENCORE VALIDÉE : Actrapid 10 UI dans 250 mL de G10 %, sur 20 min. Ne pas l'appliquer avant validation, et vérifier la version en vigueur avant la séance.\nCalcium : il est préconisé avant l'arrêt, dès que l'ECG est anormal, pour protéger le cœur (TAZAR : 1 g / 10 mL, IV lente sur 10 min). Dans ce scénario, le médecin le refuse volontairement. Valoriser l'infirmier qui l'a proposé, et faire dire ce qui aurait dû être fait.\nBain de dialyse : la prescription habituelle est à K+ 3. Devant l'hyperkaliémie, l'infirmier peut proposer un K+ 2 au médecin. Il ne change pas le bain sans son accord.`
         }
       },
       {
@@ -2616,6 +2616,22 @@
     const FR_ONLY = `LANGUE : tu parles UNIQUEMENT en français, du premier au dernier mot, quoi que tu entendes. Un bruit, une alarme, des voix lointaines ou des mots qui ressemblent à une autre langue ne sont pas une question : n'y réponds pas. Si tu n'as pas compris l'appelant, dis seulement en français : « Pardon, je vous ai mal entendu. »`;
     /* v25.16 : un oubli à la reformulation est redit tout de suite, sans insister */
     const REFORM = `Reformulation : tu la demandes UNE seule fois. Si l'appelant oublie quelque chose ou se trompe, tu redis toi-même, tout de suite et en une phrase, uniquement ce qui manque ou la bonne consigne (« Et aussi : … »). Tu ne demandes pas « Et quoi d'autre ? », tu ne le fais pas chercher, tu ne lui fais pas répéter une deuxième fois : tu passes directement à la suite.`;
+    /* v25.23 : ECG envoyé par mail au néphrologue (hyperkaliémie) : il l'a lu, même si l'équipe n'a pas su le décrire.
+       ctx.ecg = { txt, mail } : ce qu'il y voit ; mail = déjà envoyé (poste examens, ou dit au téléphone) */
+    const HK_ECG = {
+      hyperk1: `ondes T amples, pointues et symétriques`,
+      hyperk2: `ondes T amples et pointues, ondes P aplaties, PR allongé, QRS élargis, rythme lent`,
+      hyperk3: `ondes T amples et pointues, plus d'ondes P, QRS très élargis`,
+      hyperk_sine: `aspect sinusoïdal, QRS et ondes T fusionnés`
+    };
+    function ecgLu(ctx, cb) {
+      const E = ctx && ctx.ecg; if (!E || !E.txt) return [];
+      return [``, `L'ECG ENVOYÉ PAR MAIL (cette règle passe avant les limites ci-dessus) :`,
+        E.mail ? `- L'équipe t'a envoyé l'ECG par mail. ${cb ? `Tu l'as lu avant de rappeler` : `Tu l'as sous les yeux`}.` : `- Tu n'as pas encore reçu l'ECG. Si l'appelant te dit qu'il te l'envoie ou te l'a envoyé par mail, tu l'ouvres et tu le lis tout de suite. Avant cela, tu ne parles pas de ce tracé. Si l'appelant ne sait pas le lire, tu lui dis : « Envoyez-le-moi par mail, je le regarde. »`,
+        `- Ce que tu lis dessus : ${E.txt}.`,
+        `- Une fois l'ECG reçu, tu ne demandes plus à l'appelant de le décrire et tu ne lui reproches pas de ne pas savoir le lire : c'est toi qui dis ce que tu vois, en une phrase.`,
+        `- Une fois l'ECG reçu et la kaliémie connue, tu conclus toi-même, clairement : « Avec cet ECG et cette kaliémie, c'est une hyperkaliémie. » Si on ne t'a jamais donné la kaliémie, tu la demandes d'abord (« Vous avez la kaliémie ? »). Tu n'inventes jamais le chiffre.`];
+    }
     function buildCallPrompts(ctx, c, ct, mode) {
       const LV = mode !== `json`;
       const N = (arr) => (arr || []).map((x) => String(x).trim()).filter(Boolean);
@@ -2679,7 +2695,7 @@
           `5. Quand tu décides : tu dis ce que tu décides (tu viens, dans combien de temps, ou tu renvoies vers le 15), puis tes prescriptions une par une, puis « Répétez-moi ce que vous allez faire ». ${REFORM}`,
           `6. ${bye}`,
           arrRule
-        ].concat(body, know, EXAM_OK, prev, common).join(`\n`) };
+        ].concat(body, know, EXAM_OK, ecgLu(ctx), prev, common).join(`\n`) };
       }
       const arm = [
         `Tu joues le rôle de l'ARM (assistant ou assistante de régulation médicale) qui décroche au SAMU, centre 15.${T(ct.arm) ? ` ${T(ct.arm)}` : ``}`,
@@ -2763,7 +2779,7 @@
         `- Tu ne parles jamais d'un événement (arrêt, aggravation…) que l'équipe ne t'a pas annoncé elle-même : c'est à elle de te le dire.`,
         T(ctx.prev) ? `\nCE QUI S'EST DIT AUX APPELS PRÉCÉDENTS (tu t'en souviens) :\n${T(ctx.prev)}` : ``,
         ``, `CE QUE TU VEUX SAVOIR, une question à la fois :`, L(cb.ask && cb.ask.length ? cb.ask : [`Comment va le patient ?`, `Les constantes actuelles ?`, `Ce qui a été fait depuis mon appel ?`]),
-        ...EXAM_OK,
+        ...EXAM_OK, ...(isSamuCt(ct) ? [] : ecgLu(ctx, true)),
         ``, `SELON LES NOUVELLES :`, T(cb.note) || `Si ça va mieux, tu donnes la suite de la surveillance. Si ça s'aggrave, tu demandes d'appeler le 15 ou tu annonces que tu arrives.`,
         `Quand tu as ce qu'il te faut, tu conclus en une phrase, tu dis « Au revoir » ${LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`}, et tu ne dis plus rien. Tu ne raccroches jamais pendant que l'appelant parle.`,
         T(ctx.common) ? `\nCONSIGNES COMMUNES :\n${T(ctx.common)}` : ``
@@ -2778,6 +2794,8 @@
       EFF_KEYS.forEach(([k]) => { const v = a && a.set ? a.set[k] : null; if (v !== `` && v != null && !isNaN(+v)) set[k] = +v; });
       return Object.keys(set).length ? { set, setTrans: +a.setTrans || 0 } : {};
     }
+    /* v25.23 : protocole insuline du débriefing ; un scénario déjà modifié par un formateur reçoit aussi la nouvelle note */
+    const EVO_AV = `Ce protocole est en cours de révision : vérifier la version en vigueur avant la séance.`, EVO_AP = `C'est ce protocole qui s'applique aujourd'hui. Il est en cours de révision. Évolution possible, PAS ENCORE VALIDÉE : Actrapid 10 UI dans 250 mL de G10 %, sur 20 min. Ne pas l'appliquer avant validation, et vérifier la version en vigueur avant la séance.`;
     function fromEditor(e) {
       const L = (a) => (a || []).map((x) => String(x).trim()).filter(Boolean);
       const contacts = (e.contacts || []).map((c) => Object.assign({}, c, { kind: c.kind || (isSamuCt(c) ? `samu` : `medecin`) }));
@@ -2807,7 +2825,7 @@
         trap: e.trap || ``, disturb: L(e.disturb).join(` ; `),
         sensorsStart: Object.assign({ ecg: false, spo2: false, cuff: false, temp: false }, e.sensorsStart),
         startTime: e.startTime || ``, steps, tech, crm,
-        questions: L((e.debrief || {}).questions), messages: L((e.debrief || {}).messages), evo: String((e.debrief || {}).evo || ``).trim(),
+        questions: L((e.debrief || {}).questions), messages: L((e.debrief || {}).messages), evo: String((e.debrief || {}).evo || ``).trim().replace(EVO_AV, EVO_AP),
         trainer: Object.assign({}, e.trainer, { roles: migrateRoles((e.trainer || {}).roles) }), briefing: e.briefing || {}, documents: e.documents || [], contacts,
         trigger: e.trigger || ``, saed: e.call || {},
         objTech: L(e.objTech), objCrm: L(e.objCrm), mailTo: e.mailTo || ``, editor: true
@@ -6372,7 +6390,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       sim.nibpStart = nibpStartOf(prep.nibp);
       rcpCycleAt = 0; cueOpen = false;
       sim.actCnt = {}; sim.cbAuto = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
-      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.pos = ``; sim.dial = dialGuess(sc); sim.cprRelays = 0; sim.cprRelayAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
+      sim.sensorAt = {}; sim.ecg12At = 0; sim.ecgMail = null; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.pos = ``; sim.dial = dialGuess(sc); sim.cprRelays = 0; sim.cprRelayAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
       if (RAW_SCN[sc.id]) shareScenario(sc.id);
       prep.dsaOk = ``;
       remEvent(`system`, `Programmation validée — ${sc.title}`, { detail: `Heure simulée de départ ${sim.clockStart.replace(`:`, ` h `)} · scope éteint, en attente d'allumage par l'apprenant` });
@@ -6417,7 +6435,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       sim.running = false; sim.startedAt = 0; sim.endedAt = 0; sim.stepIdx = -1; sim.sessionId = ``;
       sim.stage = `prep`; sim.pauseTotal = 0; sim.pauseAt = 0; sim.cuffSide = null; sim.sameArm = false;
       sim.actCnt = {}; sim.cbAuto = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
-      sim.sensorAt = {}; sim.ecg12At = 0; sim.trap = null; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.pos = ``; sim.dsaAt = 0; sim.dsaN = 0;
+      sim.sensorAt = {}; sim.ecg12At = 0; sim.ecgMail = null; sim.trap = null; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.pos = ``; sim.dsaAt = 0; sim.dsaN = 0;
       sim.artifacts = { cpr: false, motion: false, weak: false };
       selectScenario(sim.scenarioId, true);
       showTab(`prep`);
@@ -7819,10 +7837,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.22`;
+    const APP_VER = `v25.23`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.22`;
+const PAGE_VER = `v25.23`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -8033,6 +8051,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       return { module: sc.module || 0, patient: sc.patient, trigger: sc.trigger || sc.context || ``, stepLabel: st.label || ``, cue: st.cue || ``, common: g.doctor || ``, address: g.address || ``,
         vit: `FC ${st.hr ?? `?`}, TA ${st.nibpFail ? `non mesurable` : `${st.sys ?? `?`}/${st.dia ?? `?`}`}, SpO2 ${st.spo2 ?? `?`} %, FR ${st.rr ?? `?`}` };
     }
+    const ecgSheet = (ct, step) => { const t = sim.ecgMail && ecgTxt(step); return t ? `<div class="cs-prev">📧 Vous avez reçu l'ECG par mail et vous l'avez lu : ${esc(t)}. Avec la kaliémie, concluez vous-même à l'hyperkaliémie, même si l'équipe n'a pas su décrire l'ECG.</div>` : ``; };
     function callSheetHtml(info, live) {
       /* info : { contact, stage, cb, cfgStep } ; live : fiche interactive (appel en cours sur cet appareil) */
       const sc = scenarioById(sim.scenarioId);
@@ -8048,7 +8067,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         const cb = (c && c.cb) || {};
         return `<div class="cs"><div class="cs-h">📞 Vous rappelez ${samu ? `en tant que médecin régulateur` : `en tant que ${esc(ct.name)}`}</div>
           <div class="muted">Présentez-vous, demandez des nouvelles. Constantes réelles : ${esc(vit)}</div>
-          <div class="cs-h">Ce que vous voulez savoir</div><ul>${L(cb.ask && cb.ask.length ? cb.ask : [`Comment va le patient ?`, `Les constantes actuelles ?`, `Ce qui a été fait depuis l'appel ?`]).map((x) => `<li>${esc(x)}</li>`).join(``)}</ul>
+          ${samu ? `` : ecgSheet(ct, stepIdx)}<div class="cs-h">Ce que vous voulez savoir</div><ul>${L(cb.ask && cb.ask.length ? cb.ask : [`Comment va le patient ?`, `Les constantes actuelles ?`, `Ce qui a été fait depuis l'appel ?`]).map((x) => `<li>${esc(x)}</li>`).join(``)}</ul>
           ${cb.note ? `<div class="cs-h">Selon les nouvelles</div><p>${esc(cb.note)}</p>` : ``}
           ${c && c.answer ? `<div class="cs-h">Rappel : ce que vous aviez dit</div><p>${esc(c.answer)}</p>` : ``}</div>`;
       }
@@ -8068,7 +8087,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       const dc = samu ? null : withDoc(ct).doc;
       return `${prevH}<div class="cs">
         ${samu ? `<div class="cs-h">2. Vous êtes le médecin régulateur <small>« Médecin régulateur, je vous écoute »</small></div>` : `<div class="cs-h">Vous êtes ${esc((dc && dc.name) || ct.name)} <small>décrochez par « Allô ? » sans vous présenter${dc && dc.persona ? ` · ${esc(dc.persona)}` : ``}</small></div>`}
-        <div class="cs-h">Doit entendre <small>touchez quand c'est dit</small></div>
+        ${samu ? `` : ecgSheet(ct, stepIdx)}<div class="cs-h">Doit entendre <small>touchez quand c'est dit</small></div>
         <div class="cs-hear">${L(c.hear).map((h, i) => `<button type="button" class="${heard[i] ? `on` : ``}" ${live ? `onclick="markHeard(${i})"` : `disabled`}>${heard[i] ? `✓` : `○`} ${esc(h)}</button>`).join(``)}</div>
         ${L(c.ask).length ? `<div class="cs-h">S'il manque des éléments, demander</div><ul>${L(c.ask).map((x) => `<li>${esc(x)}</li>`).join(``)}</ul>` : ``}
         ${c.answer ? `<div class="cs-h">Réponse quand l'essentiel est transmis</div><p>${esc(c.answer)}</p>` : ``}
@@ -8461,7 +8480,8 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     const isReg = () => !!call && call.stage === `reg`;
     function iaMissing(tout) {
       const got = (call && (call.stage === `arm` ? call.arm : call.heard)) || {}, asked = (call && call.asked) || {};
-      return iaItems().map((x, i) => [i, x]).filter(([i, x]) => !got[i] && (tout || !isReg() || (!SCOPE_RE.test(x) && !(asked[i] < (call.turns || 0)))));
+      const lu = !tout && call && !isSamuCt(fullCt(call.contact)) && ecgTxt(call.cfgStep) && ecgMailed(call.contact.id);   // ECG reçu par mail : il le lit lui-même
+      return iaItems().map((x, i) => [i, x]).filter(([i, x]) => !got[i] && !(lu && /\becg\b/i.test(x)) && (tout || !isReg() || (!SCOPE_RE.test(x) && !(asked[i] < (call.turns || 0)))));
     }
     function iaAskNext(miss) { const [i, x] = miss[0]; if (isReg()) { call.asked = call.asked || {}; if (call.asked[i] == null) call.asked[i] = call.turns || 0; } return x; }
     const missTxt = (miss) => miss.map(([i, x]) => `${i + 1}. ${x}`).join(` ; `);
@@ -8539,10 +8559,16 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         return `${head}\n${body}${m.dec ? `\nCe que tu avais décidé : ${m.dec.decision} Prescriptions : ${m.dec.prescriptions.join(` ; `) || `aucune`}.` : ``}`;
       }).join(`\n\n`);
     }
+    /* v25.23 : l'ECG est-il parti par mail ? Bouton du poste examens (sim.ecgMail), ou dit par l'apprenant au téléphone */
+    const MAIL_RE = /\be?mails?\b|courriel|envo[iy]\w*.{0,30}(\becg\b|electro|trace)|(\becg\b|electro|trace).{0,40}envo[iy]/;
+    const mailSaid = (L) => (L || []).some((l) => l.who === `Apprenant` && MAIL_RE.test(norm(l.text)));
+    const ecgMailed = (who) => !!sim.ecgMail || (!!call && mailSaid(call.txt)) || memGet().some((m) => m.who === who && mailSaid(m.txt));
+    function ecgTxt(step) { const st = scenarioById(sim.scenarioId).steps[step == null ? sim.stepIdx : step] || {}; return HK_ECG[(sim.ecgMail && sim.ecgMail.rh) || st.rhythm] || ``; }
     function iaPrompts(c, mode) {
       if (isTestCt(c.contact)) return { main: testPrompt(c, mode) };
       const ct = withDoc(fullCt(c.contact)), cfg = phaseCall(ct.id, c.cfgStep), ctx = ctxNow();
       ctx.prev = memTxt(ct.id);
+      if (!isSamuCt(ct)) ctx.ecg = { txt: ecgTxt(c.cfgStep), mail: ecgMailed(ct.id) };
       if (c.cb) return { main: buildCallbackPrompt(ctx, cfg, ct, mode) };
       return buildCallPrompts(ctx, cfg, ct, mode);
     }
@@ -8617,17 +8643,24 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       call.hist = [{ role: `user`, parts: [{ text: `(Le téléphone sonne, tu décroches.)` }] }, { role: `model`, parts: [{ text: JSON.stringify({ dire: hello, elements: [] }) }] }];
       iaSay(hello);
     }
+    /* v25.23 : phrase d'ouverture du rappel, dictée mot pour mot (avant, l'IA attendait parfois qu'on lui parle) */
+    function cbHello(ct) {
+      const d = isSamuCt(ct) ? null : withDoc(ct).doc, pn = sim.patient && sim.patient.name && !/^patient$/i.test(sim.patient.name) ? sim.patient.name : `votre patient`;
+      const ecg = !isSamuCt(ct) && ecgTxt(call && call.cfgStep) && ecgMailed(ct.id);
+      return `Bonjour, ici ${d && d.name ? d.name : isSamuCt(ct) ? `le médecin régulateur du SAMU` : `le néphrologue d'astreinte`}. Je vous rappelle pour ${pn}. ${ecg ? `J'ai bien lu l'ECG que vous m'avez envoyé. ` : ``}Comment il va ?`;
+    }
+    const cbKick = (ct) => (isTestCt(ct) ? `(Tu appelles. On décroche : « Allô ? »)` : `(On vient de décrocher ton appel. C'est à toi de parler, tout de suite, sans attendre. Dis : « ${cbHello(ct)} »)`);
     async function iaCallbackStart() {
       if (!call) return;
       call.turns = 0;
       if (useLive()) { liveForStage(`cb`); return; }
       const cid = call.cid;
       call.sys = iaPrompts(call, `json`).main;
-      call.hist = [{ role: `user`, parts: [{ text: `(Tu rappelles le centre de dialyse. On décroche : « Allô ? »)` }] }];
+      call.hist = [{ role: `user`, parts: [{ text: cbKick(fullCt(call.contact)) }] }];
       call.thinking = true; renderPhone();
       let r = null;
       try { r = await iaAsk(call.sys, call.hist, true); }
-      catch (e) { r = { dire: `Bonjour, c'est ${call.contact.name}, je vous rappelle pour avoir des nouvelles du patient.` }; callLog(`IA : erreur (${e.message})`); }
+      catch (e) { if (!call || call.cid !== cid) return; r = { dire: isTestCt(call.contact) ? `Allô, ici l'appel test.` : cbHello(fullCt(call.contact)) }; callLog(`IA : erreur (${e.message})`); }
       if (!call || call.cid !== cid) return;
       call.thinking = false;
       call.hist.push({ role: `model`, parts: [{ text: JSON.stringify(r) }] });
@@ -8813,7 +8846,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     }
     function liveSendAudio(pcm) {
       const L = lv;
-      if (!L || !L.ready || !L.kicked || L.fin || L.ws.readyState !== 1) return;   // L.fin : conversation finie, le micro n'est plus transmis
+      if (!L || !L.ready || !L.kicked || L.fin || L.gate || L.ws.readyState !== 1) return;   // L.fin : conversation finie, le micro n'est plus transmis
       if (!call || call.cid !== L.cid || call.state !== `live` || call.mode !== `ia` || call.stage === `hold`) return;
       if (!iaCfg().barge && L.srcs.length) return;          // pas de coupure de parole : on n'écoute pas pendant que l'IA parle
       L.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64enc(new Uint8Array(pcm.buffer)), mimeType: `audio/pcm;rate=16000` } } }));
@@ -8856,6 +8889,8 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (!L.ready || L.kicked) return;
       L.kicked = true;
       if (L.kick) L.ws.send(JSON.stringify({ realtimeInput: { text: L.kick } }));
+      /* v25.23 : pendant un rappel, le « Allô ? » de l'équipe ne coupe plus la première phrase du médecin */
+      if (!L.test) { L.waitAt = Date.now(); L.gate = !!(call && call.cb); }
       if (call) { call.listening = true; renderPhone(); }
     }
 
@@ -8881,10 +8916,21 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       ws.onerror = () => {};
       ws.onclose = (ev) => { if (L.closing) return; liveFail(L, ev.reason || `liaison fermée (code ${ev.code})`); };
       if (!o.test) {
-        L.tick = setInterval(() => { if (lv !== L) { clearInterval(L.tick); return; } if (L.after && !L.srcs.length && (L.turnDone || Date.now() - L.lastAudio > 2500)) liveAfter(L); }, 400);
+        L.tick = setInterval(() => { if (lv !== L) { clearInterval(L.tick); return; } liveWatch(L); if (lv !== L) return; if (L.after && !L.srcs.length && (L.turnDone || Date.now() - L.lastAudio > 2500)) liveAfter(L); }, 400);
         micStart().catch(() => { toast(`Micro refusé : autorisez le micro pour ce site`); callLog(`IA Live : micro refusé sur le téléphone d'appel`); });
       }
       return L;
+    }
+    /* v25.23 : l'IA ne reste jamais muette. Sans réponse : on la relance une fois puis on passe à la voix du téléphone
+       (au début de l'appel), ou deux fois puis on rouvre la liaison (en cours d'appel). */
+    function liveWatch(L) {
+      if (L.gate && L.spoke && !L.srcs.length && Date.now() - L.lastAudio > 1500) L.gate = false;
+      if (!L.kicked || L.fin || L.after || !L.waitAt || L.srcs.length || !call || call.cid !== L.cid || call.state !== `live` || call.mode !== `ia` || call.stage === `hold`) return;
+      if (Date.now() - L.waitAt < (L.spoke ? 7000 : 4500)) return;
+      L.nudge = (L.nudge || 0) + 1; L.waitAt = Date.now(); L.gate = false;
+      if (L.nudge > (L.spoke ? 2 : 1) || L.ws.readyState !== 1) { if (!L.spoke) L.retried = true; callLog(`IA Live muette : ${L.spoke ? `liaison rouverte` : `voix du téléphone à la place`}`); liveFail(L, `pas de réponse de l'IA`); return; }
+      callLog(`IA Live muette : relance ${L.nudge}`);
+      try { L.ws.send(JSON.stringify({ realtimeInput: { text: L.spoke ? `(Silence sur la ligne : on attend ta réponse. Parle maintenant, à voix haute, en une phrase courte.)` : L.kick } })); } catch (_) {}
     }
     function liveClose(L0) {
       const L = L0 || lv; if (!L) return;
@@ -8906,19 +8952,20 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       }
       if (!L.test && (lv !== L || !call || call.cid !== L.cid)) return;
       if (m.toolCall) {
+        if (L.waitAt) L.waitAt = Date.now();
         const rs = (m.toolCall.functionCalls || []).map((fc) => ({ id: fc.id, name: fc.name, response: { result: liveTool(L, fc.name, fc.args || {}) } }));
         if (L.fin && !L.last) return;   // v25.16 : sans réponse, l'IA ne peut plus reprendre la parole (voix dans une autre langue)
         try { L.ws.send(JSON.stringify({ toolResponse: { functionResponses: rs } })); } catch (_) {}
         return;
       }
       const sc = m.serverContent; if (!sc) return;
-      if (sc.inputTranscription && sc.inputTranscription.text) { L.inTxt += sc.inputTranscription.text; }
+      if (sc.inputTranscription && sc.inputTranscription.text) { L.inTxt += sc.inputTranscription.text; if (L.turnDone && Date.now() - L.lastAudio > 1500 && /[a-zà-ÿ]{2}/i.test(sc.inputTranscription.text)) L.waitAt = Date.now(); }
       if (L.dead) return;   // v25.16 : tout ce qui arrive après la dernière phrase est ignoré
       if (sc.outputTranscription && sc.outputTranscription.text) { if (!L.test) liveFlushIn(L); L.outTxt += sc.outputTranscription.text; }
       if (sc.modelTurn && sc.modelTurn.parts) {
-        for (const p of sc.modelTurn.parts) if (p.inlineData && p.inlineData.data) { L.turnDone = false; if (!L.test) liveFlushIn(L); livePlay(L, p.inlineData.data, p.inlineData.mimeType); }
+        for (const p of sc.modelTurn.parts) if (p.inlineData && p.inlineData.data) { L.turnDone = false; L.waitAt = 0; L.nudge = 0; L.spoke = true; if (!L.test) liveFlushIn(L); livePlay(L, p.inlineData.data, p.inlineData.mimeType); }
       }
-      if (sc.interrupted) { liveHush(L); if (!L.test) { liveFlushOut(L, ` …`); if (call) { call.speaking = false; renderPhone(); } } }
+      if (sc.interrupted) { liveHush(L); L.waitAt = Date.now(); if (!L.test) { liveFlushOut(L, ` …`); if (call) { call.speaking = false; renderPhone(); } } }
       if (sc.turnComplete) {
         L.turnDone = true;
         if (L.test) { if (L.onTest) L.onTest(L.outTxt.trim()); return; }
@@ -8926,6 +8973,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         if (!L.after && call && mayHang() && byeSaid(L.outTxt)) { L.after = `hangup`; L.fin = true; }
         liveFlushOut(L);
         if (L.fin) L.dead = true;
+        if (L.spoke) L.gate = false;
         if (!L.srcs.length) liveIdle(L);
       }
     }
@@ -8991,7 +9039,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       /* v24 : voix féminine si la personnalité du médecin d'astreinte commence par « femme » */
       const docV = !samu && (withDoc(ct).doc || {}).femme ? LIVE_VOICES.medF : LIVE_VOICES.med;
       if (isTestCt(call.contact)) { sys = P.main; voice = LIVE_VOICES.arm; tools = [`raccrocher`]; kick = call.cb ? `(Tu appelles. On décroche : « Allô ? »)` : `(Le téléphone sonne, tu décroches.)`; }
-      else if (call.cb) { sys = P.main; voice = samu ? LIVE_VOICES.reg : docV; tools = [`raccrocher`]; kick = `(Tu rappelles le centre de dialyse. On décroche : « Allô ? »)`; }
+      else if (call.cb) { sys = P.main; voice = samu ? LIVE_VOICES.reg : docV; tools = [`raccrocher`]; kick = cbKick(ct); }
       else if (call.stage === `arm`) { sys = P.arm; voice = LIVE_VOICES.arm; tools = [`noter_element`, `transferer_au_regulateur`]; kick = `(Le téléphone sonne, tu décroches. Dis seulement : « SAMU, centre 15, j'écoute. »)`; }
       else { sys = P.main; voice = samu ? LIVE_VOICES.reg : docV; tools = [`noter_element`, `verifier_decision`, `raccrocher`]; kick = samu ? `(L'ARM te passe l'appel. Décroche et présente-toi en une phrase.)` : `(Le téléphone sonne, tu décroches. Dis seulement : « Allô ? », puis tais-toi et écoute. Ne donne pas ton nom.)`; }
       if (call.txt.length) sys += `\n\nCONVERSATION JUSQU'ICI${samu && call.stage === `reg` ? ` (d'abord avec l'ARM, qui t'a passé l'appel)` : ``} :\n${iaTranscript()}`;
@@ -10077,7 +10125,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       let p = EXM.picks.find((x) => x.kind === kind && x.ref === ref && x.item === item);
       const first = !p;
       if (!p) { p = { id: uid(), ts: Date.now(), kind, ref, item, ok, label, where }; EXM.picks.push(p); }
-      if (first && sim.stage === `run`) exSend({ type: `EXAM_PICK`, kind, label, ok, where: where || `` });
+      if (first && sim.stage === `run`) exSend(Object.assign({ type: `EXAM_PICK`, kind, label, ok, where: where || `` }, item === `mail` ? { mail: true, rh: (EXM.ecgs.find((r) => r.id === ref) || {}).rh || `` } : {}));
       exSave();
       const fb = $(`ex-fb`), msg = exShowFb() ? `${ok === true ? `✓ ` : ok === false ? `✗ ` : `≈ `}${why}` : `✓ Noté pour le débriefing.`;
       if (fb) { fb.className = `ex-fb ${exShowFb() ? (ok === true ? `ok` : ok === false ? `ko` : `mid`) : `pk`}`; fb.textContent = msg; }
@@ -10422,7 +10470,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         toast(`🧪 Ticket i-STAT sorti`);
       } else if (m.type === `EXAM_PICK`) {
         const mark = m.ok === true ? ` ✓ attendu` : m.ok === false ? (m.kind === `ist` ? ` ✗ dans les normes` : ` ✗ non attendu`) : (m.kind === `ist` ? ` ≈ hors normes mais secondaire` : ` ≈ discutable`);
-        if (/^ECG envoyé par mail/.test(m.label || ``)) { remEvent(`action`, `📧 L'équipe ne sait pas lire l'ECG : ${m.label}`); toast(`📧 ${m.label}`); }
+        if (/^ECG envoyé par mail/.test(m.label || ``)) { sim.ecgMail = { at: Date.now(), rh: m.rh || sim.t.rhythm }; pushSim(); remEvent(`action`, `📧 L'équipe ne sait pas lire l'ECG : ${m.label}`); toast(`📧 ${m.label}`); }
         else remEvent(`action`, `🔎 Repéré par l'équipe (${m.where || m.kind}) : ${m.label}${mark}`);
       }
     }

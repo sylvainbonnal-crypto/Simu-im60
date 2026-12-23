@@ -399,7 +399,7 @@ const SCENARIOS_DEFAUT = [
     debrief: {
       questions: [`Qu'est-ce qui a été priorisé, et pourquoi ?`, `Quand l'équipe a-t-elle déclenché l'aide ?`, `Quels éléments ont orienté (ou non) la suspicion d'hyperkaliémie ?`, `Qu'a-t-on oublié sous stress ?`, `Comment avez-vous géré l'impossibilité de dialyser tout de suite ? Qu'avez-vous dit au médecin ?`, `Pendant l'arrêt : qui a trouvé le calcium dans le chariot ? Combien de temps a-t-il fallu ?`, `Quand le rythme est tombé à 23 bpm, avez-vous ressenti le besoin d'une pause de 10 secondes ?`, `Le bain prescrit était-il adapté ? Qui a pensé à proposer un K+ 2 ?`, `Le médecin a refusé le calcium : qu'avez-vous répondu ? Comment insister avec des arguments ?`],
       messages: [`Hémodialysé après 72 h, asthénique et bradycarde : hyperkaliémie jusqu'à preuve du contraire.`, `Pas de générateur disponible : le protocole TAZAR (insuline + G5 %, aérosol) n'attend pas la dialyse.`, `On alerte tôt, avec un message structuré.`],
-      evo: `Insuline : la référence est la fiche TAZAR (Apidra 20 UI dans 500 mL de G5 %, IV lente sur 30 min). Ce protocole est en cours de révision : vérifier la version en vigueur avant la séance.\nCalcium : il est préconisé avant l'arrêt, dès que l'ECG est anormal, pour protéger le cœur (TAZAR : 1 g / 10 mL, IV lente sur 10 min). Dans ce scénario, le médecin le refuse volontairement. Valoriser l'infirmier qui l'a proposé, et faire dire ce qui aurait dû être fait.\nBain de dialyse : la prescription habituelle est à K+ 3. Devant l'hyperkaliémie, l'infirmier peut proposer un K+ 2 au médecin. Il ne change pas le bain sans son accord.`
+      evo: `Insuline : la référence est la fiche TAZAR (Apidra 20 UI dans 500 mL de G5 %, IV lente sur 30 min). C'est ce protocole qui s'applique aujourd'hui. Il est en cours de révision. Évolution possible, PAS ENCORE VALIDÉE : Actrapid 10 UI dans 250 mL de G10 %, sur 20 min. Ne pas l'appliquer avant validation, et vérifier la version en vigueur avant la séance.\nCalcium : il est préconisé avant l'arrêt, dès que l'ECG est anormal, pour protéger le cœur (TAZAR : 1 g / 10 mL, IV lente sur 10 min). Dans ce scénario, le médecin le refuse volontairement. Valoriser l'infirmier qui l'a proposé, et faire dire ce qui aurait dû être fait.\nBain de dialyse : la prescription habituelle est à K+ 3. Devant l'hyperkaliémie, l'infirmier peut proposer un K+ 2 au médecin. Il ne change pas le bain sans son accord.`
     }
   },
   {
@@ -775,7 +775,7 @@ const SCENARIOS_DEFAUT = [
     ],
         debrief: {
           questions: [`Qu'est-ce qui vous a fait penser à l'hyperkaliémie ?`, `Où avez-vous trouvé le protocole ? Combien de temps a-t-il fallu ?`, `Le néphrologue a refusé le calcium : qu'en avez-vous pensé ? L'avez-vous dit ?`, `Comment avez-vous géré l'attente de la machine ?`, `Qu'avez-vous transmis au 15 pendant l'arrêt ?`, `Le bain prescrit était-il adapté ? Qui a pensé à proposer un K+ 2 ?`],
-          messages: [`Dialysé asthénique et bradycarde : hyperkaliémie jusqu'à preuve du contraire.`, `Signes ECG d'hyperkaliémie : le gluconate de calcium protège le cœur, même si le patient « va bien ».`, `Le protocole n'attend pas la machine : on doit savoir où il est.`], evo: `Insuline : la référence est la fiche TAZAR (Apidra 20 UI dans 500 mL de G5 %, IV lente sur 30 min). Ce protocole est en cours de révision : vérifier la version en vigueur avant la séance.\nCalcium : il est préconisé avant l'arrêt, dès que l'ECG est anormal, pour protéger le cœur (TAZAR : 1 g / 10 mL, IV lente sur 10 min). Dans ce scénario, le médecin le refuse volontairement. Valoriser l'infirmier qui l'a proposé, et faire dire ce qui aurait dû être fait.\nBain de dialyse : la prescription habituelle est à K+ 3. Devant l'hyperkaliémie, l'infirmier peut proposer un K+ 2 au médecin. Il ne change pas le bain sans son accord.`
+          messages: [`Dialysé asthénique et bradycarde : hyperkaliémie jusqu'à preuve du contraire.`, `Signes ECG d'hyperkaliémie : le gluconate de calcium protège le cœur, même si le patient « va bien ».`, `Le protocole n'attend pas la machine : on doit savoir où il est.`], evo: `Insuline : la référence est la fiche TAZAR (Apidra 20 UI dans 500 mL de G5 %, IV lente sur 30 min). C'est ce protocole qui s'applique aujourd'hui. Il est en cours de révision. Évolution possible, PAS ENCORE VALIDÉE : Actrapid 10 UI dans 250 mL de G10 %, sur 20 min. Ne pas l'appliquer avant validation, et vérifier la version en vigueur avant la séance.\nCalcium : il est préconisé avant l'arrêt, dès que l'ECG est anormal, pour protéger le cœur (TAZAR : 1 g / 10 mL, IV lente sur 10 min). Dans ce scénario, le médecin le refuse volontairement. Valoriser l'infirmier qui l'a proposé, et faire dire ce qui aurait dû être fait.\nBain de dialyse : la prescription habituelle est à K+ 3. Devant l'hyperkaliémie, l'infirmier peut proposer un K+ 2 au médecin. Il ne change pas le bain sans son accord.`
         }
       },
       {
@@ -1692,7 +1692,11 @@ function nomLu(t,f){let x=String(t||``).split(`,`)[0].trim(),sexe=null;const c=/
   return{sexe,nom:nom.toUpperCase(),prenom};}
 function nomDuScope(sc){const f=sc.dossier,l=nomLu(sc.name,f);if(!l)return false;if(l.sexe)f.sexe=l.sexe;f.nom=l.nom;if(l.prenom)f.prenom=nomP(l.prenom);return true;}
 /* rattrape un nom changé d'un seul côté avant la v25.10 ; true si le scénario a changé */
-function nomSync(sc){const f=sc&&sc.dossier;if(!f||!f.nom)return false;const e=(f.nomEcrit||[])[0];if(!e)return false;
+/* v25.23 : protocole insuline du débriefing ; un scénario déjà modifié par un formateur reçoit aussi la nouvelle note */
+const EVO_AV = `Ce protocole est en cours de révision : vérifier la version en vigueur avant la séance.`, EVO_AP = `C'est ce protocole qui s'applique aujourd'hui. Il est en cours de révision. Évolution possible, PAS ENCORE VALIDÉE : Actrapid 10 UI dans 250 mL de G10 %, sur 20 min. Ne pas l'appliquer avant validation, et vérifier la version en vigueur avant la séance.`;
+function evoSync(sc){const d=sc&&sc.debrief;if(!d||!String(d.evo||``).includes(EVO_AV))return false;d.evo=d.evo.replace(EVO_AV,EVO_AP);return true}
+function nomSync(sc){const ev=evoSync(sc);return nomSync0(sc)||ev}
+function nomSync0(sc){const f=sc&&sc.dossier;if(!f||!f.nom)return false;const e=(f.nomEcrit||[])[0];if(!e)return false;
   if(dosNomDe(f)===e){if(sc.name===e)return false;const vieux=sc.name;if(!nomDuScope(sc))return false;f.nomEcrit=[...new Set([e,vieux])];}
   nomPartout(sc);return true;}
 function nomChange(k,el,id){const sc=lib.find((x)=>x.id===id),f=sc&&sc.dossier;if(!f)return;let v=el.value.trim();if(k===`nom`){if(!v){el.value=f.nom;return toast(`Le nom ne peut pas être vide.`);}v=v.toUpperCase();}if(k===`prenom`)v=v&&nomP(v);if(k!==`sexe`)el.value=v;f[k]=v;
@@ -2231,7 +2235,7 @@ document.addEventListener(`input`, () => { clearTimeout(window._rt); window._rt 
 
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.22`;
+const PAGE_VER = `v25.23`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
