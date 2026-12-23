@@ -2833,7 +2833,16 @@
     }
     /* Scénarios reçus de l'éditeur : gardés sur l'appareil (format brut) */
     let RAW_SCN = {};
+/* v25.26 : noms définitifs = ceux des dossiers imprimés (Sylvain, 23/12/2026). Seuls les noms essayés le 23/12 au matin sont repris ; un nom choisi ensuite dans l'éditeur est gardé. */
+const NOMS_PAPIER = { m1c1: [`PEUPLU`, `MALOVENTRE`, `Yvan`], m1c2: [`HARIBON`, `BONBEC`, `Marcel`], m1c4: [`DALORS`, `FRISSON`, `Gaston`], m1c5: [`TOMIE`, `POUIRIDA`, `Félix`], m1c6: [`CARENA`, `TOUPAL`, `Igor`] };
+function nomPapier(e) {
+  const n = e && NOMS_PAPIER[e.id], f = e && e.dossier; if (!n || !f || f.nom !== n[0]) return;
+  const cap = (x) => x[0] + x.slice(1).toLowerCase(), neuf = `M. ${cap(n[1])}`, re = new RegExp(`(?:M\\.|Mr|Mme) (?:${cap(n[0])}|${n[0]})(?!\\p{L})`, `gu`), re2 = new RegExp(`(?:Monsieur|Madame) ${cap(n[0])}(?!\\p{L})`, `gu`);
+  const w = (v) => typeof v === `string` ? (v.startsWith(`data:`) ? v : v.replace(re, neuf).replace(re2, `Monsieur ${cap(n[1])}`)) : Array.isArray(v) ? v.map(w) : v && typeof v === `object` ? (Object.keys(v).forEach((c) => { if (c !== `documents`) v[c] = w(v[c]); }), v) : v;
+  w(e); f.sexe = `M`; f.nom = n[1]; f.prenom = n[2]; f.nomEcrit = [neuf]; e.name = neuf;
+}
     function installScenario(e) {
+      nomPapier(e);
       const sc = fromEditor(e);
       const i = SCENARIOS.findIndex((s) => s.id === sc.id);
       if (i >= 0) SCENARIOS[i] = sc; else SCENARIOS.push(sc);
@@ -7837,10 +7846,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.25`;
+    const APP_VER = `v25.26`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.25`;
+const PAGE_VER = `v25.26`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;

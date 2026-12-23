@@ -1695,7 +1695,10 @@ function nomDuScope(sc){const f=sc.dossier,l=nomLu(sc.name,f);if(!l)return false
 /* v25.23 : protocole insuline du débriefing ; un scénario déjà modifié par un formateur reçoit aussi la nouvelle note */
 const EVO_AV = `Ce protocole est en cours de révision : vérifier la version en vigueur avant la séance.`, EVO_AP = `C'est ce protocole qui s'applique aujourd'hui. Il est en cours de révision. Évolution possible, PAS ENCORE VALIDÉE : Actrapid 10 UI dans 250 mL de G10 %, sur 20 min. Ne pas l'appliquer avant validation, et vérifier la version en vigueur avant la séance.`;
 function evoSync(sc){const d=sc&&sc.debrief;if(!d||!String(d.evo||``).includes(EVO_AV))return false;d.evo=d.evo.replace(EVO_AV,EVO_AP);return true}
-function nomSync(sc){const ev=evoSync(sc);return nomSync0(sc)||ev}
+/* v25.26 : noms définitifs = ceux des dossiers imprimés (Sylvain, 23/12/2026). Seuls les noms essayés le 23/12 au matin sont repris ; un nom choisi ensuite dans l'éditeur est gardé. */
+const NOMS_PAPIER = { m1c1: [`PEUPLU`, `MALOVENTRE`, `Yvan`], m1c2: [`HARIBON`, `BONBEC`, `Marcel`], m1c4: [`DALORS`, `FRISSON`, `Gaston`], m1c5: [`TOMIE`, `POUIRIDA`, `Félix`], m1c6: [`CARENA`, `TOUPAL`, `Igor`] };
+function nomPapier(sc){const n=sc&&NOMS_PAPIER[sc.id],f=sc&&sc.dossier;if(!n||!f||f.nom!==n[0])return;f.nomEcrit=[...new Set([dosNomDe(f),sc.name].concat(f.nomEcrit||[]))];f.sexe=`M`;f.nom=n[1];f.prenom=n[2];}
+function nomSync(sc){const ev=evoSync(sc);nomPapier(sc);return nomSync0(sc)||ev}
 function nomSync0(sc){const f=sc&&sc.dossier;if(!f||!f.nom)return false;const e=(f.nomEcrit||[])[0];if(!e)return false;
   if(dosNomDe(f)===e){if(sc.name===e)return false;const vieux=sc.name;if(!nomDuScope(sc))return false;f.nomEcrit=[...new Set([e,vieux])];}
   nomPartout(sc);return true;}
@@ -2235,7 +2238,7 @@ document.addEventListener(`input`, () => { clearTimeout(window._rt); window._rt 
 
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.25`;
+const PAGE_VER = `v25.26`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
