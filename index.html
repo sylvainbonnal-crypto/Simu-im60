@@ -7837,10 +7837,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.23`;
+    const APP_VER = `v25.24`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.23`;
+const PAGE_VER = `v25.24`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -8000,7 +8000,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       pc.onconnectionstatechange = () => {
         if (!call || call.pc !== pc) return;
         if (pc.connectionState === `connected`) { call.voice = true; renderCallUi(); }
-        if (pc.connectionState === `failed`) { toast(`Liaison audio impossible (réseau)`); callLog(`Liaison audio de l'appel impossible (réseau)`); }
+        if (pc.connectionState === `failed`) { if (role === `phone`) { call.voice = false; phoneRtcFail(call.cid); } else { toast(`Liaison audio impossible (réseau)`); callLog(`Liaison audio de l'appel impossible (réseau)`); } }
       };
       return { pc, st };
     }
@@ -8023,9 +8023,24 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (role === `phone`) renderPhone(); else renderCallUi();
     }
     /* Téléphone d'appel : ouvre la voix vers l'appareil du formateur (to = son identifiant) */
+    /* v25.24 : la voix directe vers le formateur ne passe pas (réseaux différents, Wi-Fi qui isole les appareils) :
+       l'IA du téléphone d'appel prend l'appel, au lieu d'un silence */
+    function phoneRtcFail(cid) {
+      if (role !== `phone` || !call || call.cid !== cid || call.state !== `live` || call.mode === `ia` || call.voice) return;
+      clearTimeout(call.rtcT);
+      if (!iaCfg().key) { callLog(`Liaison audio impossible (réseau), et pas de clé IA sur le téléphone d'appel : appel coupé`); endCall(`no-key`); return; }
+      publishSyncMessage({ type: `CALL_FALL`, cid });
+      if (call.txt && call.txt.length) { call.mode = `human`; phoneGive({ cid, stage: call.stage }); return; }
+      rtcClose();
+      call.mode = `ia`; call.turns = 0; call.armTurns = 0; call.holdMute = false; call.txt = [];
+      if (call.stage === `hold`) call.stage = `reg`;
+      renderPhone();
+      if (call.cb) iaCallbackStart(); else if (useLive()) liveForStage(`answer`); else iaAnswerClassic();
+    }
     async function startRtcTo(to) {
       if (!call) return;
       const cid = call.cid;
+      clearTimeout(call.rtcT); call.rtcT = setTimeout(() => phoneRtcFail(cid), 9000);
       const r = await rtcOpen();
       if (!call || call.cid !== cid) { try { r.pc.close(); if (r.st) r.st.getTracks().forEach((t) => t.stop()); } catch (_) {} return; }
       call.pc = r.pc; call.st = r.st; applyMic();
@@ -9141,7 +9156,9 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       const ct = phoneContacts().find((x) => x.id === ctId); if (!ct) return;
       const C = callCfg(), st = step == null ? sim.stepIdx : step;
       { const cfg = phaseCall(ctId, st); if (cfg && cfg.cb && cfg.cb.to) cbGo({ to: cfg.cb.to, name: ct.name }); }   // v25.7 : le rappel fait passer à la phase prévue
-      if (C.mode === `ia`) { const cid = uid(); pub({ type: `CALL_CB`, cid, contact: ctBrief(ct), mode: `ia`, step: st, sid: sim.sessionId }); toast(`📞 ${ct.name} rappelle les apprenants (IA)`); }
+      /* v25.24 : si l'IA a tenu l'appel précédent avec ce médecin, c'est elle qui rappelle, quel que soit le réglage */
+      const der = Object.values(callsSeen).filter((c) => c.live && c.contact && c.contact.id === ctId && c.live >= (sim.startedAt || 0)).pop();
+      if (C.mode === `ia` || (C.mode !== `tel` && der && der.ia && !der.took)) { const cid = uid(); pub({ type: `CALL_CB`, cid, contact: ctBrief(ct), mode: `ia`, step: st, sid: sim.sessionId }); toast(`📞 ${ct.name} rappelle les apprenants (IA)`); }
       else if (C.mode === `remote`) dialCallback(ctId, st);
       else if (C.mode === `doctor`) { publishSyncMessage({ type: `CALL_CB_DUE`, contact: ctBrief(ct), step: st }); remEvent(`call`, `📞 Rappel de ${ct.name} demandé au poste médecin${auto ? ` (programmé)` : ``}`); toast(`Le poste médecin est prévenu : il rappelle les apprenants`); }
       else { remEvent(`call`, `📞 Rappel de ${ct.name} à faire avec votre téléphone (mode vrai numéro)`); toast(`Mode « vrai numéro » : rappelez le téléphone des apprenants avec le vôtre`); }
@@ -9301,6 +9318,10 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       } else if (m.type === `CALL_GIVE`) {
         c.took = false; if (m.stage) c.stage = m.stage;
         if (LOG) remEvent(`call`, `🤖 Le formateur rend la main à l'IA`);
+      } else if (m.type === `CALL_FALL`) {
+        c.ia = true; c.mode = `ia`; c.took = false; if (c.stage === `hold`) c.stage = `reg`;
+        if (LOG && pendGo && c.live && / \(pendant l'appel\)$/.test(pendGo.label || ``)) pendGo.at += Date.now() - c.live;   // le temps de silence n'est pas compté
+        if (LOG) remEvent(`call`, `Liaison audio impossible (réseau) : l'IA prend l'appel`);
       } else if (m.type === `CALL_TXT`) {
         c.txt.push({ who: m.who, text: m.text });
       } else if (m.type === `CALL_MARK`) {
@@ -9403,6 +9424,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         if (m.type === `CALL_RING`) calleeOnRing(m);
         else if (m.type === `CALL_ANSWER` && m.cb && call && m.cid === call.cid && call.state === `dialing`) { clearTimeout(call.noAns); stopTone(); call.state = `live`; call.liveAt = Date.now(); renderCallUi(); }
         else if (m.type === `CALL_ANSWER` && call && m.cid === call.cid && call.state === `ringing` && m.by !== senderId) { stopTone(); call = null; renderCallUi(); }
+        else if (m.type === `CALL_FALL`) { if (call && m.cid === call.cid) { stopTone(); rtcClose(); call = null; renderCallUi(); toast(`Liaison audio impossible (réseau) : l'IA prend l'appel`); } }
         else if (m.type === `CALL_SDP`) calleeOnOffer(m);
         else if (m.type === `CALL_TAKE` && m.by !== senderId && call && call.cid === m.cid && call.took) { rtcClose(); call = null; renderCallUi(); }
         else if (m.type === `CALL_END` && call && m.cid === call.cid) { clearTimeout(call.noAns); stopTone(); rtcClose(); call = null; renderCallUi(); if (role === `doctor`) toast(`Appel terminé`); }
