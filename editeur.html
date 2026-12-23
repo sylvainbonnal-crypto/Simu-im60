@@ -2231,7 +2231,7 @@ document.addEventListener(`input`, () => { clearTimeout(window._rt); window._rt 
 
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.21`;
+const PAGE_VER = `v25.22`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;

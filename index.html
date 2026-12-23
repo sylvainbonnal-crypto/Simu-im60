@@ -1524,8 +1524,8 @@
     <div class="card">
       <h2>Conditions initiales</h2>
       <div class="g2">
-        <div><label class="lbl" for="prep-bed">Lit</label><input type="text" id="prep-bed" value="LIT 04" onchange="pushPrep()"></div>
-        <div><label class="lbl" for="prep-name">Nom affiché</label><input type="text" id="prep-name" value="" onchange="pushPrep()"></div>
+        <div><label class="lbl" for="prep-bed">Lit</label><input type="text" id="prep-bed" value="LIT 04" oninput="patMain('bed')" onchange="pushPrep()"></div>
+        <div><label class="lbl" for="prep-name">Nom affiché</label><input type="text" id="prep-name" value="" oninput="patMain('name')" onchange="pushPrep()"></div>
       </div>
       <div><label class="lbl" for="prep-clock">Heure de départ du scénario (horloge du scope)</label><input type="time" id="prep-clock" onchange="prep.clock=this.value;pushPrep()"></div>
       <div class="muted">Au démarrage, aucun dispositif n'est posé : le scope affiche des mesures vides. Pendant la séance, vous validez chaque pose (5 dérivations, SpO2, brassard, T°) dans l'onglet Simulation : l'heure de chaque pose est notée pour le débriefing.</div>
@@ -4862,6 +4862,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
           toast(`Scénario reçu : ${e.short}${kept ? `` : ` (trop lourd pour être gardé après fermeture)`}`);
           buzz();
         }
+        if (e.id === sim.scenarioId && (sim.stage || `prep`) === `prep`) { readPrepPatient(); pushSim(); }
         if (curTab === `prep`) renderPrep();
         renderHeader();
       } else {
@@ -4946,7 +4947,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
           if (!SCENARIOS.some((s) => s.id === sim.scenarioId)) selectScenario(scenariosOf(prep.module)[0].id, true);
           else if (ch.includes(sim.scenarioId)) {
             const n = scenarioById(sim.scenarioId);
-            if (sim.patient.bed === cur0.bed && sim.patient.name === cur0.name) sim.patient = { bed: n.bed, name: n.name };
+            readPrepPatient();
             if (n.startTime && n.startTime !== cur0.startTime) prep.clock = n.startTime;
             shareScenario(n.id);
           }
@@ -6231,7 +6232,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const sc = scenarioById(id);
       sim.scenarioId = sc.id;
       sim.stepIdx = -1;
-      sim.patient = { bed: sc.bed, name: sc.name };
+      sim.patient = { bed: sc.bed, name: sc.name }; prep.man = null;
       if (sc.startTime) prep.clock = sc.startTime;
       sim.brief = ``; sim.briefIdx = 0; sim.doc = -1;
       if (RAW_SCN[sc.id]) shareScenario(sc.id);
@@ -6245,8 +6246,13 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     function readPrepPatient() {
       const b = $(`prep-bed`), n = $(`prep-name`);
       if (!b || !n) return;
+      /* v25.22 : le lit et le nom suivent toujours le scénario (donc l'éditeur), sauf s'ils ont été tapés ici pour ce scénario */
+      const sc = SCENARIOS.find((s) => s.id === sim.scenarioId), man = prep.man && prep.man.id === sim.scenarioId ? prep.man : {};
+      if (sc && !(man.bed && b.value.trim())) b.value = sc.bed || ``;
+      if (sc && !(man.name && n.value.trim())) n.value = sc.name || ``;
       sim.patient = { bed: (b.value || `LIT`).trim().toUpperCase(), name: (n.value || ``).trim().toUpperCase() };
     }
+    function patMain(k) { if (!prep.man || prep.man.id !== sim.scenarioId) prep.man = { id: sim.scenarioId }; prep.man[k] = true; }
     /* Envoie la programmation à la tablette (seulement avant la validation) */
     function pushPrep() {
       if (sim.stage !== `prep`) { saveRemote(); renderPrepChecks(); return; }
@@ -7813,10 +7819,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.21`;
+    const APP_VER = `v25.22`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.21`;
+const PAGE_VER = `v25.22`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
