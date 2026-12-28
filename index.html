@@ -2960,7 +2960,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       desat: 85, apnea: 20,
       nibp: { mode: `manual`, interval: 300 },
       ecg: { lead1: `II`, lead2: `I`, gain: 1, speed: 25, filter: `Moniteur`, st: true },
-      alarmVol: 6, qrsVol: 4, pauseDur: 120, sound: true
+      alarmVol: 6, qrsVol: 4, pniVol: 5, pauseDur: 120, sound: true
     };
     /* ===== SYNCHRONISATION (BroadcastChannel + MQTT/WSS, reprise de la v1) ===== */
     let bcChannel = null;
@@ -3934,7 +3934,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     function nibpStart(src) {
       if (!mon.power || mon.nibp.cycling || simFrozen()) return;
       const N = mon.nibp;
-      N.cycling = true; N.t0 = eng.t; N.src = src; N.cuff = 0; N.failCuff = !sim.sensors.cuff; N.forceRes = null;
+      N.cycling = true; N.t0 = eng.t; N.src = src; N.cuff = 0; N.failCuff = !sim.sensors.cuff; N.forceRes = null; N.puffK = 0; N.vent = false;
       N.peak = live.sys > 150 ? Math.min(280, Math.round(live.sys + 35)) : 160;
       const hr = disp.hr || live.hr || 60;
       N.stepDur = clamp(1.6 * 60 / Math.max(hr, 10), 1.0, 4.5);
@@ -3947,6 +3947,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     function nibpStop(reason) {
       const N = mon.nibp;
       if (!N.cycling) return;
+      cuffPumpOff(); if (N.cuff > 20) cuffPuff(0.9, 0.09);
       N.cycling = false; N.cuff = 0;
       if (reason) N.techMsg = reason;
       renderNibp();
@@ -3968,18 +3969,21 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const el = eng.t - N.t0;
       const inflDur = N.peak / 45;
       if (N.failCuff) {
-        N.cuff = Math.min(18, Math.round(el * 6));
-        if (el > 5) { N.cycling = false; N.cuff = 0; nibpResult(false, `BRASSARD LÂCHE / FUITE`); scheduleNextNibp(); }
+        N.cuff = Math.min(18, Math.round(el * 6)); cuffPump(0);   // brassard lâche : la pompe tourne à vide
+        if (el > 5) { cuffPumpOff(); N.cycling = false; N.cuff = 0; nibpResult(false, `BRASSARD LÂCHE / FUITE`); scheduleNextNibp(); }
         return;
       }
-      if (el < inflDur) N.cuff = Math.round(5 + (N.peak - 5) * el / inflDur);
+      if (el < inflDur) { N.cuff = Math.round(5 + (N.peak - 5) * el / inflDur); cuffPump(el / inflDur); }
       else {
+        cuffPumpOff();
         const k = Math.floor((el - inflDur) / N.stepDur);
         const target = N.peak - k * 10;
         if (target > N.endP) {
+          if (k > (N.puffK || 0)) { N.puffK = k; cuffPuff(0.22, 0.07); }
           const nearMap = Math.abs(target - (live.sys + 2 * live.dia) / 3) < 35 && hasPulse();
           N.cuff = Math.round(target + (nearMap ? 1.5 * Math.sin(2 * Math.PI * (live.hr / 60) * el) : 0));
         } else {
+          if (!N.vent) { N.vent = true; cuffPuff(1.3, 0.09); }
           const rel = el - inflDur - Math.ceil((N.peak - N.endP) / 10) * N.stepDur;
           N.cuff = Math.max(0, Math.round(N.endP * (1 - rel / 1.5)));
           if (rel >= 1.5) nibpFinish();
@@ -4098,6 +4102,41 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       });
     }
     function beep(f, dur, rel) { if (!canSound()) return; tone(f, actx.currentTime + 0.005, dur, (0.02 + 0.016 * settings.alarmVol) * rel, false); }
+    /* v25.31 : bruit du tensiomètre, pour savoir sans regarder qu'une mesure est en cours.
+       Gonflage : la pompe tourne et force de plus en plus ; dégonflage : un « pschitt » à chaque palier, puis un long à la fin.
+       Bruit mécanique : la touche Silence ne le coupe pas (menu › Volume › Bruit du tensiomètre, 0 = OFF). */
+    let cuffSnd = null, noiseBuf = null;
+    function noiseNode() {
+      if (!noiseBuf || noiseBuf.sampleRate !== actx.sampleRate) { noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const s = actx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; return s;
+    }
+    const pniGain = () => (settings.pniVol == null ? 5 : settings.pniVol) / 5;
+    function cuffPump(p) {          // p : effort de la pompe, de 0 à 1 ; à rappeler en continu, s'arrête seule
+      if (!pniGain() || !canSound()) return cuffPumpOff();
+      const t = actx.currentTime;
+      if (!cuffSnd) {
+        const g = actx.createGain(), lp = actx.createBiquadFilter(), bp = actx.createBiquadFilter(), ng = actx.createGain(), o = actx.createOscillator(), o2 = actx.createOscillator(), am = actx.createOscillator(), ag = actx.createGain(), mg = actx.createGain(), n = noiseNode();
+        g.gain.value = 0; lp.type = `lowpass`; lp.frequency.value = 1400; bp.type = `bandpass`; bp.frequency.value = 900; bp.Q.value = 0.7; ng.gain.value = 0.5;
+        o.type = `sawtooth`; o2.type = `square`; am.frequency.value = 23; ag.gain.value = 0.25; mg.gain.value = 0.75;
+        o.connect(lp); o2.connect(lp); lp.connect(mg); n.connect(bp); bp.connect(ng); ng.connect(mg); am.connect(ag); ag.connect(mg.gain); mg.connect(g); g.connect(actx.destination);
+        [o, o2, am, n].forEach((x) => x.start());
+        cuffSnd = { g, o, o2, stop: [o, o2, am, n] };
+        g.gain.setTargetAtTime(0.05 * pniGain(), t, 0.06);
+      }
+      cuffSnd.o.frequency.setTargetAtTime(210 - 60 * p, t, 0.1); cuffSnd.o2.frequency.setTargetAtTime(421 - 120 * p, t, 0.1);
+      clearTimeout(cuffSnd.off); cuffSnd.off = setTimeout(cuffPumpOff, 400);
+    }
+    function cuffPumpOff() {
+      const c = cuffSnd; if (!c) return; cuffSnd = null; clearTimeout(c.off);
+      try { const t = actx.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, t, 0.04); c.stop.forEach((x) => x.stop(t + 0.3)); } catch (_) {}
+    }
+    function cuffPuff(dur, v) {
+      if (!pniGain() || !canSound()) return;
+      const t = actx.currentTime + 0.005, n = noiseNode(), f = actx.createBiquadFilter(), g = actx.createGain();
+      f.type = `bandpass`; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(1500, t + dur); f.Q.value = 0.6;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * pniGain(), t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      n.connect(f); f.connect(g); g.connect(actx.destination); n.start(t, Math.random()); n.stop(t + dur + 0.05);
+    }
     const ALARM_SND = {
       high: { f: 960, times: [0, 0.2, 0.4, 1.0, 1.2, 1.95, 2.15, 2.35, 2.95, 3.15], dur: 0.14, every: 9000 },
       med:  { f: 740, times: [0, 0.25, 0.5], dur: 0.2, every: 15000 },
@@ -4475,7 +4514,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       'alarms.map.hi': { step: 5, min: 20, max: 240, lbl: `Limite PAM haute` }, 'alarms.map.lo': { step: 5, min: 20, max: 220, lbl: `Limite PAM basse` },
       'alarms.st.hi': { step: 0.05, min: -1.95, max: 2, lbl: `Limite ST haute` }, 'alarms.st.lo': { step: 0.05, min: -2, max: 1.95, lbl: `Limite ST basse` },
       desat: { step: 1, min: 50, max: 98, lbl: `Seuil désaturation` }, apnea: { step: 5, min: 10, max: 40, lbl: `Délai apnée` },
-      alarmVol: { step: 1, min: 1, max: 10, lbl: `Volume alarmes` }, qrsVol: { step: 1, min: 0, max: 10, lbl: `Volume pouls/QRS` }
+      alarmVol: { step: 1, min: 1, max: 10, lbl: `Volume alarmes` }, qrsVol: { step: 1, min: 0, max: 10, lbl: `Volume pouls/QRS` }, pniVol: { step: 1, min: 0, max: 10, lbl: `Bruit du tensiomètre` }
     };
     const getPath = (p) => p.split(`.`).reduce((o, k) => o[k], settings);
     function setPath(p, v) { const ks = p.split(`.`); const last = ks.pop(); ks.reduce((o, k) => o[k], settings)[last] = v; }
@@ -4590,6 +4629,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       } else if (sec === `sound`) {
         h = `<div class="m-row"><span>Volume des alarmes</span>${spin(`alarmVol`, settings.alarmVol)}</div>
           <div class="m-row"><span>Volume pouls / QRS (bip de la FC)</span>${spin(`qrsVol`, settings.qrsVol || `OFF`)}</div>
+          <div class="m-row"><span>Bruit du tensiomètre (gonflage, dégonflage)</span>${spin(`pniVol`, settings.pniVol || `OFF`)}</div>
           <p class="m-note">La touche Silence met les alarmes en pause : elle ne coupe pas le bip QRS. Pour le couper, mettez le volume QRS à 0 (OFF).</p>
           <div class="m-row"><span>Durée de la pause alarme</span>${seg([[60, `1 min`], [120, `2 min`], [180, `3 min`], [0, `Permanente`]], settings.pauseDur, `setPauseDur`)}</div>
           <p class="m-note">Touche Silence : appui court = pause ; appui de 3 s = son des alarmes coupé, jusqu'au prochain appui.</p>
@@ -7894,10 +7934,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.30`;
+    const APP_VER = `v25.31`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.30`;
+const PAGE_VER = `v25.31`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
