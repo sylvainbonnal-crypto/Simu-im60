@@ -7846,10 +7846,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.26`;
+    const APP_VER = `v25.26.1`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.26`;
+const PAGE_VER = `v25.26.1`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -10428,7 +10428,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       else exSend({ type: `EXAM_IST_RES`, id: rec.id, st: rec.type, step: rec.step, sum: `pH ${rec.v.ph.toFixed(3)} · pO2 ${Math.round(rec.v.po2)} · pCO2 ${rec.v.pco2.toFixed(1)} · K+ ${rec.v.k.toFixed(1)} · HCO3 ${rec.v.hco3.toFixed(1)} · Lac ${rec.v.lac.toFixed(1)} · Glu ${rec.v.glu.toFixed(1)} · Hct ${Math.round(rec.v.hct)} %`, bad: bad.join(` · `) });
       exSave(); exRender(true);
     }
-    /* Bruits : cartouche éjectée de l'EDAN i15 (moteur + deux « clac » + bip), impression de l'ECG */
+    /* Bruits : cartouche éjectée de l'EDAN i15 (loquet, glissement, « clac », bip), impression de l'ECG */
     function exNoise(c, t, dur, freq, vol, q) {
       const len = Math.max(1, Math.floor(c.sampleRate * dur)), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
       for (let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 2);
@@ -10436,17 +10436,25 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       n.buffer = b; f.type = `bandpass`; f.frequency.value = freq; f.Q.value = q || 2; g.gain.value = vol;
       n.connect(f); f.connect(g); g.connect(c.destination); n.start(t);
     }
+    /* v25.26.1 : « clac » de plastique sec. Frappe très courte + résonances du boîtier (700 à 3400 Hz), rien dans les graves */
+    function exClack(c, t, vol, k) {
+      exNoise(c, t, 0.012, 4200, vol * 1.6, 0.7);
+      [[760, 0.5, 0.05], [1500, 0.7, 0.032], [2350, 0.55, 0.022], [3400, 0.3, 0.014]].forEach(([f, a, d]) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = `sine`; o.frequency.setValueAtTime(f * k, t);
+        g.gain.setValueAtTime(vol * a, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.01);
+      });
+    }
+    /* Éjection : le loquet se libère, la cassette glisse, puis clac franc en butée (avant : moteur grave de 0,7 s, jugé ridicule) */
     function exEject() {
       const c = toneAudio(); if (!c) return;
       const t0 = c.currentTime + 0.03;
-      const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
-      o.type = `sawtooth`; o.frequency.setValueAtTime(65, t0); o.frequency.linearRampToValueAtTime(115, t0 + 0.65);
-      f.type = `lowpass`; f.frequency.value = 650;
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.14, t0 + 0.06); g.gain.setValueAtTime(0.14, t0 + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.72);
-      o.connect(f); f.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 0.75);
-      exNoise(c, t0 + 0.74, 0.045, 2600, 0.9, 1.5);
-      exNoise(c, t0 + 0.9, 0.05, 1700, 0.8, 1.5);
-      ctBeep([1175], 0.16, 0.08, 1.15);
+      exClack(c, t0, 0.28, 1.25);
+      exNoise(c, t0 + 0.03, 0.13, 5200, 0.12, 0.8);
+      exClack(c, t0 + 0.17, 0.48, 1);
+      exClack(c, t0 + 0.235, 0.16, 1.12);
+      ctBeep([1175], 0.16, 0.08, 0.75);
     }
     function exPrintSnd() {
       const c = toneAudio(); if (!c) return;
