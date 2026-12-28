@@ -119,6 +119,8 @@
     .tb-right { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--lcd-white); white-space: nowrap; }
     .tb-chip { padding: 0 6px; border-radius: 2px; font-weight: 700; font-size: 12.5px; }
     .tb-chip.pause { background: #ffd000; color: #111; }
+    .tb-chip.pause.off { background: #d40000; color: #fff; }
+    #hw-mute { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .tb-chip.freeze { background: var(--spo2); color: #000; }
     .tb-chip.mute { border: 1px solid #ffd000; color: #ffd000; }
     .tb-bat { display: inline-flex; align-items: center; gap: 1px; }
@@ -1402,7 +1404,7 @@
       <div class="hw-keys">
         <div class="hw-keywrap">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
-          <button type="button" class="hw-key amber" id="hw-mute" onclick="alarmPauseKey()">Silence</button>
+          <button type="button" class="hw-key amber" id="hw-mute" title="Appui court : pause des alarmes · appui de 3 s : son coupé" onclick="muteClick()">Silence</button>
         </div>
         <div class="hw-keywrap">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9c3-3 13-3 16 0v6c-3 3-13 3-16 0z"/><path d="M12 15v5"/><circle cx="12" cy="21" r="1.4"/></svg>
@@ -1478,6 +1480,7 @@
         <div class="g2">
           <button type="button" class="btn" onclick="forcePni()">Forcer une PNI</button>
           <button type="button" class="btn" onclick="sendCmd('PAUSE')">Pause alarme</button>
+          <button type="button" class="btn" onclick="sendCmd('ALARM_OFF')">🔕 Couper / remettre le son des alarmes</button>
         </div>
         <div class="lbl">Bip de la FC (QRS) sur le scope <span class="muted">— la touche Silence ne le coupe pas</span></div><div class="seg-r" id="d-qrs"></div>
         <div class="lbl">Mode PNI du scope</div><div class="seg-r" id="d-nibp"></div>
@@ -3494,7 +3497,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     let settings = deep(SETTINGS_DEFAULT);
     const NIBP_BLANK = () => ({ cycling: false, t0: 0, cuff: 0, peak: 160, stepDur: 1.6, src: ``, endP: 40, failCuff: false, nextAt: 0, statUntil: 0, last: null, history: [], techMsg: ``, forceRes: null, startedTs: 0 });
     const mon = {
-      power: false, booted: false, frozen: false, pausedUntil: 0, sessionId: ``, pauseAt: 0, remoteAt: 0, wasOn: false,
+      power: false, booted: false, frozen: false, pausedUntil: 0, alarmOff: false, sessionId: ``, pauseAt: 0, remoteAt: 0, wasOn: false,
       nibp: NIBP_BLANK(),
       trends: [], alarmHist: [], events: [], occluded: false
     };
@@ -4212,7 +4215,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         el.textContent = `${prioMark(a.prio)} ${a.text}`;
         el.classList.add(a.prio);
         if ((alarmState.ack || {})[a.id]) el.classList.add(`ack`);
-        else if (a.prio === `high` && mon.pausedUntil < now) el.classList.add(`blink`);
+        else if (a.prio === `high` && (mon.pausedUntil < now || mon.alarmOff)) el.classList.add(`blink`);
       };
       show($(`al-phys`), phys);
       show($(`al-tech`), tech);
@@ -4223,16 +4226,17 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       for (const a of phys) if (a.param && !flash[a.param]) flash[a.param] = a.prio === `high` ? `fl-high` : `fl-med`;
       const setFl = (id, cls) => { const el = $(id); if (!el) return; el.classList.remove(`fl-high`, `fl-med`); if (cls) el.classList.add(cls); };
       setFl(`v-hr`, flash.hr); setFl(`v-spo2`, flash.spo2); setFl(`v-rr`, flash.rr); setFl(`v-nibp`, flash.nibp);
-      const paused = mon.pausedUntil > now;
+      const off = mon.alarmOff, paused = !off && mon.pausedUntil > now;
       const pc = $(`tb-pause`);
-      pc.classList.toggle(`hidden`, !paused);
+      pc.classList.toggle(`hidden`, !paused && !off); pc.classList.toggle(`off`, off);
+      if (off) pc.textContent = `🔕 ALARME SONORE OFF`;
       if (paused) pc.textContent = `PAUSE ALARME ${Math.ceil((mon.pausedUntil - now) / 1000)} s`;
-      $(`hw-mute`).classList.toggle(`lit`, paused);
+      $(`hw-mute`).classList.toggle(`lit`, paused || off);
       $(`tb-mute`).classList.toggle(`hidden`, settings.sound);
     }
     function alarmSound() {
       const act = alarmState.active.filter((a) => !(alarmState.ack || {})[a.id]);
-      if (!act.length || mon.pausedUntil > Date.now()) { alarmState.lastTop = null; return; }
+      if (!act.length || mon.alarmOff || mon.pausedUntil > Date.now()) { alarmState.lastTop = null; return; }
       const top = act[0].prio;
       const now = Date.now();
       if (top !== alarmState.lastTop || now - alarmState.lastPlay >= ALARM_SND[top].every) {
@@ -4240,8 +4244,24 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         alarmState.lastTop = top; alarmState.lastPlay = now;
       }
     }
+    /* v25.29 : couper le son des alarmes pour de bon, comme sur l'EDAN (« Audio Alarm Off ») :
+       appui de 3 s sur Silence, ou durée de pause réglée sur « Permanente ». Les alarmes restent visibles et clignotent.
+       Un appui court sur Silence remet le son ; remis aussi à l'extinction et à chaque nouvelle séance. */
+    let muteHeld = false;
+    function muteClick() { if (muteHeld) { muteHeld = false; return; } alarmPauseKey(); }
+    function alarmOffKey(on, fromTrainer) {
+      if (!mon.power || simFrozen()) return;
+      ensureAudio();
+      const v = on == null ? !mon.alarmOff : !!on; if (v === mon.alarmOff) return;
+      mon.alarmOff = v; mon.pausedUntil = 0;
+      const al = alarmState.active.filter((a) => a.kind === `phys`).map((a) => a.text), qui = fromTrainer === true ? ` (formateur)` : ``;
+      monEvent(fromTrainer === true ? `system` : `learner`, v ? `Pause alarme permanente : son des alarmes coupé${qui}` : `Son des alarmes remis${qui}`, v && al.length ? { detail: `Alarmes en cours : ${al.join(`, `)}` } : null);
+      renderAlarms(); renderMenu(); sendMonStatus();
+    }
     function alarmPauseKey(fromTrainer) {
       if (!mon.power || simFrozen()) return;
+      if (mon.alarmOff) { alarmOffKey(false, fromTrainer); return; }
+      if (!settings.pauseDur) { alarmOffKey(true, fromTrainer); return; }
       ensureAudio();
       if (mon.pausedUntil > Date.now()) { mon.pausedUntil = 0; monEvent(`learner`, `Pause alarme annulée`); }
       else {
@@ -4526,11 +4546,12 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
           const a = A[key]; const f = fmt || ((v) => v);
           return `<tr class="${key === menuFocus || (menuFocus === `nibp` && [`sys`, `dia`, `map`].includes(key)) ? `focus` : ``}"><td>${name}</td><td><button type="button" class="tgl ${a.on ? `on` : ``}" onclick="toggleAlarm('${key}','${name}')">${a.on ? `ON` : `OFF`}</button></td><td>${spin(`alarms.${key}.hi`, f(a.hi))}</td><td>${spin(`alarms.${key}.lo`, f(a.lo))}</td></tr>`;
         };
-        h = `<table class="m-table"><tr><th>Paramètre</th><th>Alarme</th><th>Limite haute</th><th>Limite basse</th></tr>
+        h = `<div class="m-row"><span>Son de toutes les alarmes</span><button type="button" class="tgl ${mon.alarmOff ? `` : `on`}" onclick="alarmOffKey()">${mon.alarmOff ? `OFF` : `ON`}</button></div>
+          <table class="m-table"><tr><th>Paramètre</th><th>Alarme</th><th>Limite haute</th><th>Limite basse</th></tr>
           ${row(`hr`, `FC (bpm)`)}${row(`spo2`, `SpO2 (%)`)}${row(`rr`, `FR (rpm)`)}${row(`sys`, `PNI sys.`)}${row(`dia`, `PNI dia.`)}${row(`map`, `PNI PAM`)}${row(`st`, `ST (mV)`, fmtSt)}</table>
           <div class="m-row"><span>Seuil SpO2 désaturation (priorité haute)</span>${spin(`desat`, settings.desat + ` %`)}</div>
           <div class="m-row"><span>Délai d'alarme apnée</span>${spin(`apnea`, settings.apnea + ` s`)}</div>
-          <p class="m-note">Asystolie, FV/TV, brady/tachy extrêmes et apnée sont des alarmes vitales non désactivables.</p>`;
+          <p class="m-note">Asystolie, FV/TV, brady/tachy extrêmes et apnée restent toujours affichées ; seul leur son peut être coupé.</p>`;
       } else if (sec === `nibp`) {
         const S = settings.nibp;
         h = `<div class="m-row"><span>Mode de mesure</span>${seg([[`manual`, `Manuel`], [`auto`, `Auto`], [`stat`, `Continu`]], S.mode, `setNibpMode`)}</div>
@@ -4563,7 +4584,8 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         h = `<div class="m-row"><span>Volume des alarmes</span>${spin(`alarmVol`, settings.alarmVol)}</div>
           <div class="m-row"><span>Volume pouls / QRS (bip de la FC)</span>${spin(`qrsVol`, settings.qrsVol || `OFF`)}</div>
           <p class="m-note">La touche Silence met les alarmes en pause : elle ne coupe pas le bip QRS. Pour le couper, mettez le volume QRS à 0 (OFF).</p>
-          <div class="m-row"><span>Durée de la pause alarme</span>${seg([[60, `1 min`], [120, `2 min`], [180, `3 min`]], settings.pauseDur, `setPauseDur`)}</div>
+          <div class="m-row"><span>Durée de la pause alarme</span>${seg([[60, `1 min`], [120, `2 min`], [180, `3 min`], [0, `Permanente`]], settings.pauseDur, `setPauseDur`)}</div>
+          <p class="m-note">Touche Silence : appui court = pause ; appui de 3 s = son des alarmes coupé, jusqu'au prochain appui.</p>
           <div class="m-row"><span>Son du moniteur</span><button type="button" class="tgl ${settings.sound ? `on` : ``}" onclick="toggleSound()">${settings.sound ? `ON` : `OFF`}</button></div>
           <div class="m-row"><span>Test du son</span><button type="button" class="m-btn ghost" onclick="ensureAudio();playAlarm('med')">Écouter</button></div>`;
       } else if (sec === `trend-graph`) {
@@ -5653,7 +5675,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     /* v12 : alarme ST sur le scope (SCA) : le formateur est prévenu, l'acquittement par l'apprenant est noté */
     const stSeen = new Set();
     const isStAlarm = (e) => e && e.cat === `alarm` && /\bST-[A-Za-z0-9]+ (HAUT|BAS)/.test(e.text);
-    const isAck = (e) => e && e.src === `mon` && e.cat === `learner` && (/^Alarme acquittée/.test(e.text) || /^Pause alarme \d/.test(e.text));
+    const isAck = (e) => e && e.src === `mon` && e.cat === `learner` && (/^Alarme acquittée/.test(e.text) || /^Pause alarme (\d|permanente)/.test(e.text));
     function stAlarmCheck(ev) {
       if (role !== `remote` || sim.stage !== `run` || !ev || stSeen.has(ev.id) || Date.now() - ev.ts > 20000) return;
       if (isStAlarm(ev)) { stSeen.add(ev.id); toast(`📈 ${ev.text.replace(/^\S+\s/, ``)} sur le scope : l'apprenant doit l'acquitter`); buzz(); popBeep(); }
@@ -5665,7 +5687,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     }
     function trapCheck(ev) {
       if (role !== `remote` || !sim.trap || sim.stage !== `run` || !ev || ev.src !== `mon` || ev.cat !== `learner`) return;
-      if (!/^Pause alarme \d/.test(ev.text) || trapSeen.has(ev.id) || Date.now() - ev.ts > 20000) return;
+      if (!/^Pause alarme (\d|permanente)/.test(ev.text) || trapSeen.has(ev.id) || Date.now() - ev.ts > 20000) return;
       trapSeen.add(ev.id);
       if (sheetOpen() && sheetKind !== `trap`) queueSheet(() => openTrapSheet(true), `🔕 l'apprenant a coupé l'alarme — piège « ${sim.trap.label} »`);
       else openTrapSheet(true);
@@ -5889,7 +5911,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     /* Écran noir, sans évènement au journal (nouvelle séance, préparation) */
     function powerOffSilent() {
       nibpStop(``);
-      mon.power = false; mon.booted = false;
+      mon.power = false; mon.booted = false; mon.alarmOff = false;
       closeMenu();
       $(`boot`).classList.add(`hidden`);
       $(`lcd`).classList.add(`off`);
@@ -5919,6 +5941,8 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         if (!$(`hw-power`)) return;
         // Appui simple : allume le moniteur (séance validée). Appui long : éteint.
         $(`hw-power`).addEventListener(`click`, () => { if (sim.stage === `run` && !mon.power) { unlockTablet(); setPower(true); } });
+        $(`hw-mute`).addEventListener(`pointerdown`, () => { muteHeld = false; });
+        lp($(`hw-mute`), 3000, () => { if (!mon.power || mon.alarmOff) return; muteHeld = true; alarmOffKey(true); });
         lp($(`hw-power`), 1200, () => { if (sim.stage === `run` && mon.power) setPower(false); });
         lp($(`brand-logo`), 2000, () => { if (role !== `monitor`) return; maintUnlocked = true; openMenu(`maint`); });
         const fb = $(`fs-btn`);
@@ -5962,7 +5986,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         hr: disp.hr, spo2: disp.spo2, pr: disp.pr, rr: disp.rr, st1: disp.st1, lead1: settings.ecg.lead1,
         nibp: N.last, cycling: N.cycling, cuff: N.cuff, mode: nibpModeLabel(), nextAt: N.nextAt,
         alarms: alarmState.active.slice(0, 4).map((a) => ({ t: a.text, p: a.prio, k: a.kind })),
-        paused: mon.pausedUntil > Date.now(), frozen: mon.frozen, sound: settings.sound, qrsVol: settings.qrsVol,
+        paused: mon.alarmOff || mon.pausedUntil > Date.now(), alarmOff: mon.alarmOff, frozen: mon.frozen, sound: settings.sound, qrsVol: settings.qrsVol,
         evLast: (() => { const l = mon.events.filter((e) => e.sid === sim.sessionId); return l.length ? l[l.length - 1].id : ``; })()
       };
     }
@@ -6032,7 +6056,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       settings.sound = snd;
       mon.nibp = NIBP_BLANK();
       mon.trends = []; mon.alarmHist = []; mon.events = [];
-      mon.pausedUntil = 0; mon.frozen = false; mon.pauseAt = 0;
+      mon.pausedUntil = 0; mon.alarmOff = false; mon.frozen = false; mon.pauseAt = 0;
       applyNibpStart(sim.nibpStart, false);
       alarmState.active = []; alarmState.pending = {}; alarmState.ack = {};
       $(`tb-freeze`).classList.add(`hidden`);
@@ -6052,6 +6076,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       else if (cmd === `NIBP_OPT`) { if (mon.nibp.cycling && opts && [`ok`, `fail`, `absurd`].includes(opts.result)) mon.nibp.forceRes = opts.result; }
       else if (cmd === `NIBP_MODE`) applyNibpStart(opts, true);
       else if (cmd === `PAUSE`) alarmPauseKey(true);
+      else if (cmd === `ALARM_OFF`) alarmOffKey(null, true);
       else if (cmd === `SHOCK`) eng.shockAt = eng.t;
       else if (cmd === `QRS_VOL` && opts) { settings.qrsVol = clamp(Math.round(+opts.v || 0), 0, 10); monEvent(`system`, `Bip QRS du scope réglé par le formateur : ${settings.qrsVol || `coupé`}`); saveMonitor(); renderMenu(); sendMonStatus(); }
       else if (cmd === `RESET_SETTINGS`) {
@@ -6183,7 +6208,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       publishSyncMessage({ type: `SIM`, sim });
       saveRemote();
     }
-    const CMD_MSG = { NIBP: `PNI lancée sur le scope`, PAUSE: `Pause alarme envoyée`, RESET_SETTINGS: `Réglages usine envoyés au scope`, SHOCK: `Choc envoyé au scope`, NIBP_MODE: `Mode PNI envoyé au scope` };
+    const CMD_MSG = { NIBP: `PNI lancée sur le scope`, PAUSE: `Pause alarme envoyée`, ALARM_OFF: `Son des alarmes : commande envoyée`, RESET_SETTINGS: `Réglages usine envoyés au scope`, SHOCK: `Choc envoyé au scope`, NIBP_MODE: `Mode PNI envoyé au scope` };
     function sendCmd(cmd, opts, silent) {
       publishSyncMessage({ type: `CMD`, cmd, opts: opts || null });
       if (!silent) toast(CMD_MSG[cmd] || `Commande envoyée`);
@@ -7240,7 +7265,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       add(`i-STAT : cartouche insérée`, first((e) => e.cat === `action` && /^🧪 i-STAT : cartouche/.test(e.text)));
       add(`1er massage cardiaque`, first((e) => e.cat === `action` && /^(RCP : début|Reprise du massage)/.test(e.text)));
       add(`1er choc`, first((e) => e.cat === `action` && /^⚡ Choc/.test(e.text)));
-      add(`1re pause d'alarme`, first((e) => e.cat === `learner` && /Pause alarme \d/.test(e.text)));
+      add(`1re pause d'alarme`, first((e) => e.cat === `learner` && /Pause alarme (\d|permanente)/.test(e.text)));
       const st1 = first(isStAlarm);
       if (st1) { add(`Alarme ST (scope)`, st1); add(`Alarme ST acquittée`, events.find((e) => isAck(e) && e.ts >= st1.ts)); }
       add(`Oxygène posé`, first((e) => e.cat === `action` && /^(🫁 Oxygène \d|🎈 BAVU)/.test(e.text)));
@@ -7862,10 +7887,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.28`;
+    const APP_VER = `v25.29`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.28`;
+const PAGE_VER = `v25.29`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
