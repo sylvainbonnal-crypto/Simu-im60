@@ -3611,13 +3611,16 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       let guard = 0;
       while (eng.nextPT <= upTo && guard++ < 20) { eng.pWaves.push(eng.nextPT); eng.nextPT += (60 / r.pIndep) * (1 + randn() * 0.02); }
     }
+    /* v25.28 : arrêt (FR cible à 0). Les gasps restent visibles, petits, mais ne comptent plus comme des respirations :
+       la FR baisse, passe à 0 et l'alarme APNÉE se déclenche (avant : la FR d'avant l'arrêt restait affichée, puis « FR BASSE » avec les gasps) */
+    const respNulle = () => (Number(sim.t.rr) || 0) < 1;
     function scheduleBreaths(upTo) {
       const pat = sim.t.respPattern || `normal`;
       let guard = 0;
       while (eng.nextBreathT <= upTo && guard++ < 20) {
         const t0 = eng.nextBreathT;
         if (pat === `agonal`) {
-          eng.breaths.push({ t0, ti: 0.35, te: 0.7, amp: 0.75 });
+          eng.breaths.push(respNulle() ? { t0, ti: 0.35, te: 0.7, amp: 0.3, gasp: true } : { t0, ti: 0.35, te: 0.7, amp: 0.75 });
           eng.nextBreathT = t0 + 7 + Math.random() * 8;
           continue;
         }
@@ -3791,7 +3794,10 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         }
       }
       if (cprOn() && sim.sensors.spo2 && Math.floor(cpr.ph) !== Math.floor(cph0) && Math.random() < 0.92) eng.pulsePeaks.push(t);
-      for (const b of eng.breaths) if (b.t0 > prevT && b.t0 <= t) eng.breathStarts.push(b.t0);
+      for (const b of eng.breaths) if (!b.gasp && b.t0 > prevT && b.t0 <= t) {
+        const n = eng.breathStarts.length; if (n && b.t0 - eng.breathStarts[n - 1] > settings.apnea) eng.breathStarts.length = 0;   // reprise après une apnée : on repart de zéro
+        eng.breathStarts.push(b.t0);
+      }
 
       const old = t - 6;
       while (eng.beats.length && eng.beats[0].t0 < old) eng.beats.shift();
@@ -3893,7 +3899,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       else {
         const lastB = eng.breathStarts.length ? eng.breathStarts[eng.breathStarts.length - 1] : -99;
         if (t - lastB > settings.apnea) { disp.rr = 0; disp.apnea = t > settings.apnea + 2; }
-        else { const mi = meanInterval(eng.breathStarts, 3); disp.rr = mi ? Math.round(60 / mi) : null; disp.apnea = false; }
+        else { const mi = meanInterval(eng.breathStarts, 3); disp.rr = mi ? Math.round(60 / (respNulle() ? Math.max(mi, t - lastB) : mi)) : null; disp.apnea = false; }
       }
       while (eng.pvcTimes.length && eng.pvcTimes[0] < t - 60) eng.pvcTimes.shift();
       disp.pvc = sim.sensors.ecg ? eng.pvcTimes.length : null;
@@ -7856,10 +7862,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.27`;
+    const APP_VER = `v25.28`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.27`;
+const PAGE_VER = `v25.28`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
