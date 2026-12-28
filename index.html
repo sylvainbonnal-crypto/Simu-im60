@@ -818,7 +818,7 @@
     /* Fenêtre d'appel de la télécommande : petite par défaut, ne masque plus les boutons */
     #view-remote .callov { max-height: 30vh; padding: 8px 10px; gap: 6px; }
     #view-remote .callov.big { max-height: 52vh; }
-    #view-remote .callov.mini { left: auto; right: 10px; padding: 0; border: 0; background: transparent; box-shadow: none; overflow: visible; }
+    #view-remote .callov.mini { left: 10px; right: auto; padding: 0; border: 0; background: transparent; box-shadow: none; overflow: visible; }
     .co-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid var(--ok); background: #0f2a22; color: var(--ok); font-size: 15px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.5); cursor: pointer; }
     .co-txt.one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ph-wake { margin-top: 14px; text-align: center; font-size: 13px; color: #ffb74d; cursor: pointer; }
@@ -916,6 +916,11 @@
     .lc-ct span { font-size: 19px; line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; color: #dfe4ff; }
     .lc-ct small { font-size: 15px; font-weight: 500; color: #b4bcc3; margin-left: 10px; }
     .lc-ct.test b { color: #ffb74d; font-size: 15px; } .lc-ct.test { min-height: 40px; }
+    .ph-hp { align-self: center; min-height: 44px; margin-top: 6px; padding: 0 16px; border: 2px solid #7f86d8; border-radius: 22px; background: none; color: #fff; font: 700 17px var(--font-ui); cursor: pointer; }
+    .ph-hp.on { background: #3ddc84; border-color: #3ddc84; color: #062b17; }
+    .ph-cheek { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #000; color: #7d8a94; font: 600 17px var(--font-ui); text-align: center; touch-action: none; }
+    .ph-cheek b { font-size: 26px; color: #aab6bf; }
+    .ph-cheek.hidden { display: none; }
     .lc-call { margin: auto 0; text-align: center; display: flex; flex-direction: column; gap: 6px; }
     .lc-call .ph-cn { font-size: 26px; } .lc-num { font-size: 26px; font-weight: 600; color: #dfe4ff; font-variant-numeric: tabular-nums; }
     .lc-call .ph-st { font-size: 21px; } .lc-call.ended .ph-st { color: #ff7468; font-weight: 700; } .lc-call .ph-mic { font-size: 18px; }
@@ -1275,7 +1280,7 @@
       #view-remote .tabbar button svg { width: 28px; height: 28px; }
       #view-remote .mic-fab { right: 20px; bottom: calc(92px + env(safe-area-inset-bottom)); min-height: 62px; font-size: 17px; padding: 0 22px 0 18px; }
       #view-remote .callov { left: auto; right: 16px; width: min(560px, calc(100% - 32px)); bottom: calc(166px + env(safe-area-inset-bottom)); }
-      #view-remote .callov.mini { width: auto; }
+      #view-remote .callov.mini { width: auto; left: 16px; right: auto; }
       #view-remote .callov.top.ringtop { left: auto; right: 16px; }
       #view-remote .cs, #view-remote .co-txt { font-size: 15.5px; }
       #view-remote .cs-hear button { min-height: 46px; font-size: 15.5px; }
@@ -1722,6 +1727,8 @@
   <div id="ex-modal" class="ex-modal hidden" onclick="if(event.target===this)exCloseModal()"></div>
 </section>
 <audio id="call-audio" autoplay playsinline></audio>
+<audio id="call-out" playsinline></audio>
+<div id="ph-cheek" class="ph-cheek hidden"><b id="ph-cheek-st"></b><span>Touchez deux fois<br>pour afficher les touches</span></div>
 <div id="toast" class="toast hidden"></div>
   <script>
     /* =====================================================================
@@ -7887,10 +7894,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.29`;
+    const APP_VER = `v25.30`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.29`;
+const PAGE_VER = `v25.30`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -7954,6 +7961,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     function remoteTick() {
       pendTick();
       callTick();
+      if (!call && !supervisedCall() && !$(`callov`).classList.contains(`hidden`)) renderCallUi();
       coPad();
       if (curTab === `prep`) renderCallDevs();
       renderHeader();
@@ -8016,11 +8024,105 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
 
     /* ---------- Sons (sonnerie, retour d'appel, attente) ---------- */
     let toneCtx = null, toneTimer = null;
+    /* ---------- v25.30 : le téléphone d'appel parle dans l'écouteur, comme un vrai téléphone ----------
+       Une page web ne choisit pas directement la sortie du son. Android (Chrome) : le son suit le micro ouvert
+       (« Headset earpiece » = écouteur, « Speakerphone » = haut-parleur). iPhone : sortie « écouteur » si Safari la propose.
+       Si l'appareil ne le permet pas, le son reste sur le haut-parleur et le journal le dit.
+       ear.st : micro gardé ouvert pendant tout l'appel (sonnerie comprise) ; la voix IA et la liaison formateur en prennent une copie. */
+    const ear = { on: false, hp: false, ok: false, st: null, n: 0, p: null, sink: null, said: false, touch: 0 };
+    const MIC_OPT = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    const IS_DROID = /Android/i.test(navigator.userAgent);
+    const stStop = (st) => { try { if (st) st.getTracks().forEach((t) => t.stop()); } catch (_) {} };
+    async function earMic(hp) {
+      const re = hp ? /speakerphone|haut-parleur/i : /earpiece|[ée]couteur/i, md = navigator.mediaDevices;
+      const find = async () => { try { return (await md.enumerateDevices()).find((d) => d.kind === `audioinput` && re.test(d.label)); } catch (_) { return null; } };
+      let d = await find(), st = null;
+      if (!d) { st = await md.getUserMedia({ audio: MIC_OPT }); d = await find(); }   // les noms n'apparaissent qu'une fois le micro autorisé
+      if (!d) return { st, ok: false };
+      stStop(st);
+      try { return { st: await md.getUserMedia({ audio: Object.assign({ deviceId: { exact: d.deviceId } }, MIC_OPT) }), ok: true }; }
+      catch (_) { return { st: await md.getUserMedia({ audio: MIC_OPT }), ok: false }; }
+    }
+    /* iPhone : la voix passe par un lecteur audio dont on choisit la sortie */
+    async function earSink(hp) {
+      const a = $(`call-out`), b = $(`call-audio`);
+      if (IS_DROID || !a || !a.setSinkId) return false;
+      try {
+        const o = hp ? null : (await navigator.mediaDevices.enumerateDevices()).find((d) => d.kind === `audiooutput` && /receiver|r[ée]cepteur|earpiece|[ée]couteur/i.test(d.label));
+        if (!hp && !o) return false;
+        const c = toneAudio();
+        if (o && c && !ear.sink) { ear.sink = c.createMediaStreamDestination(); a.srcObject = ear.sink.stream; }
+        await a.setSinkId(o ? o.deviceId : ``); await b.setSinkId(o ? o.deviceId : ``);
+        if (ear.sink) await a.play();
+        return true;
+      } catch (_) { ear.sink = null; return false; }
+    }
+    const toneOut = (c) => (ear.sink && ear.sink.context === c ? ear.sink : c.destination);
+    /* Android : une sortie ouverte avant le micro reste sur le haut-parleur, on en ouvre une neuve (jamais pendant une phrase) */
+    function toneSwap() {
+      if (!IS_DROID || !toneCtx) return;
+      if (lv && lv.srcs.length) { setTimeout(toneSwap, 300); return; }
+      const old = toneCtx; toneCtx = null; toneAudio();
+      if (lv) lv.playT = 0;
+      try { old.close(); } catch (_) {}
+    }
+    async function earRoute() {
+      const n = ++ear.n, hp = ear.hp;
+      let r;
+      try { r = await earMic(hp); } catch (_) { return; }     // micro refusé : le message habituel s'affiche
+      if (!ear.on || n !== ear.n) { stStop(r.st); return; }
+      const old = ear.st; ear.st = r.st;
+      const k = (await earSink(hp)) || r.ok;
+      if (!ear.on || n !== ear.n) { stStop(old); return; }
+      if (!hp) { ear.ok = k; ear.touch = Date.now(); }
+      toneSwap();
+      if (mic) { try { const st = r.st.clone(), src = mic.ctx.createMediaStreamSource(st); mic.src.disconnect(); src.connect(mic.node); stStop(mic.st); mic.st = st; mic.src = src; } catch (_) {} }
+      if (call && call.pc && call.st) {
+        const st = r.st.clone(), t = st.getAudioTracks()[0], sd = call.pc.getSenders().find((x) => x.track);
+        if (sd && t) { try { await sd.replaceTrack(t); stStop(call.st); call.st = st; applyMic(); } catch (_) { stStop(st); } }
+      }
+      stStop(old);
+      if (!hp && !k && !ear.said) { ear.said = true; callLog(`Téléphone d'appel : cet appareil ne propose pas l'écouteur, le son sort sur le haut-parleur`); }
+      renderPhone();
+    }
+    /* Début d'appel : l'écouteur est prêt avant la tonalité (1,5 s d'attente au plus) */
+    function earOpen() {
+      if (role !== `phone` || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve();
+      ear.on = true; ear.ok = false; ear.hp = iaCfg().son === `hp`; ear.touch = Date.now();
+      try { if (navigator.audioSession) navigator.audioSession.type = `play-and-record`; } catch (_) {}
+      ear.p = earRoute();
+      return Promise.race([ear.p, new Promise((ok) => setTimeout(ok, 1500))]);
+    }
+    function earClose() {
+      if (!ear.on) return;
+      ear.on = ear.ok = ear.hp = false; ear.n++;
+      stStop(ear.st); ear.st = null;
+      if (ear.sink) { ear.sink = null; const a = $(`call-out`); try { a.pause(); a.srcObject = null; } catch (_) {} }
+      try { if (navigator.audioSession) navigator.audioSession.type = `auto`; } catch (_) {}
+      toneSwap(); cheekTick();
+    }
+    function earToggle() { if (!ear.on) return; ear.hp = !ear.hp; ear.touch = Date.now(); ear.p = earRoute(); renderPhone(); }
+    async function callMic() {
+      if (ear.on) { await ear.p; if (ear.st) return ear.st.clone(); }
+      return navigator.mediaDevices.getUserMedia({ audio: Object.assign({ channelCount: 1 }, MIC_OPT) });
+    }
+    /* Téléphone à l'oreille : l'écran se met en noir pour que la joue ne raccroche pas ; deux touches rapides le rallument */
+    let cheekTap = 0;
+    function cheekTick() {
+      if (role !== `phone`) return;
+      const el = $(`ph-cheek`), on = !!(call && ear.on && ear.ok && !ear.hp && (call.state === `live` || call.state === `calling`) && Date.now() - ear.touch > 4000);
+      el.classList.toggle(`hidden`, !on);
+      if (on) $(`ph-cheek-st`).textContent = call.speaking ? `◀ Écoutez` : call.listening ? `● Parlez` : `Appel en cours`;
+    }
+    function cheekTouch(e) {
+      e.preventDefault(); e.stopPropagation();
+      const t = Date.now(); if (t - cheekTap < 600) { cheekTap = 0; setTimeout(() => { ear.touch = Date.now(); cheekTick(); }, 350); } else cheekTap = t;
+    }
     function toneAudio() { try { toneCtx = toneCtx || new (window.AudioContext || window.webkitAudioContext)(); if (toneCtx.state === `suspended`) toneCtx.resume(); } catch (_) {} return toneCtx; }
     function ctBeep(freqs, dur, vol, at) {
       const c = toneAudio(); if (!c) return;
       const t0 = c.currentTime + (at || 0);
-      const g = c.createGain(); g.gain.value = vol || 0.12; g.connect(c.destination);
+      const g = c.createGain(); g.gain.value = vol || 0.12; g.connect(toneOut(c));
       freqs.forEach((f) => { const o = c.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t0); o.stop(t0 + dur); });
     }
     function stopTone() { clearInterval(toneTimer); toneTimer = null; }
@@ -8043,7 +8145,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     async function rtcOpen() {
       const pc = new RTCPeerConnection(RTC_CFG);
       let st = null;
-      try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+      try { st = await callMic(); }
       catch (_) { toast(`Micro refusé : autorisez le micro pour ce site`); }
       if (st) st.getTracks().forEach((t) => pc.addTrack(t, st)); else pc.addTransceiver(`audio`, { direction: `recvonly` });
       pc.ontrack = (e) => { const a = $(`call-audio`); if (a) { a.srcObject = e.streams[0] || new MediaStream([e.track]); a.play().catch(() => {}); } };
@@ -8225,8 +8327,9 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       phDir = true;
       call = { cid: uid(), err: true, contact: { id: `__err`, name: e.n, num: e.num }, mode: `err`, state: `calling`, t0: Date.now(), liveAt: 0, txt: [], stage: `` };
       callLog(`✗ Erreur d'appel : ${e.n} (${e.num}), appel coupé`);
-      ringback(); renderPhone();
+      renderPhone();
       const cid = call.cid;
+      earOpen().then(() => { if (call && call.cid === cid && call.state === `calling`) ringback(); });
       setTimeout(() => { if (call && call.cid === cid && call.state === `calling`) phoneEnded(`Erreur de destinataire`); }, 2200);
     }
     /* Toutes les touches du combiné : hors appel, n'importe laquelle ouvre l'annuaire */
@@ -8261,13 +8364,16 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       }
       if (C.mode === `ia`) {
         if (!iaCfg().key) { callLog(`Appel IA impossible : pas de clé sur le téléphone d'appel`); publishSyncMessage({ type: `CALL_END`, cid: call.cid, why: `no-key` }); phoneEnded(`Service indisponible`); return; }
-        ringback(); renderPhone();
+        renderPhone();
         const cid = call.cid;
+        (useLive() ? earOpen() : Promise.resolve()).then(() => { if (call && call.cid === cid && call.state === `calling`) ringback(); });
         if (useLive()) liveForStage(`ring`);         // v9 : la liaison Live s'ouvre pendant la sonnerie
         setTimeout(() => { if (call && call.cid === cid && call.state === `calling`) iaAnswer(); }, (call.stage ? 2500 : 4200) + Math.random() * 3000);
         return;
       }
-      ringback(); renderPhone();
+      renderPhone();
+      const cid = call.cid;
+      earOpen().then(() => { if (call && call.cid === cid && call.state === `calling`) ringback(); });
       call.noAns = setTimeout(() => { if (call && call.state === `calling`) { publishSyncMessage({ type: `CALL_END`, cid: call.cid, why: `noanswer` }); phoneEnded(`Pas de réponse`); } }, 45000);
     }
     /* Fin d'appel côté téléphone : message, tonalité occupé, puis retour à la liste */
@@ -8278,7 +8384,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       clearTimeout(was.noAns); clearTimeout(was.holdT); iaStop(); rtcClose();
       was.state = `ended`; was.why = why;
       busyTone(); renderPhone();
-      setTimeout(() => { if (call === was) { call = null; renderPhone(); } }, 3000);
+      setTimeout(() => { if (call === was) { call = null; earClose(); renderPhone(); } }, 3000);
     }
     async function phoneOnAnswer(m) {
       if (!call || m.cid !== call.cid || call.state !== `calling` || m.by === `ia`) return;
@@ -8335,6 +8441,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     function phoneIncoming(m) {
       if (m.sid && sim.sessionId && m.sid !== sim.sessionId) return;
       if (call && call.state !== `ended`) { publishSyncMessage({ type: `CALL_END`, cid: m.cid, why: `busy` }); return; }
+      earClose();   // la sonnerie d'un rappel sort sur le haut-parleur
       toneAudio();
       call = { cid: m.cid, contact: m.contact, mode: m.mode, state: `incoming`, cb: true, from: m.from || ``, cfgStep: m.step, t0: Date.now(), liveAt: 0, txt: [], stage: `` };
       if (isTestCt(m.contact)) call.unlocked = true;
@@ -8345,6 +8452,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     function answerIncoming() {
       if (!call || call.state !== `incoming`) return;
       clearTimeout(call.noAns); stopTone(); requestWakeLock();
+      if (call.mode !== `ia` || useLive()) earOpen();
       call.state = `live`; call.liveAt = Date.now();
       if (call.mode === `ia`) {
         if (!iaCfg().key) { callLog(`Rappel IA impossible : pas de clé sur le téléphone d'appel`); endCall(`no-key`); return; }
@@ -8374,7 +8482,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         const msg = { type: `CALL_END`, cid: was.cid, why: why || `hangup`, dur: was.liveAt ? Date.now() - was.liveAt : 0, txt: was.txt && was.txt.length ? was.txt : undefined };
         if (role === `phone`) publishSyncMessage(msg); else pub(msg);
       }
-      if (role === `phone`) { renderPhone(); setTimeout(() => { if (call === was) { call = null; renderPhone(); } }, 2500); }
+      if (role === `phone`) { renderPhone(); setTimeout(() => { if (call === was) { call = null; earClose(); renderPhone(); } }, 2500); }
       else { call = null; renderCallUi(); }
     }
     /* Retour sur la page après un vrai appel GSM : fin approximative */
@@ -8420,7 +8528,8 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         const stat = call.state === `incoming` ? `Appel entrant…` : call.state === `calling` ? `Appel en cours…` : call.state === `tel` ? `Appel téléphonique…` : call.state === `live` ? (call.stage === `hold` ? `♪ Musique d'attente…` : call.thinking ? `…` : dur) : call.err ? call.why : (PH_WHY[call.why] || (/^[a-z-]*$/.test(call.why || ``) ? `Appel terminé` : call.why));
         body = `<div class="lc-call ${call.state}"><div class="ph-cn">${esc(D.n)}</div>${D.num ? `<div class="lc-num">${esc(D.num)}</div>` : ``}
           <div class="ph-st" id="ph-st">${esc(stat)}</div>
-          ${call.state === `live` && call.mode === `ia` && call.stage !== `hold` ? `<div class="ph-mic ${call.listening && !call.speaking ? `on` : ``}">${call.speaking ? `◀ Écoutez` : call.listening ? `● Parlez` : call.thinking ? `…` : ``}</div>` : ``}</div>`;
+          ${call.state === `live` && call.mode === `ia` && call.stage !== `hold` ? `<div class="ph-mic ${call.listening && !call.speaking ? `on` : ``}">${call.speaking ? `◀ Écoutez` : call.listening ? `● Parlez` : call.thinking ? `…` : ``}</div>` : ``}
+          ${ear.on && (ear.ok || ear.hp) && (call.state === `live` || call.state === `calling`) ? `<button type="button" class="ph-hp ${ear.hp ? `on` : ``}" onclick="earToggle()">${ear.hp ? `🔊 Haut-parleur activé` : `🔈 Haut-parleur`}</button>` : ``}</div>`;
         if (call.state === `incoming`) { L = [`Décrocher`, `g`]; R = [`Refuser`, `r`]; }
         else if (call.state !== `ended`) { if (call.state === `live` && call.mode !== `ia`) L = [call.muted ? `Micro coupé` : `Muet`, ``]; R = [`Raccrocher`, `r`]; }
       }
@@ -8487,7 +8596,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     }
 
     /* ---------- Réglages cachés du téléphone d'appel (appui long 3 s sur l'heure) ---------- */
-    const IA_DEF = { key: ``, model: `gemini-flash-latest`, voice: `live`, live: `gemini-3.8-live`, couper: false, liveUrl: `` };
+    const IA_DEF = { key: ``, model: `gemini-flash-latest`, voice: `live`, live: `gemini-3.8-live`, couper: false, liveUrl: ``, son: `ear` };
     function iaCfg() { try { return Object.assign({}, IA_DEF, JSON.parse(localStorage.getItem(`im60_ia`) || `{}`)); } catch (_) { return Object.assign({}, IA_DEF); } }
     function iaSave(k) { try { localStorage.setItem(`im60_ia`, JSON.stringify(Object.assign(iaCfg(), k))); } catch (_) {} }
     function openPhoneSettings() {
@@ -8500,6 +8609,8 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         <input type="password" id="ia-key" value="${esc(k.key)}" placeholder="AIza…" autocomplete="off">
         <label class="lbl" for="ia-voice">Conversation</label>
         <select id="ia-voice"><option value="live"${k.voice !== `classic` ? ` selected` : ``}>Live : conversation continue, voix naturelle (conseillé)</option><option value="classic"${k.voice === `classic` ? ` selected` : ``}>Classique : chacun son tour, voix du téléphone</option></select>
+        <label class="lbl" for="ia-son">Son des appels</label>
+        <select id="ia-son"><option value="ear"${k.son !== `hp` ? ` selected` : ``}>Écouteur : téléphone à l'oreille</option><option value="hp"${k.son === `hp` ? ` selected` : ``}>Haut-parleur : toute la salle entend</option></select>
         <label class="lbl" for="ia-live">Modèle Live</label>
         <input type="text" id="ia-live" value="${esc(k.live)}">
         <label class="lbl" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ia-barge" ${k.couper ? `checked` : ``}> Les apprenants peuvent couper la parole à l'IA (déconseillé en salle)</label>
@@ -8513,7 +8624,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       </div>`;
     }
     function savePhoneSettings() {
-      iaSave({ key: $(`ia-key`).value.trim(), model: $(`ia-model`).value.trim() || IA_DEF.model, voice: $(`ia-voice`).value, live: $(`ia-live`).value.trim() || IA_DEF.live, couper: $(`ia-barge`).checked });
+      iaSave({ key: $(`ia-key`).value.trim(), model: $(`ia-model`).value.trim() || IA_DEF.model, voice: $(`ia-voice`).value, live: $(`ia-live`).value.trim() || IA_DEF.live, couper: $(`ia-barge`).checked, son: $(`ia-son`).value });
       toast(`Réglages enregistrés`); $(`ph-set`).classList.add(`hidden`);
     }
     async function testIa() {
@@ -8684,6 +8795,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     const iaAlt = (c) => c.stage === `reg` || (c.cb && isSamuCt(fullCt(c.contact)));
     function iaSay(text, then) {
       if (!call) return;
+      earClose();   // mode classique : la dictée a besoin du micro, et la voix du téléphone sort sur le haut-parleur
       const cid = call.cid;
       iaLine(iaWho(call), text);
       call.speaking = true; renderPhone();
@@ -8882,7 +8994,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     const MIC_WORKLET = `class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('im60-mic',P);`;
     async function micStart() {
       if (mic) return mic;
-      const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      const st = await callMic();
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       try { await ctx.resume(); } catch (_) {}
       const m = { st, ctx, src: ctx.createMediaStreamSource(st), mute: ctx.createGain(), node: null, carry: new Float32Array(0), frac: 0, out: new Int16Array(1600), n: 0 };
@@ -8938,7 +9050,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (!i16.length) return;
       const buf = ctx.createBuffer(1, i16.length, rate), ch = buf.getChannelData(0);
       for (let i = 0; i < i16.length; i++) ch[i] = i16[i] / 32768;
-      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
+      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(toneOut(ctx));
       const t = Math.max(ctx.currentTime + 0.04, L.playT); s.start(t); L.playT = t + buf.duration;
       L.srcs.push(s); L.lastAudio = Date.now();
       s.onended = () => { L.srcs = L.srcs.filter((x) => x !== s); if (!L.srcs.length) { L.playEnd = Date.now(); liveIdle(L); } };
@@ -9286,18 +9398,34 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
 
     /* v11 : sur la télécommande, la fenêtre d'appel reste petite (une ligne) pour laisser les boutons du scope accessibles ;
        « ▾ Fiche » l'agrandit, « ▁ » la réduit en pastille. */
+    /* v25.30 : si le message de fin d'appel se perd (réseau, page du téléphone fermée), la fenêtre restait ouverte jusqu'à 30 min.
+       Le téléphone d'appel dit toutes les 3 s quel appel il tient : s'il n'en tient plus, l'appel est terminé ici aussi. */
+    function callAlive(m) {
+      if ((role !== `remote` && role !== `doctor`) || m.cid === undefined) return;
+      Object.entries(callsSeen).forEach(([cid, c]) => {
+        if (!c.live || c.end || c.mode === `tel`) return;
+        if (m.cid === cid) { c.ph = m.sender; c.phAt = Date.now(); c.miss = 0; return; }
+        if (c.ph && c.ph !== m.sender && Date.now() - c.phAt < 12000) return;       // un autre téléphone, pas celui de l'appel
+        if (!c.ph || Date.now() - c.live < 6000) return;
+        c.miss = (c.miss || 0) + 1;
+        if (c.miss >= 2) handleCallMsg({ type: `CALL_END`, cid, why: `lost`, dur: Math.max(0, c.phAt - c.live) });
+      });
+    }
+    let coHide = ``;                 // appel dont la fenêtre a été fermée avec ✕
+    const coMute = (c) => c.cid === coHide || (c.phAt && c.mode !== `tel` && Date.now() - c.phAt > 25000);     // fermée, ou téléphone muet depuis 25 s
     let csOpen = false, coMin = false, coMinCid = ``;
     function supervisedCall() {
       const list = Object.entries(callsSeen).map(([cid, c]) => Object.assign({ cid }, c))
         .filter((c) => c.live && !c.end && Date.now() - c.live < 1800000 && (!call || call.cid !== c.cid))
         .filter((c) => (role === `doctor` ? c.ia || c.took : c.mode !== `remote` || c.ia));
-      return list[list.length - 1] || null;
+      const c = list[list.length - 1];
+      return !c || (role === `remote` && coMute(c)) ? null : c;
     }
     const stageTxt = (c) => (c.stage && isSamuCt(fullCt(c.contact)) ? ` · ${STAGE_LBL[c.stage]}` : ``);
     /* v11 : la page Simulation se raccourcit de la hauteur de la fenêtre d'appel : rien n'est caché dessous */
     function coPad() {
       if (role !== `remote`) return;
-      const el = $(`callov`), h = el && !el.classList.contains(`hidden`) && !el.classList.contains(`mini`) ? Math.ceil(el.getBoundingClientRect().height) + 8 : 0;
+      const el = $(`callov`), h = el && !el.classList.contains(`hidden`) ? Math.ceil(el.getBoundingClientRect().height) + 8 : 0;
       document.documentElement.style.setProperty(`--coh`, `${h}px`);
     }
     function renderCallUi() {
@@ -9320,18 +9448,19 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       }
       el.classList.remove(`hidden`);
       const curCid = call ? call.cid : sup ? sup.cid : ``;
-      if (role === `remote` && curCid !== coMinCid) { coMinCid = curCid; coMin = false; }
+      if (role === `remote` && curCid !== coMinCid) { coMinCid = curCid; coMin = true; csOpen = false; }   // v25.30 : pastille d'abord, on la touche pour l'agrandir
       const ringing = call && (call.state === `ringing` || call.state === `dialing`);
       /* v12 : une fenêtre d'action est ouverte (DSA, choc, drogue…) : l'appel passe en pastille en haut, sans rien cacher */
       const shOn = role === `remote` && !$(`sheet`).classList.contains(`hidden`);
       const pill = role === `remote` && (coMin || shOn) && !ringing;
+      if (pill && shOn) { el.classList.add(`hidden`); el.innerHTML = ``; return; }   // v25.30 : fenêtre d'action ouverte, rien par-dessus
       el.classList.toggle(`mini`, pill);
       el.classList.toggle(`top`, shOn);
       el.classList.toggle(`ringtop`, shOn && !!ringing);
       el.classList.toggle(`big`, role === `remote` && csOpen && !coMin && !shOn);
       if (pill) {
         const t0 = call ? call.liveAt : sup.live;
-        el.innerHTML = `<button type="button" class="co-pill" onclick="${shOn ? `toast('Fermez la fenêtre en cours pour voir l\\'appel')` : `coMin=false;renderCallUi()`}">☎ <b id="co-time" data-t0="${t0 || Date.now()}">${fmtDur(Date.now() - (t0 || Date.now()))}</b>${shOn ? ` <small>appel</small>` : ``}</button>`;
+        el.innerHTML = `<button type="button" class="co-pill" onclick="coMin=false;renderCallUi()" aria-label="Afficher l'appel">☎ <b id="co-time" data-t0="${t0 || Date.now()}">${fmtDur(Date.now() - (t0 || Date.now()))}</b></button>`;
         return;
       }
       const minBtn = role === `remote` ? `<button type="button" class="btn sm" onclick="coMin=true;renderCallUi()" aria-label="Réduire">▁</button>` : ``;
@@ -9341,7 +9470,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         const canTake = sup.ia && !sup.took;
         el.innerHTML = `<div class="co-bar"><span>☎ ${sup.cb ? `Rappel · ` : ``}${esc(sup.contact ? sup.contact.name : ``)}${esc(stageTxt(sup))} · ${by}</span><b id="co-time" data-t0="${sup.live}">${fmtDur(Date.now() - (sup.live || Date.now()))}</b>
             ${canTake ? `<button type="button" class="btn sm grn" onclick="takeOver('${sup.cid}')">✋ Reprendre la main</button>` : ``}
-            ${role === `remote` && sup.ia ? `<button type="button" class="btn sm" onclick="csOpen=!csOpen;renderCallUi()">${csOpen ? `▴ Fiche` : `▾ Fiche`}</button>` : ``}${minBtn}</div>
+            ${role === `remote` && sup.ia ? `<button type="button" class="btn sm" onclick="csOpen=!csOpen;renderCallUi()">${csOpen ? `▴ Fiche` : `▾ Fiche`}</button>` : ``}${minBtn}${role === `remote` ? `<button type="button" class="btn sm" onclick="coHide='${sup.cid}';renderCallUi()" aria-label="Fermer la fenêtre (l'appel continue)">✕</button>` : ``}</div>
           ${role === `remote` && !csOpen ? (lines.length ? `<div class="co-txt one"><b>${esc(lines[lines.length - 1].who)} :</b> ${esc(lines[lines.length - 1].text)}</div>` : ``) : lines.length ? `<div class="co-txt">${lines.map((l) => `<div><b>${esc(l.who)} :</b> ${esc(l.text)}</div>`).join(``)}</div>` : sup.ia ? `<div class="co-txt"><i>La conversation va s'afficher ici…</i></div>` : ``}
           ${sup.ia && (role === `doctor` || csOpen) ? callSheetHtml(sup, false) : ``}`;
         return;
@@ -9413,7 +9542,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         c.end = Date.now();
         if (m.txt && m.txt.length && !c.txt.length) c.txt = m.txt;
         if (LOG) {
-          const why = { declined: `refusé`, 'declined-learner': `refusé par les apprenants`, noanswer: `sans réponse`, 'noanswer-learner': `les apprenants n'ont pas décroché`, busy: `ligne occupée`, 'cancel-cb': `rappel annulé`, 'no-number': `aucun numéro programmé`, 'no-key': `Clé IA manquante sur le téléphone d'appel`, 'hangup-trainer': `raccroché par le formateur`, 'hangup-ia': `raccroché par l'interlocuteur (IA)` }[m.why] || `terminé`;
+          const why = { declined: `refusé`, 'declined-learner': `refusé par les apprenants`, noanswer: `sans réponse`, 'noanswer-learner': `les apprenants n'ont pas décroché`, busy: `ligne occupée`, 'cancel-cb': `rappel annulé`, 'no-number': `aucun numéro programmé`, 'no-key': `Clé IA manquante sur le téléphone d'appel`, 'hangup-trainer': `raccroché par le formateur`, 'hangup-ia': `raccroché par l'interlocuteur (IA)`, lost: `liaison perdue avec le téléphone d'appel` }[m.why] || `terminé`;
           const dur = m.dur || (c.live ? c.end - c.live : 0);
           const tr = c.txt.map((l) => `${l.who} : ${l.text}`).join(`\n`);
           remEvent(`call`, `Fin ${c.cb ? `du rappel` : `d'appel`} — ${why}${dur ? ` · durée ${m.why === `tel` ? `≈ ` : ``}${fmtDur(dur)}` : ``}`, tr ? { detail: tr } : null);
@@ -9484,7 +9613,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
 
     /* ---------- Aiguillage des messages d'appel (tous les rôles) ---------- */
     function handleCallMsg(m) {
-      if (m.type === `DEV`) { devSeen[m.kind] = Date.now(); if (m.kind === `phone`) devSeen.phoneKey = m.key; if (role === `remote` && curTab === `prep`) renderCallDevs(); return true; }
+      if (m.type === `DEV`) { devSeen[m.kind] = Date.now(); if (m.kind === `phone`) { devSeen.phoneKey = m.key; callAlive(m); } if (role === `remote` && curTab === `prep`) renderCallDevs(); return true; }
       if (m.type === `CALL_LOG`) { if (role === `remote` && (!m.sid || m.sid === sim.sessionId)) { remEvent(`call`, m.text, m.extra || null); if (/^✗ Erreur d'appel/.test(m.text)) toast(m.text); } return true; }
       if (m.type === `CALL_CB_DUE`) { if (role === `doctor`) { cbDue = m; buzz(); ctBeep([880, 1175], 0.25, 0.12); renderCallUi(); } return true; }
       if (!/^CALL_/.test(m.type)) return false;
@@ -9532,7 +9661,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     }
     let devScnAt = 0;
     function deviceTick() {
-      publishSyncMessage({ type: `DEV`, kind: role, key: role === `phone` ? !!iaCfg().key : undefined });
+      publishSyncMessage({ type: `DEV`, kind: role, key: role === `phone` ? !!iaCfg().key : undefined, cid: role === `phone` ? (call && call.state !== `ended` ? call.cid : ``) : undefined });
       if (!sim.rev) publishSyncMessage({ type: `PH_REQ` });
       if (sim.scenarioId && sim.scenarioId !== `free` && !SCENARIOS.some((x) => x.id === sim.scenarioId) && Date.now() - devScnAt > 8000) { devScnAt = Date.now(); publishSyncMessage({ type: `SCN_REQ`, id: sim.scenarioId }); }
       const ck = $(`ph-clock`); if (ck) ck.textContent = hhmm(Date.now());
@@ -9554,6 +9683,9 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         const ck = $(`ph-clock`); let t = null;
         ck.addEventListener(`pointerdown`, () => { t = setTimeout(openPhoneCode, 3000); });
         phLockInit();
+        $(`ph-cheek`).addEventListener(`pointerdown`, cheekTouch);
+        document.addEventListener(`pointerdown`, () => { if ($(`ph-cheek`).classList.contains(`hidden`)) ear.touch = Date.now(); }, true);
+        setInterval(cheekTick, 400);
         [`pointerup`, `pointerleave`, `pointercancel`].forEach((k) => ck.addEventListener(k, () => clearTimeout(t)));
         if (window.speechSynthesis) speechSynthesis.getVoices();
         renderPhone();
