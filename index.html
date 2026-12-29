@@ -5336,12 +5336,34 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       a.concat(b).forEach((f) => { if (f && f.id && formIso(f.d) && Array.isArray(f.p) && (!M[f.id] || (f.u || 0) > (M[f.id].u || 0))) M[f.id] = f; });
       return Object.values(M);
     }
+    /* v25.35 : deux groupes le même jour (matin, après-midi) : le groupe suit l'heure (celle du début, si une formation est commencée),
+       sauf choix fait à la main sur la télécommande. Avant : toujours le plus nombreux, donc parfois le groupe du matin l'après-midi. */
+    let dayForms = [];
+    const formHalf = (f) => { const k = norm(f && f.t); return /apres|aprem/.test(k) ? 2 : /matin/.test(k) ? 1 : 0; };
     function formToday(list, cur) {
       const t = todayIso(), L = list.filter((f) => f.d === t);
+      dayForms = L.filter((f) => f.p.length).sort((x, y) => formHalf(x) - formHalf(y) || String(x.t || ``).localeCompare(String(y.t || ``), `fr`));
       if (!L.length) return null;
+      const r = activeRun(), k = day.date === t && dayForms.find((f) => f.id === day.pick);
+      if (k) return k;
+      const half = new Date(r ? r.start : Date.now()).getHours() < 12 ? 1 : 2, H = dayForms.filter((f) => formHalf(f) === half);
+      if (H.length === 1) return H[0];
       const c = L.find((f) => f.id === cur);
       if (c && c.p.length) return c;
       return L.sort((x, y) => (y.p.length - x.p.length) || ((y.u || 0) - (x.u || 0)))[0];
+    }
+    function pickForm(id) {
+      const f = dayForms.find((x) => x.id === id), r = activeRun(); if (!f) return;
+      if (day.fid === id) { toast(`Ce groupe est déjà choisi`); return; }
+      if (sim.running) { toast(`Terminez d'abord la simulation en cours`); return; }
+      if (r && r.fid !== id && day.sessions.some((x) => x.run === r.id)) { toast(`Terminez d'abord la formation du groupe précédent (« ■ Terminer la formation »)`); return; }
+      day.pick = id; applyFormation(f); renderFm(); autoDay(true);
+    }
+    /* Choix du groupe : affiché seulement s'il y a plusieurs formations aujourd'hui */
+    function formPickHtml() {
+      if (dayForms.length < 2 || day.date !== todayIso()) return ``;
+      const c = dayForms.find((f) => f.id === day.fid);
+      return `<div class="lbl">Groupe</div><div class="fm-mods">${dayForms.map((f) => `<button type="button" class="btn ${f.id === day.fid ? `pri` : ``}" onclick="pickForm('${esc(f.id)}')">${f.id === day.fid ? `✓ ` : ``}${esc(f.t || `Module ${f.m || ``}`)} (${f.p.length})</button>`).join(``)}</div>${c ? `<div class="muted">${c.p.map((p) => esc(`${p.p || ``} ${p.n || ``}`.trim())).join(` · `)}</div>` : ``}`;
     }
     const foNames = (fo) => String(fo || ``).split(/\s*(?:,|;|\/|&|\+|\bet\b)\s*/i).map((x) => x.trim()).filter(Boolean);
     function fillTrainers(fo) {
@@ -5369,13 +5391,20 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         dayArchive(day);
         day = deep(DAY_DEFAULT); day.date = t; teamOf().learners = []; fresh = true;
       }
+      /* autre groupe : la liste et l'équipe du groupe précédent s'en vont */
+      const autre = !fresh && !!day.fid && day.fid !== f.id, run = activeRun();
+      if (autre) {
+        day.runs.forEach((r) => { if (r.end && !r.learners) r.learners = day.learners.filter((l) => l.name).map((l) => `${l.name}${l.pro ? ` (${l.pro})` : ``}`); });
+        teamOf().learners = [];
+      }
       const old = Array.isArray(day.fromForm) ? day.fromForm : [];
-      const keep = day.learners.filter((x) => !old.some((o) => norm(o) === norm(x.name)) && !L.some((y) => norm(y.name) === norm(x.name)));
+      const keep = autre ? [] : day.learners.filter((x) => !old.some((o) => norm(o) === norm(x.name)) && !L.some((y) => norm(y.name) === norm(x.name)));
       day.learners = L.map((y) => ({ id: (day.learners.find((x) => norm(x.name) === norm(y.name)) || {}).id || uid(), name: y.name, pro: y.pro })).concat(keep);
       day.fromForm = L.map((x) => x.name);
       const m = +f.m;
       day.title = String(f.t || (m ? `Module ${m}` : ``)).trim().slice(0, 120) || day.title;
       day.fo = String(f.fo || ``); day.fid = f.id; day.autoSig = sig; day.fmod = m === 1 || m === 2 ? m : 0;
+      if (autre && run && run.fid !== f.id) { run.fid = f.id; run.title = day.title; run.fo = day.fo; run.u = Date.now(); }
       fillTrainers(f.fo);
       daySave();
       if ((m === 1 || m === 2) && prep.module !== m && (sim.stage || `prep`) === `prep`) setModule(m);
@@ -5414,7 +5443,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         : net === `ko` ? `⚠ Liste commune injoignable (internet ?). Formation du jour non trouvée sur ce téléphone.`
         : `Ce téléphone n'est pas relié à la liste commune : touchez « 🔗 Relier un appareil » en haut de Préparation. Sinon, envoi depuis le PC avec le code de salon.`;
       autoDayBusy = false;
-      renderAutoDay();
+      renderAutoDay(); renderFm();
     }
     window.addEventListener(`storage`, (e) => { if (e.key === `atir-equipe` || e.key === `atir-sync`) autoDay(true); });
     document.addEventListener(`visibilitychange`, () => { if (document.visibilityState === `visible`) autoDay(false); });
@@ -7584,7 +7613,8 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       fmArm = ``;
       if (voiceOn) stopVoice();
       if (sim.stage === `end` && sim.sessionId) archiveSession();
-      r.end = Date.now(); r.u = r.end; daySave();
+      r.end = Date.now(); r.u = r.end; r.learners = day.learners.filter((l) => l.name).map((l) => `${l.name}${l.pro ? ` (${l.pro})` : ``}`); day.pick = ``; daySave();
+      setTimeout(() => autoDay(true), 1500);   // le groupe suivant du jour
       renderFm(); buzz();
       toast(`■ Formation module ${r.mod} terminée : envoi au tableau Google…`);
       debSync(true);
@@ -7607,7 +7637,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       return {
         id: r.id, u: r.u, date: d.date, mod: String(r.mod || ``), fid: r.fid || ``, title: r.title || d.title || ``, fo: r.fo || d.fo || ``,
         start: r.start, end: r.end || 0, hs: hhmm(r.start), he: r.end ? hhmm(r.end) : ``,
-        learners: d.learners.filter((l) => l.name).map((l) => `${l.name}${l.pro ? ` (${l.pro})` : ``}`),
+        learners: r.learners || d.learners.filter((l) => l.name).map((l) => `${l.name}${l.pro ? ` (${l.pro})` : ``}`),
         notes: d.notes || ``, evo: d.evo || ``,
         sessions: S.map((s) => ({
           sid: s.sid, at: s.at, end: s.end || 0, hh: hhmm(s.at), short: s.short, title: s.title, dur: fmtDur(s.dur), done: s.done, total: s.total, steps: s.steps,
@@ -7687,13 +7717,13 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       if (r) {
         html = `<h2><span class="fm-run"></span>Formation module ${r.mod} en cours</h2>
           <div class="muted">Commencée à ${hhmm(r.start)}${r.title ? ` · ${esc(r.title)}` : ``} · ${S(r).length} simulation${S(r).length > 1 ? `s` : ``} · ${nV(r)} note${nV(r) > 1 ? `s` : ``} vocale${nV(r) > 1 ? `s` : ``}</div>
-          ${st}
+          ${st}${formPickHtml()}
           <button type="button" class="btn big red" onclick="endFormation(this)">${fmArm === `e` ? `Toucher encore pour terminer le module ${r.mod}` : `■ Terminer la formation · module ${r.mod}`}</button>${sync}`;
       } else {
         const fm = +day.fmod || 0;
         html = `<h2>Formation</h2>
           ${last ? `<div class="muted">Dernière : module ${last.mod}, de ${hhmm(last.start)} à ${last.end ? hhmm(last.end) : `—`} · ${S(last).length} simulation${S(last).length > 1 ? `s` : ``} · ${nV(last)} note${nV(last) > 1 ? `s` : ``} vocale${nV(last) > 1 ? `s` : ``}</div>${st}` : ``}
-          <div class="lbl">Commencer la formation${fm ? ` (formation du jour : module ${fm})` : ``}</div>
+          ${formPickHtml()}<div class="lbl">Commencer la formation${fm ? ` (formation du jour : module ${fm})` : ``}</div>
           <div class="fm-mods">${[1, 2].map((m) => `<button type="button" class="btn ${fm === m ? `pri` : ``}" onclick="startFormation(${m}, this)">${fmArm === `s${m}` ? `Toucher encore : module ${m}` : `▶ Module ${m}`}</button>`).join(``)}</div>
           <div class="muted">Toutes les simulations jouées jusqu'à « Terminer », avec la chronologie, vos notes vocales et écrites et le débriefing, partent dans le tableau Google (onglets « Simulateur · Séances » et « Simulateur · Chronologie »).</div>
           ${last && debPending().out.length ? sync : ``}`;
@@ -7992,10 +8022,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.34`;
+    const APP_VER = `v25.35`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.34`;
+const PAGE_VER = `v25.35`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
