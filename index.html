@@ -635,6 +635,16 @@
     .r-timer.paused { color: var(--warn); }
     .pni-res { display: grid; grid-template-columns: 1fr; gap: 8px; }
     .pni-cd { font: 700 22px var(--font-lcd); color: var(--warn); text-align: center; }
+    .free-box { display: flex; flex-direction: column; gap: 10px; }
+    .free-box.hidden { display: none; }
+    .free-box h2 { margin: 6px 0 0; font-size: 17px; }
+    .free-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .free-g.two { grid-template-columns: 1fr 1fr; }
+    .free-g .btn { min-height: 84px; flex-direction: column; font-size: 17px; }
+    .free-g .btn small { font-weight: 600; font-size: 13px; opacity: .85; }
+    #tab-live.free > :not(.free-box) { display: none; }
+    #tab-live.free.more > .sec-lbl, #tab-live.free.more > .trow { display: grid; }
+    #tab-live.free.more > .sec-lbl { display: flex; }
     .btn.chosen { outline: 3px solid #fff; outline-offset: 1px; }
     .sheet-box.ring { animation: sheetUp .18s ease-out, ring .45s ease-in-out .2s 3; }
     @keyframes ring { 0%,100% { box-shadow: none; } 50% { box-shadow: inset 0 0 0 3px var(--warn); } }
@@ -1518,6 +1528,7 @@
   <!-- ONGLET 1 : PRÉPARATION -->
   <div id="tab-prep" class="r-page">
     <button type="button" class="btn big" onclick="showQrSheet('monitor')">🔗 Relier un appareil (QR code)</button>
+    <button type="button" class="btn big" onclick="freeStart(this)">🎛 Mode libre : tension et rythme seulement</button>
     <div class="card fm-box"></div>
 
     <div class="card">
@@ -1607,6 +1618,7 @@
 
   <!-- ONGLET 2 : SIMULATION -->
   <div id="tab-live" class="r-page hidden">
+    <div id="free-box" class="free-box hidden"></div>
     <div class="phase-bar">
       <button type="button" id="pb-prev" class="pb-nav" onclick="prevPhase()" aria-label="Étape précédente">◀</button>
       <button type="button" class="pb-mid" onclick="toggleCue()">
@@ -2964,12 +2976,6 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     };
     /* ===== SYNCHRONISATION (BroadcastChannel + MQTT/WSS, reprise de la v1) ===== */
     let bcChannel = null;
-    let mqttSocket = null;
-    let mqttConnected = false;
-    let mqttBrokerIdx = 0;
-    let mqttPingTimer = null;
-    let mqttReconnectTimer = null;
-    let mqttRxBuffer = new Uint8Array(0);
     const MQTT_BROKERS = [
       `wss://broker.emqx.io:8084/mqtt`,
       `wss://broker.hivemq.com:8884/mqtt`
@@ -3055,6 +3061,18 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       if (lcdSync) lcdSync.textContent = statusText;
     }
 
+    /* v25.33 : chaque appareil est relié aux DEUX relais en même temps. Avant, une coupure pouvait faire passer un seul appareil
+       sur le relais de secours : il se croyait relié, mais plus aucun de ses messages (appels compris) n'arrivait aux autres.
+       Un message reçu deux fois n'est traité qu'une fois. Une liaison morte est repérée en 16 s au plus et rouverte. */
+    const LINKS = MQTT_BROKERS.map((url) => ({ url, ws: null, ok: false, rx: new Uint8Array(0), t0: 0, last: 0, ask: 0, fails: 0, tm: null }));
+    const rxSeen = new Map();
+    let callOut = [];                 // messages d'appel récents : renvoyés quand une liaison revient
+    function rxOnce(raw) {
+      if (rxSeen.has(raw)) return false;
+      rxSeen.set(raw, Date.now());
+      if (rxSeen.size > 300) { const lim = Date.now() - 60000; for (const [k, t] of rxSeen) { if (t < lim || rxSeen.size > 600) rxSeen.delete(k); else break; } }
+      return true;
+    }
     function initSyncChannels() {
       if (bcChannel) {
         try { bcChannel.close(); } catch (_) {}
@@ -3063,116 +3081,81 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         bcChannel = new BroadcastChannel(`im60_dialyse_bc_` + appState.pin);
         bcChannel.onmessage = function (ev) {
           if (!ev || !ev.data || ev.data.sender === senderId) return;
-          handleIncomingSyncMessage(ev.data);
+          if (rxOnce(JSON.stringify(ev.data))) handleIncomingSyncMessage(ev.data);
         };
       }
-      connectMqtt();
+      callOut = [];
+      if (typeof WebSocket === `undefined`) { updateSyncStatusUi(`Local (BroadcastChannel)`, `ok`); return; }
+      LINKS.forEach((L) => { L.fails = 0; linkOpen(L); });
     }
-
-    function connectMqtt() {
-      clearTimeout(mqttReconnectTimer);
-      clearInterval(mqttPingTimer);
-      mqttConnected = false;
-      if (mqttSocket) {
-        try {
-          mqttSocket.onclose = null;
-          mqttSocket.onerror = null;
-          mqttSocket.close();
-        } catch (_) {}
-      }
-      if (typeof WebSocket === `undefined`) {
-        updateSyncStatusUi(`Local (BroadcastChannel)`, `ok`);
-        return;
-      }
-
-      const url = MQTT_BROKERS[mqttBrokerIdx % MQTT_BROKERS.length];
-      updateSyncStatusUi(`Connexion WSS…`, ``);
-      try {
-        mqttSocket = new WebSocket(url, [`mqtt`]);
-        mqttSocket.binaryType = `arraybuffer`;
-      } catch (_) {
-        updateSyncStatusUi(`Mode local`, ``);
-        return;
-      }
-
-      mqttSocket.onopen = function () {
-        mqttRxBuffer = new Uint8Array(0);
-        const cid = `im60_${role}_${Math.random().toString(36).slice(2, 9)}`;
-        mqttSocket.send(buildMqttConnect(cid));
-      };
-
-      mqttSocket.onmessage = function (event) {
-        const chunk = new Uint8Array(event.data);
-        mqttRxBuffer = concatUint8([mqttRxBuffer, chunk]);
-        parseMqttBuffer();
-      };
-
-      mqttSocket.onerror = function () {
-        mqttBrokerIdx += 1;
-      };
-
-      mqttSocket.onclose = function () {
-        mqttConnected = false;
-        clearInterval(mqttPingTimer);
-        updateSyncStatusUi(`Reconnexion…`, `err`);
-        mqttReconnectTimer = setTimeout(connectMqtt, 4000);
-      };
+    const linkOn = () => LINKS.some((L) => L.ok && L.ws && L.ws.readyState === 1);
+    const linkUi = () => (linkOn() ? updateSyncStatusUi(`Synchronisé (WSS + Local)`, `ok`) : updateSyncStatusUi(`Reconnexion…`, `err`));
+    function linkDrop(L) {
+      L.ok = false;
+      const w = L.ws; L.ws = null;
+      if (w) { w.onopen = w.onmessage = w.onclose = w.onerror = null; try { w.close(); } catch (_) {} }
     }
+    function linkRetry(L) {
+      linkDrop(L); linkUi(); clearTimeout(L.tm);
+      L.tm = setTimeout(() => linkOpen(L), Math.min(30000, 2000 * Math.pow(2, L.fails++)));
+    }
+    function linkOpen(L) {
+      clearTimeout(L.tm); linkDrop(L);
+      L.t0 = Date.now(); L.ask = 0; L.rx = new Uint8Array(0);
+      let w;
+      try { w = new WebSocket(L.url, [`mqtt`]); w.binaryType = `arraybuffer`; } catch (_) { linkRetry(L); return; }
+      L.ws = w;
+      w.onopen = () => { try { w.send(buildMqttConnect(`im60_${role}_${Math.random().toString(36).slice(2, 9)}`)); } catch (_) {} };
+      w.onmessage = (ev) => { L.last = Date.now(); L.rx = concatUint8([L.rx, new Uint8Array(ev.data)]); linkParse(L); };
+      w.onclose = () => linkRetry(L);
+    }
+    /* Toutes les 8 s : on demande un signe de vie au relais ; sans réponse au tour suivant, la liaison est morte */
+    function linkTick() {
+      const now = Date.now();
+      LINKS.forEach((L) => {
+        if (!L.ws) return;
+        if (!L.ok) { if (now - L.t0 > 12000) linkRetry(L); return; }
+        if (L.ask && L.last < L.ask) { L.fails = 0; linkRetry(L); return; }
+        L.ask = now;
+        try { L.ws.send(new Uint8Array([0xc0, 0x00])); } catch (_) {}
+      });
+    }
+    setInterval(linkTick, 8000);
+    window.addEventListener(`online`, () => { if (bcChannel || linkOn()) LINKS.forEach((L) => { L.fails = 0; linkOpen(L); }); });
+    document.addEventListener(`visibilitychange`, () => { if (document.visibilityState === `visible` && linkOn()) { linkTick(); setTimeout(linkTick, 3000); } });
 
-    function parseMqttBuffer() {
-      while (mqttRxBuffer.length >= 2) {
-        const type = mqttRxBuffer[0] & 0xf0;
-        let mult = 1;
-        let remLen = 0;
-        let idx = 1;
-        let complete = true;
+    function linkParse(L) {
+      while (L.rx.length >= 2) {
+        const type = L.rx[0] & 0xf0;
+        let mult = 1, remLen = 0, idx = 1, complete = true;
         while (true) {
-          if (idx >= mqttRxBuffer.length) {
-            complete = false;
-            break;
-          }
-          const b = mqttRxBuffer[idx++];
+          if (idx >= L.rx.length) { complete = false; break; }
+          const b = L.rx[idx++];
           remLen += (b & 127) * mult;
           if ((b & 128) === 0) break;
           mult *= 128;
           if (mult > 2097152) { complete = false; break; }
         }
-        if (!complete || mqttRxBuffer.length < idx + remLen) break;
-
-        const payload = mqttRxBuffer.slice(idx, idx + remLen);
-        mqttRxBuffer = mqttRxBuffer.slice(idx + remLen);
-
+        if (!complete || L.rx.length < idx + remLen) break;
+        const payload = L.rx.slice(idx, idx + remLen);
+        L.rx = L.rx.slice(idx + remLen);
         if (type === 0x20) {
           /* CONNACK */
-          mqttConnected = true;
-          updateSyncStatusUi(`Synchronisé (WSS + Local)`, `ok`);
-          mqttSocket.send(buildMqttSubscribe(1, getTopicPrefix() + `/#`));
-          clearInterval(mqttPingTimer);
-          mqttPingTimer = setInterval(function () {
-            if (mqttSocket && mqttSocket.readyState === 1) {
-              mqttSocket.send(new Uint8Array([0xc0, 0x00]));
-            }
-          }, 20000);
-          if (role === `remote`) {
-            publishSyncMessage({ type: `SYNC_REQ` });
-          } else if (role === `monitor`) {
-            broadcastFullState();
-          } else {
-            publishSyncMessage({ type: `PH_REQ` });
-          }
-        } else if (type === 0x30) {
+          const w = L.ws; L.ok = true; L.fails = 0; L.ask = 0; linkUi();
+          w.send(buildMqttSubscribe(1, getTopicPrefix() + `/#`));
+          const lim = Date.now() - 45000;
+          callOut = callOut.filter((x) => x.at > lim);
+          callOut.forEach((x) => { try { w.send(buildMqttPublish(getTopicPrefix() + `/bus`, x.raw)); } catch (_) {} });
+          if (role === `remote`) publishSyncMessage({ type: `SYNC_REQ` });
+          else if (role === `monitor`) broadcastFullState();
+          else publishSyncMessage({ type: `PH_REQ` });
+        } else if (type === 0x30 && payload.length >= 2) {
           /* PUBLISH */
-          if (payload.length >= 2) {
-            const tLen = (payload[0] << 8) | payload[1];
-            const msgBytes = payload.slice(2 + tLen);
-            try {
-              const text = new TextDecoder().decode(msgBytes);
-              const parsed = JSON.parse(text);
-              if (parsed && parsed.sender !== senderId) {
-                handleIncomingSyncMessage(parsed);
-              }
-            } catch (_) {}
-          }
+          const tLen = (payload[0] << 8) | payload[1];
+          try {
+            const text = new TextDecoder().decode(payload.slice(2 + tLen)), parsed = JSON.parse(text);
+            if (parsed && parsed.sender !== senderId && rxOnce(text)) handleIncomingSyncMessage(parsed);
+          } catch (_) {}
         }
       }
     }
@@ -3183,11 +3166,12 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       if (bcChannel) {
         try { bcChannel.postMessage(envelope); } catch (_) {}
       }
-      if (mqttSocket && mqttSocket.readyState === 1 && mqttConnected) {
-        try {
-          mqttSocket.send(buildMqttPublish(getTopicPrefix() + `/bus`, raw));
-        } catch (_) {}
-      }
+      if (/^CALL_/.test(msg.type) && msg.type !== `CALL_SDP`) { callOut.push({ at: envelope.ts, raw }); if (callOut.length > 40) callOut.shift(); }
+      let pk = null;
+      LINKS.forEach((L) => {
+        if (!L.ok || !L.ws || L.ws.readyState !== 1) return;
+        try { L.ws.send(pk || (pk = buildMqttPublish(getTopicPrefix() + `/bus`, raw))); } catch (_) {}
+      });
     }
 
     /* ===== QR CODE (reprise de la v1) ===== */
@@ -5436,7 +5420,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
 
     /* ---------- Destination des appels du téléphone d'appel ---------- */
     const CALL_MODES = {
-      remote: [`Sur la télécommande`, `La télécommande sonne : touchez « Décrocher » et parlez dans le micro du téléphone. Pendant l'appel, la fiche de la phase (ce que le médecin doit entendre, sa réponse, les prescriptions) s'affiche.`],
+      remote: [`Sur la télécommande`, `La télécommande sonne : touchez « Décrocher » et parlez dans le micro du téléphone. Sans réponse en 20 s, l'IA décroche (si le téléphone d'appel a sa clé). Pendant l'appel, la fiche de la phase (ce que le médecin doit entendre, sa réponse, les prescriptions) s'affiche.`],
       doctor: [`Sur un autre téléphone (poste médecin)`, `Le formateur qui joue le médecin ouvre le « poste médecin » (QR code). Quand ça sonne : il décroche lui-même, ou touche « Laisser l'IA », puis peut reprendre la main à tout moment. Pour le 15, il joue d'abord l'ARM, met en attente, puis le médecin régulateur. Il peut aussi rappeler les apprenants pour prendre des nouvelles.`],
       tel: [`Vrai numéro de téléphone`, `Le téléphone d'appel compose ce numéro comme un appel normal : il lui faut une carte SIM. L'heure de l'appel est notée, sa durée est approximative.`],
       ia: [`IA (le médecin est joué par l'IA)`, `Le téléphone d'appel discute à la voix avec l'IA (Gemini), qui suit les consignes de l'interlocuteur pour la phase en cours (au 15 : l'ARM, puis le médecin régulateur). Le poste médecin et la télécommande affichent la conversation et peuvent « Reprendre la main ». Clé d'accès à mettre une seule fois sur cette télécommande (« QR téléphone d'appel »), puis scannez ce QR code avec le téléphone d'appel. La transcription arrive au journal. La voix des apprenants est envoyée à Google : prévenez-les.`]
@@ -6063,20 +6047,20 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       if (!sim.stage) sim.stage = sim.running ? `run` : `prep`;
       const os = old.stage || `prep`, st = sim.stage;
       if (initial) mon.sessionId = ns.sessionId || ``;
-      else if ((ns.sessionId || ``) !== mon.sessionId) newSessionMonitor(ns.sessionId || ``);
+      else if ((ns.sessionId || ``) !== mon.sessionId) { newSessionMonitor(ns.sessionId || ``); if (ns.scenarioId === `free` && ns.running) bootSequence(false); }   // mode libre : scope allumé d'office
       if (!initial && os !== st) {
         if ((st === `pause` || st === `end`) && os === `run`) mon.pauseAt = Date.now();
         if (st === `run` && os === `pause`) { shiftTimers(Date.now() - (mon.pauseAt || Date.now())); mon.pauseAt = 0; }
         if (st === `prep` && mon.power) powerOffSilent();
       }
       const keys = [`hr`, `spo2`, `rr`, `sys`, `dia`, `temp`];
-      const preDur = ns.rhyPre == null ? 30 : +ns.rhyPre || 0;
+      const libre = ns.scenarioId === `free`, preDur = libre ? 0 : ns.rhyPre == null ? 30 : +ns.rhyPre || 0;
       if (eng.pre && (eng.pre.to !== ns.t.rhythm || initial)) eng.pre = null;            // cible changée : on abandonne les précurseurs
       const toArrest = !initial && !eng.pre && ns.t.rhythm !== eng.rhythmId && ARREST_RHY.has(ns.t.rhythm) && curRhythm().pulse && curRhythm().mode === `beats` && preDur > 0 && mon.power;
       if (toArrest) preStart(ns.t.rhythm, preDur);
       else if (!eng.pre) {
         const rosc = !initial && !curRhythm().pulse && (RHYTHMS[ns.t.rhythm] || {}).pulse;
-        if (initial || rosc || keys.some((k) => old.t[k] !== ns.t[k])) startTransition(initial ? 0 : rosc ? Math.max(ns.transition || 0, 45) : ns.transition || 0);
+        if (initial || rosc || keys.some((k) => old.t[k] !== ns.t[k])) startTransition(initial ? 0 : rosc && !libre ? Math.max(ns.transition || 0, 45) : ns.transition || 0);
         if (rosc && trans) { trans.from.hr = ns.t.hr; live.hr = ns.t.hr; }            // RACS : la FC revient d'emblée, PA et SpO2 progressivement
         if (ns.t.rhythm !== eng.rhythmId) setRhythm(ns.t.rhythm, initial ? 0 : ns.transition || 0, initial);
       }
@@ -6488,6 +6472,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       rcpCycleAt = 0; cueOpen = false;
       sim.actCnt = {}; sim.cbAuto = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
       sim.sensorAt = {}; sim.ecg12At = 0; sim.ecgMail = null; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.pos = ``; sim.dial = dialGuess(sc); sim.cprRelays = 0; sim.cprRelayAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
+      if (sc.id === `free`) { sim.sensors = Object.assign({}, sc.sensorsStart); sim.cuffSide = `other`; }
       if (RAW_SCN[sc.id]) shareScenario(sc.id);
       prep.dsaOk = ``;
       remEvent(`system`, `Programmation validée — ${sc.title}`, { detail: `Heure simulée de départ ${sim.clockStart.replace(`:`, ` h `)} · scope éteint, en attente d'allumage par l'apprenant` });
@@ -7130,7 +7115,54 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     }
     const BTN_COVERED = /\bMCE\b|massage|\bRCP\b|\bDSA\b|\bDAE\b|restitu|alerte|appel (du )?15|appel (du )?samu|\bchoc|planche|plan dur|transfert|\bau sol\b|mis au sol|oxyg[eè]ne|\bO2\b|ECG 12|glyc[ée]mie|\bHGT\b|branch|BAVU/i;
     function tickTxt(re) { autoTick(/./, (it) => (it.ph == null || it.ph === sim.stepIdx) && re.test(it.t)); }
-    function renderLive() { renderPhaseBar(); renderRows(); renderChecklists(); }
+    /* ---------- v25.33 : mode libre (demande de Sylvain) : juste la tension et le rythme ----------
+       Scope allumé et capteurs posés d'office, changement immédiat (pas de précurseurs), rien au débriefing ni dans le tableau Google.
+       Chaque changement de tension lance une mesure : sinon le scope garderait l'ancien chiffre. */
+    const FREE_BP = { low: [`Basse`, 75, 42], norm: [`Normale`, 124, 76], high: [`Haute`, 198, 112] };
+    const FREE_RH = { sinus: [`Sinusal`, `FC 78`, 78], af: [`Fibrillation atriale`, `FC 135, irrégulier`, 135], vf: [`Fibrillation ventriculaire`, `arrêt, choquable`, 0], asystole: [`Asystolie`, `arrêt, non choquable`, 0] };
+    let freeMore = false;
+    const isFree = () => sim.scenarioId === `free` && sim.running;
+    const freeSel = () => (sim.free = Object.assign({ bp: `norm`, rh: `sinus` }, sim.free || {}));
+    function freeStart(btn) {
+      if (isFree()) { showTab(`live`); return; }
+      if (sim.running && btn.dataset.armed !== `1`) {
+        const l = btn.textContent; btn.dataset.armed = `1`; btn.textContent = `Toucher encore : la séance en cours sera remplacée`;
+        setTimeout(() => { btn.dataset.armed = ``; btn.textContent = l; }, 3500); return;
+      }
+      sim.freeFrom = sim.scenarioId === `free` ? `` : sim.scenarioId;
+      sim.free = null; freeMore = false;
+      selectScenario(`free`, true);
+      $(`prep-bed`).value = sim.patient.bed; $(`prep-name`).value = sim.patient.name;
+      startSession();
+    }
+    function freeApply(what) {
+      const F = freeSel(), R = FREE_RH[F.rh], B = FREE_BP[F.bp], pulse = !!RHYTHMS[F.rh].pulse;
+      Object.assign(sim.t, { rhythm: F.rh, hr: R[2], sys: pulse ? B[1] : 0, dia: pulse ? B[2] : 0, spo2: 98, rr: pulse ? 16 : 0, respPattern: pulse ? `normal` : `agonal`, ectopy: `none`, nibpFail: false });
+      sim.transition = 0; sim.trap = null;
+      pushSim();
+      remEvent(`step`, `Mode libre : ${what}`);
+      renderLive(); renderDrop();
+    }
+    function freeBp(k) { freeSel().bp = k; freeApply(`tension ${FREE_BP[k][0].toLowerCase()}`); setTimeout(() => { if (isFree()) sendCmd(`NIBP`, null, true); }, 400); toast(`Tension ${FREE_BP[k][0].toLowerCase()} : mesure en cours sur le scope`); }
+    function freeRh(k) { freeSel().rh = k; if (RHYTHMS[k].pulse) sim.artifacts.cpr = false; freeApply(FREE_RH[k][0]); toast(`${FREE_RH[k][0]} envoyé au scope`); }
+    function freeEnd(btn) {
+      if (btn.dataset.armed !== `1`) { btn.dataset.armed = `1`; btn.textContent = `Toucher encore pour quitter`; setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ``; btn.textContent = `■ Quitter le mode libre`; } }, 3500); return; }
+      const back = sim.freeFrom; sim.free = null; sim.running = false;
+      if (back) selectScenario(back, true);
+      newSession({ dataset: { armed: `1` } });
+    }
+    function renderFree() {
+      const on = isFree(), box = $(`free-box`), tab = $(`tab-live`);
+      tab.classList.toggle(`free`, on); tab.classList.toggle(`more`, on && freeMore); box.classList.toggle(`hidden`, !on);
+      if (!on) { box.innerHTML = ``; return; }
+      const F = freeSel(), arr = !RHYTHMS[F.rh].pulse;
+      box.innerHTML = `<h2>Tension</h2><div class="free-g">${Object.entries(FREE_BP).map(([k, b]) => `<button type="button" class="btn ${F.bp === k && !arr ? `pri` : ``}" ${arr ? `disabled` : ``} onclick="freeBp('${k}')">${b[0]}<small>${b[1]}/${b[2]}</small></button>`).join(``)}</div>
+        ${arr ? `<div class="muted">Arrêt cardiaque : pas de tension. Choisissez un rythme sinusal ou une fibrillation atriale pour la retrouver.</div>` : ``}
+        <h2>Rythme</h2><div class="free-g two">${Object.entries(FREE_RH).map(([k, r]) => `<button type="button" class="btn ${F.rh === k ? `pri` : ``}" onclick="freeRh('${k}')">${r[0]}<small>${r[1]}</small></button>`).join(``)}</div>
+        <button type="button" class="btn" onclick="freeMore=!freeMore;renderFree()">${freeMore ? `▴ Masquer les gestes` : `▾ Gestes (RCP, choc, O2…)`}</button>
+        <button type="button" class="btn red" onclick="freeEnd(this)">■ Quitter le mode libre</button>`;
+    }
+    function renderLive() { renderFree(); renderPhaseBar(); renderRows(); renderChecklists(); }
 
     /* ---------- Menu déroulant (réglages manuels) ---------- */
     let dropOpen = false;
@@ -7433,7 +7465,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
 
     /* ---------- v11 : archive de la séance dans la journée (topo par situation + topo de la journée) ---------- */
     function archiveSession() {
-      if (role !== `remote` || !sim.sessionId || !sim.startedAt) return;
+      if (role !== `remote` || !sim.sessionId || !sim.startedAt || sim.scenarioId === `free`) return;
       const s = computeStats();
       const rec = {
         sid: sim.sessionId, scId: s.sc.id, at: sim.startedAt, end: sim.endedAt || 0, short: s.sc.short, title: s.sc.title, patient: s.sc.patient, dur: s.dur,
@@ -7934,10 +7966,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.32`;
+    const APP_VER = `v25.33`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.32`;
+const PAGE_VER = `v25.33`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -8414,7 +8446,22 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       renderPhone();
       const cid = call.cid;
       earOpen().then(() => { if (call && call.cid === cid && call.state === `calling`) ringback(); });
+      ringWatch(cid);
       call.noAns = setTimeout(() => { if (call && call.state === `calling`) { publishSyncMessage({ type: `CALL_END`, cid: call.cid, why: `noanswer` }); phoneEnded(`Pas de réponse`); } }, 45000);
+    }
+    /* v25.33 : un appel n'est jamais perdu. La sonnerie est répétée tant que le formateur ne l'a pas reçue ;
+       sans réponse (20 s, ou 8 s si son appareil n'a rien reçu), l'IA décroche. */
+    const RING_IA = 20000, RING_LOST = 8000;
+    function ringWatch(cid) {
+      const t = setInterval(() => {
+        if (!call || call.cid !== cid || call.state !== `calling` || call.mode === `ia`) { clearInterval(t); return; }
+        if (!call.ack) publishSyncMessage({ type: `CALL_RING`, cid, contact: call.contact, mode: call.mode, sid: sim.sessionId, step: call.cfgStep });
+        if (iaCfg().key && Date.now() - call.t0 >= (call.ack ? RING_IA : RING_LOST)) {
+          clearInterval(t);
+          callLog(call.ack ? `Pas de réponse du formateur en ${RING_IA / 1000} s : l'IA prend l'appel` : `L'appel n'est pas arrivé au formateur (liaison) : l'IA le prend`);
+          phoneLetIa({ cid });
+        }
+      }, 2000);
     }
     /* Fin d'appel côté téléphone : message, tonalité occupé, puis retour à la liste */
     function phoneEnded(why) {
@@ -9313,9 +9360,12 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     }
 
     /* =========== CÔTÉ FORMATEUR (télécommande ou poste médecin) =========== */
+    const rung = new Set();
     function calleeOnRing(m) {
-      if (!isCallee() || (call && call.state !== `ended`)) return;
       if (m.mode !== (role === `doctor` ? `doctor` : `remote`)) return;
+      publishSyncMessage({ type: `CALL_ACK`, cid: m.cid });
+      if (!isCallee() || rung.has(m.cid) || (call && call.state !== `ended`)) return;
+      rung.add(m.cid);
       call = { cid: m.cid, contact: m.contact || { name: `médecin` }, mode: m.mode, state: `ringing`, t0: Date.now(), liveAt: 0, heard: {}, arm: {}, cfgStep: m.step, stage: isSamuCt(fullCt(m.contact)) ? `arm` : `` };
       ringIncoming();
       renderCallUi();
@@ -9516,7 +9566,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         return;
       }
       if (call.state === `ringing`) {
-        el.innerHTML = `<div class="co-ring"><div class="co-ic">☎</div><div class="grow"><b>Appel de l'apprenant</b><small>vers ${esc(call.contact.name)}</small></div>
+        el.innerHTML = `<div class="co-ring"><div class="co-ic">☎</div><div class="grow"><b>Appel de l'apprenant</b><small>vers ${esc(call.contact.name)} · sans réponse en 20 s, l'IA décroche</small></div>
           <button type="button" class="btn red" onclick="declineCall()">Refuser</button><button type="button" class="btn" onclick="letIaAnswer()">🤖 Laisser l'IA</button><button type="button" class="btn grn" onclick="answerCall()">Décrocher</button></div>`;
         return;
       }
@@ -9657,9 +9707,10 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (m.type === `CALL_LOG`) { if (role === `remote` && (!m.sid || m.sid === sim.sessionId)) { remEvent(`call`, m.text, m.extra || null); if (/^✗ Erreur d'appel/.test(m.text)) toast(m.text); } return true; }
       if (m.type === `CALL_CB_DUE`) { if (role === `doctor`) { cbDue = m; buzz(); ctBeep([880, 1175], 0.25, 0.12); renderCallUi(); } return true; }
       if (!/^CALL_/.test(m.type)) return false;
-      if (role === `remote` || role === `doctor`) callSeen(m);
+      if (m.type !== `CALL_ACK` && (role === `remote` || role === `doctor`)) callSeen(m);
       if (role === `phone`) {
-        if (m.type === `CALL_ANSWER`) phoneOnAnswer(m);
+        if (m.type === `CALL_ACK`) { if (call && call.cid === m.cid) call.ack = true; }
+        else if (m.type === `CALL_ANSWER`) phoneOnAnswer(m);
         else if (m.type === `CALL_SDP` && call && m.cid === call.cid && m.kind === `answer` && m.to === senderId && call.pc) call.pc.setRemoteDescription({ type: `answer`, sdp: m.sdp }).catch(() => {});
         else if (m.type === `CALL_END` && call && m.cid === call.cid && call.state !== `ended`) {
           if (call.state === `incoming`) { clearTimeout(call.noAns); stopTone(); call = null; renderPhone(); }
@@ -10928,7 +10979,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         }
         else if (msg.type === `EVT` && msg.ev) mergeEvents([msg.ev]);
         else if (msg.type === `EVTS` && Array.isArray(msg.events)) mergeEvents(msg.events);
-        else if (msg.type === `NIBP_START`) { if (sim.stage === `run` && msg.sid === sim.sessionId) openPniSheet(msg.src); }
+        else if (msg.type === `NIBP_START`) { if (sim.stage === `run` && msg.sid === sim.sessionId && !isFree()) openPniSheet(msg.src); }
         else if (msg.type === `MON_BRIEF`) {
           if (sim.stage !== `prep`) return;
           if (msg.k != null && !msg.learn) { sim.brief = msg.k; sim.briefIdx = 0; pushSim(); renderBriefCtl(); return; }
