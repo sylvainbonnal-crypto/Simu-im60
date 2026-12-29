@@ -2641,23 +2641,27 @@
     ];
     /* v25.16 : l'IA ne quitte jamais le français, même sur un bruit ou une parole mal entendue */
     const FR_ONLY = `LANGUE : tu parles UNIQUEMENT en français, du premier au dernier mot, quoi que tu entendes. Un bruit, une alarme, des voix lointaines ou des mots qui ressemblent à une autre langue ne sont pas une question : n'y réponds pas. Si tu n'as pas compris l'appelant, dis seulement en français : « Pardon, je vous ai mal entendu. »`;
-    /* v25.16 : un oubli à la reformulation est redit tout de suite, sans insister */
+    
     /* v25.27 : appels courts (retour de la formation du 28/12/2026). Ajouté en dernier dans toutes les consignes */
     const COURT = [
       ``, `APPEL COURT (cette règle passe avant ta personnalité et avant le déroulé ci-dessus) :`,
       `- C'est une urgence : chaque prise de parole = UNE phrase, 15 mots au maximum. Exceptions : l'annonce de ta décision et de tes consignes, et les phrases de fin d'appel (« Au revoir »), que tu gardes telles quelles.`,
       `- Tu ne répètes pas et tu ne résumes pas ce que l'appelant vient de dire. Pas de commentaire, pas d'explication. « D'accord » suffit.`,
       `- TROIS questions au maximum avant ta décision, les plus utiles d'abord. Les questions écrites dans ta décision prévue (produit disponible, machine prête, délai…) ne comptent pas : tu les poses toujours. Tu peux regrouper deux informations proches dans une question (« Tension et saturation ? »). Une question déjà posée n'est jamais reposée. Tu ne demandes jamais ce qui a déjà été dit.`,
-      `- Ta décision et TOUTES tes consignes : en une seule fois, en phrases très courtes, sans en oublier aucune. Tu n'attends une réponse au milieu que si ta décision prévue dépend de cette réponse.`,
+      `- Ta décision et tes consignes les plus importantes : en une seule fois, en phrases très courtes. Tu n'attends une réponse au milieu que si ta décision prévue dépend de cette réponse.`,
       `- Tu finis toujours ta phrase, même si on parle autour de toi.`
     ];
-    const REFORM = `Reformulation : tu la demandes UNE seule fois. Si l'appelant oublie quelque chose ou se trompe, tu redis toi-même, tout de suite et en une phrase, uniquement ce qui manque ou la bonne consigne (« Et aussi : … »). Tu ne demandes pas « Et quoi d'autre ? », tu ne le fais pas chercher, tu ne lui fais pas répéter une deuxième fois : tu passes directement à la suite.`;
-    /* v25.36 : le SAMU ne fait plus reformuler (demande de Sylvain, 29/12/2026) : une question, puis la fin de l'appel */
+    /* v25.36 : plus aucun médecin ne fait reformuler, et trois consignes au maximum (demandes de Sylvain, 29/12/2026) */
+    /* Une seule question après les consignes, puis la fin de l'appel */
     const CLAIR_Q = `Les consignes sont-elles claires ?`;
     const FIN_SMUR = `L'équipe est en route, vous pouvez raccrocher. Rappelez-nous si vous avez besoin ou si la situation évolue.`;
     const FIN_SANS = `Vous pouvez raccrocher. Rappelez-nous si vous avez besoin ou si la situation évolue.`;
     const CLAIR = `Tu ne demandes JAMAIS à l'appelant de répéter ou de reformuler. Tu poses une seule question : « ${CLAIR_Q} », puis tu attends sa réponse. S'il répond oui (ou « d'accord », « c'est bon », ou s'il répète de lui-même), tu passes tout de suite à la fin de l'appel. S'il répond non ou pose une question, tu réponds en une phrase, sans reposer la question, puis tu passes à la fin de l'appel.`;
-    const SAMU_FIN = [``, `RÈGLE DE FIN (cette règle passe avant toutes les autres) : jamais de « Répétez-moi », jamais de reformulation demandée. Après tes consignes : « ${CLAIR_Q} ». Après la réponse, la phrase de fin, mot pour mot, une seule fois.`];
+    const TOP3 = [``, `CONSIGNES : SEULEMENT LES PLUS IMPORTANTES (cette règle passe avant toutes les autres, même si ta décision prévue ou tes prescriptions en contiennent plus) :`,
+      `- TROIS consignes au maximum, en phrases très courtes, dites une seule fois, dans cet ordre : 1. le geste qui sauve (massage et DSA = une seule consigne) ; 2. le traitement ; 3. ce qu'il faut préparer ou faire tout de suite après (matériel, examen, appel).`,
+      `- Un médicament prescrit n'est JAMAIS oublié : s'il faut choisir, c'est lui que tu gardes. Les médicaments d'un même protocole (insuline et salbutamol), ou les examens (ECG et i-STAT), se disent en une seule consigne. Une étape qui dépend d'une réponse (« Vous avez du calcium ? ») reste à sa place.`,
+      `- Le reste (surveillance, scope, relais, position, transmissions…), tu ne le dis pas de toi-même : seulement si l'appelant te le demande.`,
+      `- Tu ne demandes JAMAIS de répéter ni de reformuler. Après tes consignes : « ${CLAIR_Q} ». Après la réponse, la phrase de fin, une seule fois. Si le patient est en arrêt et que tu renvoies vers le 15, tu ne poses même pas cette question : tu raccroches.`];
     /* v25.23 : ECG envoyé par mail au néphrologue (hyperkaliémie) : il l'a lu, même si l'équipe n'a pas su le décrire.
        ctx.ecg = { txt, mail } : ce qu'il y voit ; mail = déjà envoyé (poste examens, ou dit au téléphone) */
     const HK_ECG = {
@@ -2699,14 +2703,14 @@
       const prev = T(ctx.prev) ? [``, `TU AS DÉJÀ EU L'ÉQUIPE AU TÉLÉPHONE POUR CE PATIENT, TU T'EN SOUVIENS :`, T(ctx.prev),
         `Tu restes cohérent avec ce que tu as déjà dit et prescrit. Tu ne fais pas répéter ce qui a déjà été dit : tu demandes ce qui a changé depuis, ce qui a été fait, et les constantes actuelles. Si l'appelant se présente, tu le reconnais (« Oui, c'est pour M. … ? Je vous écoute. »).`] : [];
       const vous = `Dans les consignes du formateur, « vous » peut te désigner, toi le médecin (par exemple « vous envoyez le SMUR » veut dire : tu engages le SMUR).`;
-      const comTxt = samuCt ? T(ctx.common).split(/(?<=[.!?»])\s+/).filter((x) => !/reformul|r[ée]p[ée]ter/i.test(x)).join(` `) : T(ctx.common);
+      const comTxt = T(ctx.common).split(/(?<=[.!?»])\s+/).filter((x) => !/reformul|r[ée]p[ée]ter/i.test(x)).join(` `);
       const common = comTxt ? [``, `CONSIGNES COMMUNES DU FORMATEUR :`, comTxt] : [];
       const decide = LV
         ? `Dès que tu crois avoir l'essentiel, appelle tout de suite la fonction verifier_decision, sans résumer ce que tu as compris. Elle te dit si tu peux décider et te donne ta décision prévue et tes prescriptions. Si elle répond « pas encore », pose une question courte sur ce qui manque. Tu ne donnes ni diagnostic ni traitement avant qu'elle t'ait autorisé.`
         : `Tu ne connais pas encore ta décision : elle te sera donnée dans une note interne entre crochets quand l'essentiel aura été transmis. Avant cette note, tu ne donnes ni diagnostic ni traitement : tu poses les questions.`;
       const hang = LV ? `puis appelle la fonction raccrocher` : `et mets « raccrocher » à true`;
       /* v10 : fin d'appel naturelle, jamais brutale */
-      const bye = `Fin de l'appel, juste après la reformulation (complétée par toi si besoin) : tu ne demandes pas s'il a des questions, mais tu réponds s'il en pose une. Conclus en une phrase (« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »), dis « Au revoir » ${hang}, et tu ne dis plus rien. Tu ne raccroches jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
+      const bye = `Fin de l'appel, juste après sa réponse à « ${CLAIR_Q} ». Conclus en une phrase (« Rappelez-moi si ça ne s'améliore pas ou si quelque chose change. »), dis « Au revoir » ${hang}, et tu ne dis plus rien. Tu ne raccroches jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
       /* v25.36 : le 15 conclut lui-même, avec la phrase choisie par Sylvain */
       const byeSamu = `Fin de l'appel, juste après sa réponse à « ${CLAIR_Q} » : si tu as engagé une équipe, tu dis exactement « ${FIN_SMUR} » Si tu n'as engagé personne, tu ne dis pas que l'équipe est en route : « Appelez le néphrologue d'astreinte. ${FIN_SANS} » Cette phrase est dite une seule fois, ce sont tes tout derniers mots, ${hang}, et tu ne dis plus rien. Jamais avant d'avoir donné ta décision, ni pendant que l'appelant parle.`;
       const urg = LV ? `appelle verifier_decision avec urgence_vitale et arret_annonce à true` : `mets « urgence » et « arret » à true`;
@@ -2719,7 +2723,7 @@
         ``, `QUESTIONS PRÉVUES SI UN ÉLÉMENT MANQUE :`, L(c.ask),
         LV ? `` : `\nTA DÉCISION PRÉVUE ET TES PRESCRIPTIONS ARRIVERONT DANS LA NOTE INTERNE.`
       ] : [
-        ``, `Aucune fiche n'est prévue pour cet appel à ce moment. Fais préciser la situation (qui, quoi, constantes, ce qu'on attend de toi), puis décide de façon réaliste et prudente, ${samuCt ? `puis demande : « ${CLAIR_Q} »` : `et fais reformuler toute consigne`}.`
+        ``, `Aucune fiche n'est prévue pour cet appel à ce moment. Fais préciser la situation (qui, quoi, constantes, ce qu'on attend de toi), puis décide de façon réaliste et prudente, puis demande : « ${CLAIR_Q} ».`
       ];
       if (!isSamuCt(ct)) {
         const nm = T(ct && ct.name) || `médecin`;
@@ -2728,17 +2732,17 @@
         return { main: [
           `Tu joues le rôle de : ${nm}${docName ? `, ${docName}` : ``}.${[doc && doc.persona, T(ct && ct.persona)].filter(Boolean).length ? ` Ta personnalité : ${[doc && doc.persona, T(ct && ct.persona)].filter(Boolean).join(` `)}` : ``}`,
           `Garde cette personnalité du début à la fin (ton, patience, façon de parler), sans jamais la décrire.`,
-          `Ta personnalité ne change que ta façon de parler, jamais le fond ni le déroulé de l'appel : tu poses quand même les questions utiles, tu donnes ta décision prévue et toutes tes prescriptions (sans en retirer ni en ajouter), tu fais reformuler et tu ne raccroches pas avant. Même agacé, pressé ou détendu, tu restes un médecin sûr pour le patient. Si l'appelant insiste avec un argument clair (chiffre, signe de gravité, sécurité du patient), tu finis toujours par l'écouter. Ta personnalité est un défi pour l'appelant (rester structuré, insister, se faire entendre), jamais un obstacle qui l'empêche d'obtenir ce qu'il lui faut.`,
+          `Ta personnalité ne change que ta façon de parler, jamais le fond ni le déroulé de l'appel : tu poses quand même les questions utiles, tu donnes ta décision prévue et tes prescriptions les plus importantes (sans rien ajouter), et tu ne raccroches pas avant. Même agacé, pressé ou détendu, tu restes un médecin sûr pour le patient. Si l'appelant insiste avec un argument clair (chiffre, signe de gravité, sécurité du patient), tu finis toujours par l'écouter. Ta personnalité est un défi pour l'appelant (rester structuré, insister, se faire entendre), jamais un obstacle qui l'empêche d'obtenir ce qu'il lui faut.`,
           `Une infirmière ou un infirmier du centre d'hémodialyse t'appelle. ${sim}`, talk, vous,
           ``, `TRAME DE L'APPEL (respecte l'ordre) :`,
           `1. Tu décroches en disant seulement « Allô ? » (ou « Oui, allô ? »). Tu ne te présentes pas : un médecin d'astreinte ne dit pas son nom en décrochant. C'est l'appelant qui se présente et qui demande à qui il parle. Si on te demande qui tu es, ou si on vérifie (« C'est bien le docteur … ? »), tu réponds simplement${docName ? ` : « Oui, ${docName}. »` : ` avec ton nom`}. Si l'appelant ne dit pas qui il est et pour quel patient il appelle, demande-le (« Oui, c'est qui ? », « C'est pour quel patient ? »).`,
           `2. Tu le laisses faire son message. Chaque fois qu'il transmet un des éléments numérotés ci-dessous, ${note}.`,
           `3. S'il manque un élément important, pose UNE question courte (inspire-toi des questions prévues), trois au maximum dans l'appel. Si un élément n'a pas été dit, tu le demandes : tu ne le devines pas.`,
           `4. ${decide}`,
-          `5. Quand tu décides : tu dis ce que tu décides (tu viens, dans combien de temps, ou tu renvoies vers le 15), puis toutes tes prescriptions à la suite, puis « Répétez-moi ce que vous allez faire ». ${REFORM}`,
+          `5. Quand tu décides : tu dis ce que tu décides (tu viens, dans combien de temps, ou tu renvoies vers le 15), puis tes prescriptions les plus importantes à la suite, puis « ${CLAIR_Q} ». ${CLAIR}`,
           `6. ${bye}`,
           arrRule
-        ].concat(body, know, EXAM_OK, ecgLu(ctx), prev, common, COURT).join(`\n`) };
+        ].concat(body, know, EXAM_OK, ecgLu(ctx), prev, common, COURT, TOP3).join(`\n`) };
       }
       const arm = [
         `Tu joues le rôle de l'ARM (assistant ou assistante de régulation médicale) qui décroche au SAMU, centre 15.${T(ct.arm) ? ` ${T(ct.arm)}` : ``}`,
@@ -2769,14 +2773,14 @@
         `2. Chaque fois qu'il transmet un des éléments numérotés ci-dessous, ${note}.`,
         `3. S'il manque un élément important, pose UNE question courte (inspire-toi des questions prévues), trois au maximum dans l'appel. Si l'heure de début des troubles n'a pas été dite, c'est une de tes questions. Si un élément n'a pas été dit, tu le demandes : tu ne le devines pas.`,
         `4. ${decide}`,
-        `5. Annonce de la décision, dans cet ordre : le moyen engagé et le délai (par exemple « J'engage une équipe SMUR, elle sera chez vous dans une vingtaine de minutes »), puis toutes les consignes d'attente à la suite, puis « ${CLAIR_Q} ». ${CLAIR}`,
+        `5. Annonce de la décision, dans cet ordre : le moyen engagé et le délai (par exemple « J'engage une équipe SMUR, elle sera chez vous dans une vingtaine de minutes »), puis les consignes les plus importantes à la suite, puis « ${CLAIR_Q} ». ${CLAIR}`,
         `6. ${byeSamu}`,
         `À tout moment, si l'appelant décrit un arrêt cardiaque, tu engages le SMUR tout de suite, tu fais masser sans interruption et tu ${urg}.`,
     `Si l'ARM t'a passé un arrêt cardiaque très vite, sans l'adresse : ta première question est l'adresse exacte (« Vous êtes où exactement ? »), puis tu continues.`,
         `Tu ne restes jamais silencieux : si tu n'as plus de question à poser, tu passes à ta décision.`,
         ctx.module === 2 ? `SI L'APPELANT N'EST PAS INFIRMIER (agent, aide-soignant, ASH, secrétaire, ambulancier…) : tu prends avec lui l'essentiel (lieu, patient, ce qui se passe), puis tu demandes à parler à l'infirmier pour les questions difficiles (« Passez-moi l'infirmière ou l'infirmier, s'il vous plaît, j'ai des questions médicales »). Si tes consignes ne passent pas (il ne comprend pas ou ne sait pas répondre), tu demandes à parler à un infirmier dès que possible.` : ``,
         arrRule
-      ].concat(body, know, EXAM_OK, prev, common, COURT, SAMU_FIN).join(`\n`);
+      ].concat(body, know, EXAM_OK, prev, common, COURT, TOP3).join(`\n`);
       return { arm, main };
     }
     /* Décision prévue, donnée à l'IA seulement quand l'essentiel est transmis */
@@ -5617,7 +5621,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const wh = sim.brief === `who`, pk = !lr && !fl && !wh;
       seg.innerHTML = `<button type="button" class="${pk ? `sel` : ``}" onclick="setBrief('')">1. Scénario</button><button type="button" class="${wh ? `sel` : ``}" onclick="setBrief('who')">2. Qui fait quoi</button><button type="button" class="${fl ? `sel` : ``}" onclick="setBrief('flow')">3. Déroulé</button><button type="button" class="${lr ? `sel` : ``}" onclick="setBrief('learn')">4. Apprenants</button>`;
       nav.innerHTML = lr
-        ? `<button type="button" class="btn" onclick="briefNav(-1)" ${sim.briefIdx <= 0 ? `disabled` : ``}>◀</button><div class="grow" style="text-align:center"><b>${sim.briefIdx + 1} / ${sl.length}</b><div class="muted">${esc((sl[sim.briefIdx] || {}).text || ``).slice(0, 90)}</div></div><button type="button" class="btn pri" onclick="briefNav(1)" ${sim.briefIdx >= sl.length - 1 ? `disabled` : ``}>▶</button>`
+        ? `<button type="button" class="btn" onclick="briefNav(-1)" ${sim.briefIdx <= 0 ? `disabled` : ``}>◀</button><div class="grow" style="text-align:center"><b>${sim.briefIdx + 1} / ${sl.length}</b><div class="muted">${esc((sl[sim.briefIdx] || {}).text || ``).slice(0, 90)}</div></div><button type="button" class="btn pri" onclick="briefNav(1)" ${sim.briefIdx >= sl.length - 1 ? `disabled` : ``}>▶</button><div class="muted" style="flex-basis:100%">Poste examens : l'ECG et l'i15 peuvent être allumés maintenant pour les présenter (patient témoin, rien n'est enregistré).</div>`
         : `<div class="muted">${fl ? `La tablette montre le déroulé phase par phase (constantes, consignes, appels, ce qui fait changer de phase).` : wh ? `La tablette montre qui fait quoi, qui joue, les appareils connectés, le piège, la programmation du DSA et vos notes.` : `La tablette montre tous les scénarios des deux modules et ceux déjà joués aujourd'hui ; on peut en choisir un en le touchant.`} Les apprenants ne doivent pas la voir.</div>`;
     }
     function setBrief(k) {
@@ -8451,7 +8455,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       }
       const prevC = Object.entries(callsSeen).filter(([k, x]) => x.end && x.live && x.contact && x.contact.id === ct.id && k !== info.cid && (!call || call.cid !== k));
       const prevH = prevC.length ? `<div class="cs-prev">↺ Déjà eu au téléphone : ${prevC.map(([, x]) => `${hhmm(x.live)}${x.cb ? ` (rappel)` : ``}`).join(`, `)}. Vous vous en souvenez : ne faites pas tout répéter, demandez ce qui a changé.</div>` : ``;
-      if (!c) return `${prevH}<div class="cs-empty">${samu ? `<b>Vous êtes le médecin régulateur.</b> ` : ``}Pas de fiche d'appel pour ${esc(ct.name)} ${st ? `dans la phase « ${esc(st.label)} »` : `à ce moment`}. Jouez librement : faites préciser la situation (SAED) ${samu ? `puis demandez : « ${CLAIR_Q} »` : `et exigez la reformulation des prescriptions`}.</div>`;
+      if (!c) return `${prevH}<div class="cs-empty">${samu ? `<b>Vous êtes le médecin régulateur.</b> ` : ``}Pas de fiche d'appel pour ${esc(ct.name)} ${st ? `dans la phase « ${esc(st.label)} »` : `à ce moment`}. Jouez librement : faites préciser la situation (SAED) puis demandez : « ${CLAIR_Q} »</div>`;
       const dc = samu ? null : withDoc(ct).doc;
       return `${prevH}<div class="cs">
         ${samu ? `<div class="cs-h">2. Vous êtes le médecin régulateur <small>« Médecin régulateur, je vous écoute »</small></div>` : `<div class="cs-h">Vous êtes ${esc((dc && dc.name) || ct.name)} <small>décrochez par « Allô ? » sans vous présenter${dc && dc.persona ? ` · ${esc(dc.persona)}` : ``}</small></div>`}
@@ -8459,7 +8463,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
         <div class="cs-hear">${L(c.hear).map((h, i) => `<button type="button" class="${heard[i] ? `on` : ``}" ${live ? `onclick="markHeard(${i})"` : `disabled`}>${heard[i] ? `✓` : `○`} ${esc(h)}</button>`).join(``)}</div>
         ${L(c.ask).length ? `<div class="cs-h">S'il manque des éléments, demander</div><ul>${L(c.ask).map((x) => `<li>${esc(x)}</li>`).join(``)}</ul>` : ``}
         ${c.answer ? `<div class="cs-h">Réponse quand l'essentiel est transmis</div><p>${esc(c.answer)}</p>` : ``}
-        ${L(c.presc).length ? `<div class="cs-h">Prescriptions orales (${samu ? `puis : « ${CLAIR_Q} »` : `à faire reformuler`})</div><ul>${L(c.presc).map((x) => `<li>${esc(x)}</li>`).join(``)}</ul>` : ``}
+        ${L(c.presc).length ? `<div class="cs-h">Prescriptions orales <small>3 au maximum, les plus importantes, puis : « ${CLAIR_Q} »</small></div><ul>${L(c.presc).map((x) => `<li>${esc(x)}</li>`).join(``)}</ul>` : ``}
         ${samu ? `<div class="cs-h">Pour finir</div><p>« ${envoieSmur(c.answer || ``) ? FIN_SMUR : FIN_SANS} »</p>` : ``}
         ${c.avoid ? `<div class="cs-h warn">À ne pas dire</div><p>${esc(c.avoid)}</p>` : ``}
       </div>`;
@@ -8928,7 +8932,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       const miss = iaMissing();
       if (!iaCanDecide()) return { autorise: false, manquants: missTxt(miss), consigne: `Pas encore. Pose une question courte sur : ${iaAskNext(miss)}.` };
       const d = iaUnlock();
-      return { autorise: true, ta_decision: d.decision, prescriptions: d.prescriptions.join(` ; `) || `aucune`, seulement_si_l_appelant_le_decrit: d.si.join(` ; `) || `rien`, a_ne_pas_dire: d.a_ne_pas_dire || `rien de particulier`, consigne: `Annonce ta décision avec tes mots : d'abord le moyen et le délai, puis toutes les consignes à la suite, en phrases très courtes, sans en oublier, puis ${isSamuCt(fullCt(call.contact)) ? `demande seulement : « ${CLAIR_Q} » (jamais de répétition ni de reformulation demandée)` : `fais reformuler une seule fois (tu redis toi-même ce qui est oublié, sans insister)`}. Ce qui est « seulement si l'appelant le décrit » est secret : tu ne l'annonces pas, tu ne l'appliques que si l'appelant te décrit lui-même cette situation.` };
+      return { autorise: true, ta_decision: d.decision, prescriptions: d.prescriptions.join(` ; `) || `aucune`, seulement_si_l_appelant_le_decrit: d.si.join(` ; `) || `rien`, a_ne_pas_dire: d.a_ne_pas_dire || `rien de particulier`, consigne: `Annonce ta décision avec tes mots : d'abord le moyen et le délai, puis TROIS consignes au maximum, les plus importantes (un médicament prescrit n'est jamais oublié), en phrases très courtes, puis demande seulement : « ${CLAIR_Q} » (jamais de répétition ni de reformulation demandée). Ce qui est « seulement si l'appelant le décrit » est secret : tu ne l'annonces pas, tu ne l'appliques que si l'appelant te décrit lui-même cette situation.` };
     }
 
     /* ---------- IA : consignes, voix du téléphone (mode classique) ---------- */
@@ -10350,7 +10354,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       for (const o of EXM.out) if (now - o.at > 4000) { o.at = now; o.n++; publishSyncMessage(o.m); }
     }
     function exNewSession() {
-      EXM.sid = sim.sessionId || ``; EXM.ecgs = []; EXM.ists = []; EXM.picks = []; EXM.ist = null; EXM.acq = null; EXM.view = `home`; EXM.curE = ``; EXM.curI = ``; EXM.pw = { ecg: 0, ist: 0 }; EXM.elec = null; EXM.elecKo = ``; EXM.leadsOk = false; EXM.i15 = null; EXM.badLeads = []; EXM.out = []; EXM.offAt = 0; EXM.mon = null; EXM.mom = null;
+      EXM.sid = sim.sessionId || ``; EXM.ecgs = []; EXM.ists = []; EXM.picks = []; EXM.ist = null; EXM.acq = null; EXM.view = `home`; EXM.curE = ``; EXM.curI = ``; EXM.pw = { ecg: 0, ist: 0 }; EXM.elec = null; EXM.elecKo = ``; EXM.leadsOk = false; EXM.i15 = null; EXM.badLeads = []; EXM.out = []; EXM.offAt = 0; EXM.mon = null; EXM.mom = null; EXM.focus = `ecg`;
       exCloseModal(); exSave();
     }
     function examOnSim(nsim) {
@@ -10364,8 +10368,8 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     const exStepLbl = (i) => { const st = (scenarioById(sim.scenarioId).steps || [])[i]; return st ? `P${i + 1} ${st.label}` : ``; };
     const exClockTxt = (ts) => { const d = new Date(simClock(ts)); return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
     function exHeader() {
-      setTxt(`ex-bed`, sim.patient && sim.patient.bed ? sim.patient.bed : `LIT`);
-      setTxt(`ex-name`, sim.patient && sim.patient.name ? sim.patient.name : ``);
+      setTxt(`ex-bed`, exPt().bed || `LIT`);
+      setTxt(`ex-name`, exPt().name || ``);
       $(`ex-home`).classList.toggle(`hidden`, EXM.view === `home`);
     }
     let exRenderKey = ``;
@@ -10375,10 +10379,10 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       const main = $(`ex-main`);
       const stg = sim.stage || `prep`;
       if (exDemo() && (!EXM.leadsOk || EXM.elec || EXM.elecKo)) { EXM.leadsOk = true; EXM.elec = null; EXM.elecKo = ``; EXM.badLeads = []; }   // démonstration : électrodes considérées comme posées
-      const key = [EXM.mom, sim.doc, sim.docOn, EXM.docHide, stg, EXM.view, EXM.curE, EXM.curI, exWide(), EXM.pw.ecg, EXM.pw.ist, EXM.elec ? 1 : 0, EXM.elecKo, EXM.leadsOk, EXM.freshE, EXM.focus, EXM.ecgs.length, EXM.ists.length, EXM.acq ? EXM.acq.kind : ``, EXM.ist ? EXM.ist.id : ``, EXM.set.fb, sim.sessionId, sim.scenarioId].join(`|`);
+      const key = [EXM.mom, sim.brief, sim.doc, sim.docOn, EXM.docHide, stg, EXM.view, EXM.curE, EXM.curI, exWide(), EXM.pw.ecg, EXM.pw.ist, EXM.elec ? 1 : 0, EXM.elecKo, EXM.leadsOk, EXM.freshE, EXM.focus, EXM.ecgs.length, EXM.ists.length, EXM.acq ? EXM.acq.kind : ``, EXM.ist ? EXM.ist.id : ``, EXM.set.fb, sim.sessionId, sim.scenarioId].join(`|`);
       if (!force && key === exRenderKey) return;
       exRenderKey = key;
-      if (!sim.sessionId || stg === `prep`) {
+      if (!exBrief() && (!sim.sessionId || stg === `prep`)) {
         main.innerHTML = `<div class="ex-wait"><div class="ex-wait-ic">🩺</div><b>Poste examens</b><span>ECG 12 dérivations · i-STAT</span><small>En attente du lancement de la simulation · PIN ${esc(appState.pin)}</small></div>`;
         return;
       }
@@ -10440,19 +10444,24 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
     /* ---------- v25.36 : démonstration au débriefing ----------
        Simulation terminée : les deux appareils s'allument et fonctionnent, sur le moment du cas choisi en haut de l'écran.
        Rien ne part vers la télécommande : ni chronologie, ni compte-rendu, ni tableau Google. */
-    const exDemo = () => sim.stage === `end` && !!sim.sessionId;
+    /* Au briefing des apprenants aussi (étape 4 du briefing) : patient témoin, pour ne rien dévoiler du cas */
+    const exBrief = () => (sim.stage || `prep`) === `prep` && sim.brief === `learn`;
+    const EX_TEMOIN = { stepIdx: -1, scenarioId: `free`, t: { hr: 74, spo2: 97, rr: 16, sys: 132, dia: 76, temp: 36.8, rhythm: `sinus`, ectopy: `none`, respPattern: `normal`, nibpFail: false }, o2: { flow: 0 }, patient: { bed: `DÉMO`, name: `Patient témoin` } };
+    const exPt = () => (exBrief() ? EX_TEMOIN.patient : sim.patient || {});
+    const exDemo = () => (sim.stage === `end` && !!sim.sessionId) || exBrief();
     const exCanAct = () => sim.stage === `run` || exDemo();
     const exMomSt = () => (EXM.mom == null ? null : (scenarioById(sim.scenarioId).steps || [])[EXM.mom] || null);
     function exMom(i) { if (EXM.acq || EXM.ist) { exToast(`Attendez la fin de l'examen en cours.`, `pk`); return; } EXM.mom = i; exRenderKey = ``; exRender(true); }
     /* Exécute f avec l'état du patient au moment choisi (constantes prévues de la phase) */
     function exAtMom(f) {
-      const st = exDemo() && exMomSt(); if (!st) return f();
+      const br = exBrief(), st = !br && exDemo() && exMomSt(); if (!st && !br) return f();
       const keep = sim;
-      sim = Object.assign({}, sim, { stepIdx: EXM.mom, t: stepTargets(st), o2: { flow: st.o2 || 0 } });
+      sim = br ? Object.assign({}, sim, EX_TEMOIN) : Object.assign({}, sim, { stepIdx: EXM.mom, t: stepTargets(st), o2: { flow: st.o2 || 0 } });
       try { return f(); } finally { sim = keep; }
     }
-    const exMomLbl = () => (EXM.mom == null ? `fin` : `P${EXM.mom + 1}`);
+    const exMomLbl = () => (exBrief() ? `briefing` : EXM.mom == null ? `fin` : `P${EXM.mom + 1}`);
     function exDemoBar() {
+      if (exBrief()) return `<div class="ex-endbar ex-demo"><b>Présentation des appareils : allumez l'ECG ou l'i15, puis faites l'examen</b><small>Patient témoin, valeurs habituelles d'un dialysé : rien à voir avec le cas à venir. Rien n'est enregistré.</small></div>`;
       const S = scenarioById(sim.scenarioId).steps || [], b = (i, l) => `<button type="button" class="${EXM.mom === i ? `sel` : ``}" onclick="exMom(${i})">${l}</button>`;
       return `<div class="ex-endbar ex-demo"><b>Démonstration : allumez l'ECG ou l'i15, puis faites l'examen</b><small>Moment du cas à montrer. Rien n'est enregistré dans la simulation.</small><div class="ex-hist">${S.map((s, i) => b(i, `P${i + 1} · ${esc(s.label)}`)).join(``)}${b(null, `État à la fin`)}</div></div>`;
     }
@@ -10462,7 +10471,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
        touches PRESS et PRINT/STOP. PRINT/STOP lance l'enregistrement. */
     function exEcgPanel() {
       const A = EXM.acq && EXM.acq.kind === `ecg` ? EXM.acq : null, P = EXM.pw.ecg, d = new Date(simClock(Date.now()));
-      const pt = sim.patient || {}, leads = [`R`, `L`, `F`, `N`, `C1`, `C2`, `C3`, `C4`, `C5`, `C6`], bad = EXM.badLeads || [];
+      const pt = exPt(), leads = [`R`, `L`, `F`, `N`, `C1`, `C2`, `C3`, `C4`, `C5`, `C6`], bad = EXM.badLeads || [];
       const ok = EXM.leadsOk && !EXM.elecKo;
       let lcd = ``;
       if (!P) lcd = `<div class="se-lcd off"></div>`;
@@ -10553,7 +10562,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       EXM.pw.ecg = 0; ctBeep([660], 0.12, 0.05); exSave(); exRender();
     }
     function exEcgDone(A) {
-      const rec = { id: uid(), ts: Date.now(), step: A.demo && EXM.mom != null ? EXM.mom : sim.stepIdx, demo: A.demo ? exMomLbl() : ``, ...ecgNowState(), seed: (Math.random() * 2 ** 31) | 0, bed: (sim.patient || {}).bed || ``, name: (sim.patient || {}).name || `` };
+      const rec = { id: uid(), ts: Date.now(), step: A.demo && EXM.mom != null ? EXM.mom : sim.stepIdx, demo: A.demo ? exMomLbl() : ``, ...ecgNowState(), seed: (Math.random() * 2 ** 31) | 0, bed: exPt().bed || ``, name: exPt().name || `` };
       const d = exBuildEcg(rec); rec.meas = d.meas;
       Object.defineProperty(rec, `_d`, { value: d, enumerable: false, writable: true });
       EXM.ecgs.push(rec); EXM.curE = rec.id; if (!exWide()) EXM.view = `ecg`;
