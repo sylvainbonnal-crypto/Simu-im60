@@ -638,13 +638,13 @@
     .free-box { display: flex; flex-direction: column; gap: 10px; }
     .free-box.hidden { display: none; }
     .free-box h2 { margin: 6px 0 0; font-size: 17px; }
-    .free-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .free-g.two { grid-template-columns: 1fr 1fr; }
-    .free-g .btn { min-height: 84px; flex-direction: column; font-size: 17px; }
-    .free-g .btn small { font-weight: 600; font-size: 13px; opacity: .85; }
-    #tab-live.free > :not(.free-box) { display: none; }
-    #tab-live.free.more > .sec-lbl, #tab-live.free.more > .trow { display: grid; }
-    #tab-live.free.more > .sec-lbl { display: flex; }
+    .free-r { display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: center; }
+    .free-r > b { font-size: 14px; }
+    .free-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .free-g.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .free-g .btn { min-height: 56px; padding: 4px 2px; flex-direction: column; gap: 1px; font-size: 14.5px; line-height: 1.15; }
+    .free-g .btn small { font-weight: 600; font-size: 12px; opacity: .85; }
+    #tab-live.free > .phase-bar, #tab-live.free > .pb-cue, #tab-live.free > .pb-acts, #tab-live.free > .chk-card { display: none; }
     .btn.chosen { outline: 3px solid #fff; outline-offset: 1px; }
     .sheet-box.ring { animation: sheetUp .18s ease-out, ring .45s ease-in-out .2s 3; }
     @keyframes ring { 0%,100% { box-shadow: none; } 50% { box-shadow: inset 0 0 0 3px var(--warn); } }
@@ -1528,7 +1528,7 @@
   <!-- ONGLET 1 : PRÉPARATION -->
   <div id="tab-prep" class="r-page">
     <button type="button" class="btn big" onclick="showQrSheet('monitor')">🔗 Relier un appareil (QR code)</button>
-    <button type="button" class="btn big" onclick="freeStart(this)">🎛 Mode libre : tension et rythme seulement</button>
+    <button type="button" class="btn big" onclick="freeStart(this)">🎛 Mode libre : boutons rapides, sans scénario</button>
     <div class="card fm-box"></div>
 
     <div class="card">
@@ -3551,7 +3551,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const next = RHYTHMS[id];
       const target = rhythmParams(id);
       /* v12 : RACS = retour progressif du pouls et de la SpO2 ; changements de morphologie sur 30 s par défaut */
-      if (!initial && !prev.pulse && next.pulse) { eng.roscAt = eng.t; disp.spo2s = Math.min(disp.spo2s, 72 + Math.random() * 8); }
+      if (!initial && !prev.pulse && next.pulse) { eng.roscAt = eng.t; if (sim.scenarioId === `free`) eng.breathStarts = []; else disp.spo2s = Math.min(disp.spo2s, 72 + Math.random() * 8); }
       if (!initial && prev.mode === `beats` && next.mode === `beats` && sim.rhyPre !== 0) durSec = Math.max(durSec || 0, 30);
       if (next.mode === `beats` && prev.mode === `beats` && durSec > 0) {
         eng.morph = { fromId: eng.rhythmId, start: eng.t, dur: durSec, from: Object.assign({}, paramsAt(eng.t)), to: target };
@@ -3845,7 +3845,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const lastPk = eng.pulsePeaks.length ? eng.pulsePeaks[eng.pulsePeaks.length - 1] : -99;
       const spo2Valid = sim.sensors.spo2 && t - lastPk < 5;
       const k = 1 - Math.exp(-dt / (roscRamp() < 1 || (eng.roscAt != null && eng.t - eng.roscAt < 90) ? 18 : 4));
-      disp.spo2s += (live.spo2 - disp.spo2s) * k;
+      disp.spo2s += (live.spo2 - disp.spo2s) * (sim.scenarioId === `free` ? Math.max(k, 1 - Math.exp(-dt / 1.5)) : k);
       disp.jitter -= dt;
       if (disp.jitter <= 0) { disp.jitter = 2.5 + Math.random() * 3; disp.jit = perfusion() < 0.4 ? Math.round(randn() * 1.2) : 0; }
       /* v12 : effet de l'oxygène (progressif) + SpO2 qui fluctue toujours un peu (processus lent, ±1 à ±2 %) */
@@ -3923,6 +3923,8 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const hr = disp.hr || live.hr || 60;
       N.stepDur = clamp(1.6 * 60 / Math.max(hr, 10), 1.0, 4.5);
       N.endP = Math.max(25, Math.round(live.dia - 10));
+      N.rate = 45;
+      if (sim.scenarioId === `free`) { N.rate = 100; N.stepDur = 3.5 / Math.max(1, Math.ceil((N.peak - N.endP) / 10)); }   // mode libre : résultat en 8 s environ
       N.startedTs = Date.now();
       if (settings.nibp.mode === `auto` && src !== `auto`) N.nextAt = Date.now() + settings.nibp.interval * 1000;
       if (sim.stage === `run`) publishSyncMessage({ type: `NIBP_START`, src, sid: sim.sessionId });
@@ -3951,7 +3953,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const N = mon.nibp;
       if (!N.cycling) { mon.occluded = false; return; }
       const el = eng.t - N.t0;
-      const inflDur = N.peak / 45;
+      const inflDur = N.peak / (N.rate || 45);
       if (N.failCuff) {
         N.cuff = Math.min(18, Math.round(el * 6)); cuffPump(0);   // brassard lâche : la pompe tourne à vide
         if (el > 5) { cuffPumpOff(); N.cycling = false; N.cuff = 0; nibpResult(false, `BRASSARD LÂCHE / FUITE`); scheduleNextNibp(); }
@@ -6472,7 +6474,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       rcpCycleAt = 0; cueOpen = false;
       sim.actCnt = {}; sim.cbAuto = {}; sim.doc = -1; sim.brief = ``; sim.briefIdx = 0; pendGo = null;
       sim.sensorAt = {}; sim.ecg12At = 0; sim.ecgMail = null; sim.trap = null; sim.dbShow = `syn`; sim.o2 = { flow: 0, at: 0 }; sim.plancheAt = 0; sim.gly = null; sim.pos = ``; sim.dial = dialGuess(sc); sim.cprRelays = 0; sim.cprRelayAt = 0; sim.dsaAt = 0; sim.dsaN = 0;
-      if (sc.id === `free`) { sim.sensors = Object.assign({}, sc.sensorsStart); sim.cuffSide = `other`; }
+      if (sc.id === `free`) sim.cuffSide = `other`;
       if (RAW_SCN[sc.id]) shareScenario(sc.id);
       prep.dsaOk = ``;
       remEvent(`system`, `Programmation validée — ${sc.title}`, { detail: `Heure simulée de départ ${sim.clockStart.replace(`:`, ` h `)} · scope éteint, en attente d'allumage par l'apprenant` });
@@ -6627,7 +6629,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       if (sim.sensors[k] && sim.running && !sim.sensorAt[k]) sim.sensorAt[k] = Date.now();
       pushSim();
       if (sim.running) remEvent(`sensor`, `${SENSOR_LBL[k]} ${sim.sensors[k] ? `posé(es) — validé par le formateur` : `retiré(es)`}`);
-      renderRows();
+      renderRows(); renderFree();
       // SpO2 validée APRÈS une prise de tension : on demande maintenant le côté du brassard
       if (k === `spo2` && sim.sensors.spo2 && sim.running && sim.cuffSide == null && events.some((e) => e.cat === `nibp` && e.src === `mon`)) openSideSheet();
     }
@@ -6787,7 +6789,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         const idx = sc.steps.findIndex((s) => s.rosc || /RACS/i.test(s.label));
         if (idx >= 0) { applyStep(idx); return; }
         Object.assign(T, { rhythm: `sinus`, hr: 104, sys: 98, dia: 58, rr: 16, spo2: 92, respPattern: `normal`, ectopy: `none` });
-        sim.transition = 45;
+        sim.transition = isFree() ? 0 : 45;
         pushSim();
         if (sim.running) remEvent(`step`, `RACS — retour d'une activité circulatoire`);
       } else {
@@ -6831,7 +6833,8 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         tbtn(sim.gly ? `on blink` : ``, `🩸`, `Glycémie`, sim.gly ? `${sim.gly.val} · effacer` : `afficher`, `openGly()`) +
         tbtn((sim.dial || `none`) === `on` ? `on` : ``, DIAL[sim.dial || `none`][2], DIAL[sim.dial || `none`][1], DIAL[sim.dial || `none`][0].replace(`, séance en cours`, ``), `openDial()`) +
         tbtn(sim.ecg12At ? `on` : ``, `📋`, `ECG 12 dériv.`, sim.ecg12At ? `✓ ${tPlus(sim.ecg12At)}` : `réalisé ?`, `doEcg12()`) +
-        tbtn(``, `💉`, `Drogue`, `injection`, `openDrugSheet()`);
+        tbtn(``, `💉`, `Drogue`, `injection`, `openDrugSheet()`) +
+        (isFree() ? tbtn(``, `🧪`, `i-STAT`, examOn() ? `lancer` : `résultats`, `freeIst()`) : ``);
       updateLiveTimers();
     }
     function updateLiveTimers() {
@@ -7115,14 +7118,14 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     }
     const BTN_COVERED = /\bMCE\b|massage|\bRCP\b|\bDSA\b|\bDAE\b|restitu|alerte|appel (du )?15|appel (du )?samu|\bchoc|planche|plan dur|transfert|\bau sol\b|mis au sol|oxyg[eè]ne|\bO2\b|ECG 12|glyc[ée]mie|\bHGT\b|branch|BAVU/i;
     function tickTxt(re) { autoTick(/./, (it) => (it.ph == null || it.ph === sim.stepIdx) && re.test(it.t)); }
-    /* ---------- v25.33 : mode libre (demande de Sylvain) : juste la tension et le rythme ----------
-       Scope allumé et capteurs posés d'office, changement immédiat (pas de précurseurs), rien au débriefing ni dans le tableau Google.
-       Chaque changement de tension lance une mesure : sinon le scope garderait l'ancien chiffre. */
+    /* ---------- v25.34 : mode libre (demandes de Sylvain) : boutons rapides + tous les boutons habituels ----------
+       Rapides : tension, SpO2, rythme, visibles sur le scope en moins de 10 s (mesure de tension accélérée, pas de précurseurs).
+       Le scope s'allume d'office ; les capteurs se valident comme d'habitude, ou tous d'un coup.
+       Rien au débriefing ni dans le tableau Google. */
     const FREE_BP = { low: [`Basse`, 75, 42], norm: [`Normale`, 124, 76], high: [`Haute`, 198, 112] };
-    const FREE_RH = { sinus: [`Sinusal`, `FC 78`, 78], af: [`Fibrillation atriale`, `FC 135, irrégulier`, 135], vf: [`Fibrillation ventriculaire`, `arrêt, choquable`, 0], asystole: [`Asystolie`, `arrêt, non choquable`, 0] };
-    let freeMore = false;
+    const FREE_SP = { norm: [`Normale`, 98], low: [`Basse`, 88], vlow: [`Très basse`, 78] };
+    const FREE_RH = { sinus: [`Sinusal`, `FC 78`, 78], af: [`FA`, `FC 135`, 135], vf: [`FV`, `arrêt`, 0], asystole: [`Asystolie`, `arrêt`, 0] };
     const isFree = () => sim.scenarioId === `free` && sim.running;
-    const freeSel = () => (sim.free = Object.assign({ bp: `norm`, rh: `sinus` }, sim.free || {}));
     function freeStart(btn) {
       if (isFree()) { showTab(`live`); return; }
       if (sim.running && btn.dataset.armed !== `1`) {
@@ -7130,37 +7133,60 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         setTimeout(() => { btn.dataset.armed = ``; btn.textContent = l; }, 3500); return;
       }
       sim.freeFrom = sim.scenarioId === `free` ? `` : sim.scenarioId;
-      sim.free = null; freeMore = false;
+      sim.freeBp = `norm`;
       selectScenario(`free`, true);
       $(`prep-bed`).value = sim.patient.bed; $(`prep-name`).value = sim.patient.name;
       startSession();
     }
-    function freeApply(what) {
-      const F = freeSel(), R = FREE_RH[F.rh], B = FREE_BP[F.bp], pulse = !!RHYTHMS[F.rh].pulse;
-      Object.assign(sim.t, { rhythm: F.rh, hr: R[2], sys: pulse ? B[1] : 0, dia: pulse ? B[2] : 0, spo2: 98, rr: pulse ? 16 : 0, respPattern: pulse ? `normal` : `agonal`, ectopy: `none`, nibpFail: false });
+    function freePush(what) {
       sim.transition = 0; sim.trap = null;
-      pushSim();
-      remEvent(`step`, `Mode libre : ${what}`);
+      pushSim(); remEvent(`step`, `Mode libre : ${what}`);
       renderLive(); renderDrop();
     }
-    function freeBp(k) { freeSel().bp = k; freeApply(`tension ${FREE_BP[k][0].toLowerCase()}`); setTimeout(() => { if (isFree()) sendCmd(`NIBP`, null, true); }, 400); toast(`Tension ${FREE_BP[k][0].toLowerCase()} : mesure en cours sur le scope`); }
-    function freeRh(k) { freeSel().rh = k; if (RHYTHMS[k].pulse) sim.artifacts.cpr = false; freeApply(FREE_RH[k][0]); toast(`${FREE_RH[k][0]} envoyé au scope`); }
+    function freeBp(k) {
+      const B = FREE_BP[k]; sim.freeBp = k;
+      Object.assign(sim.t, { sys: B[1], dia: B[2], nibpFail: false });
+      freePush(`tension ${B[0].toLowerCase()}`);
+      if (!sim.sensors.cuff) { toast(`Tension ${B[0].toLowerCase()} réglée : posez le brassard pour la mesurer`); return; }
+      setTimeout(() => { if (isFree()) sendCmd(`NIBP`, null, true); }, 300);
+      toast(`Tension ${B[0].toLowerCase()} : sur le scope dans 8 s environ`);
+    }
+    function freeSp(k) { sim.t.spo2 = FREE_SP[k][1]; freePush(`SpO2 ${FREE_SP[k][1]} %`); toast(sim.sensors.spo2 ? `SpO2 ${FREE_SP[k][1]} % envoyée au scope` : `SpO2 ${FREE_SP[k][1]} % réglée : posez le capteur pour la voir`); }
+    function freeRh(k) {
+      const R = FREE_RH[k], B = FREE_BP[sim.freeBp] || FREE_BP.norm, pulse = !!RHYTHMS[k].pulse, was = !!(RHYTHMS[sim.t.rhythm] || {}).pulse;
+      Object.assign(sim.t, { rhythm: k, hr: R[2], ectopy: `none` });
+      if (!pulse) Object.assign(sim.t, { sys: 0, dia: 0, rr: 0, respPattern: `agonal` });
+      else if (!was) { Object.assign(sim.t, { sys: B[1], dia: B[2], rr: 16, respPattern: `normal` }); sim.artifacts.cpr = false; sim.dsaAt = 0; }
+      if (!pulse) sim.artifacts.motion = sim.artifacts.weak = false;
+      freePush(RHYTHMS[k].label); toast(`${RHYTHMS[k].label} : envoyé au scope`);
+    }
+    function freeAll() {
+      sim.sensorAt = sim.sensorAt || {};
+      Object.keys(SENSOR_LBL).forEach((k) => { if (!sim.sensors[k]) { sim.sensors[k] = true; sim.sensorAt[k] = Date.now(); } });
+      freePush(`tous les capteurs posés`);
+    }
+    /* i-STAT : ticket sur le poste examens s'il est relié ; sinon, les valeurs à annoncer, calculées d'après l'état du patient */
+    function freeIst() {
+      if (examOn()) { publishSyncMessage({ type: `EXAM_PUSH`, kind: `ist`, sid: sim.sessionId }); toast(`🧪 i-STAT : résultat sur le poste examens dans 8 s environ`); return; }
+      const v = exIstVals(`fav`, (Math.random() * 2 ** 31) | 0), f = (x, d) => Number(x).toFixed(d).replace(`.`, `,`);
+      remEvent(`action`, `🧪 i-STAT : valeurs annoncées par le formateur`);
+      openSheet(`fist`, shHead(`🧪 i-STAT`, `Poste examens non relié : annoncez ces valeurs`) + `<table class="ptable">${[[`pH`, f(v.ph, 3)], [`pCO2`, `${f(v.pco2, 1)} mmHg`], [`pO2`, `${f(v.po2, 0)} mmHg`], [`HCO3`, `${f(v.hco3, 1)} mmol/L`], [`K+`, `${f(v.k, 1)} mmol/L`], [`Lactate`, `${f(v.lac, 1)} mmol/L`], [`Glucose`, `${f(v.glu, 1)} mmol/L`], [`Hct`, `${f(v.hct, 0)} %`]].map((r) => `<tr><td>${r[0]}</td><td class="num"><b>${r[1]}</b></td></tr>`).join(``)}</table>`);
+    }
     function freeEnd(btn) {
-      if (btn.dataset.armed !== `1`) { btn.dataset.armed = `1`; btn.textContent = `Toucher encore pour quitter`; setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ``; btn.textContent = `■ Quitter le mode libre`; } }, 3500); return; }
-      const back = sim.freeFrom; sim.free = null; sim.running = false;
+      if (btn.dataset.armed !== `1`) { btn.dataset.armed = `1`; btn.textContent = `Toucher encore`; setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ``; btn.textContent = `■ Quitter`; } }, 3500); return; }
+      const back = sim.freeFrom; finishPause(); sim.running = false;
       if (back) selectScenario(back, true);
       newSession({ dataset: { armed: `1` } });
     }
     function renderFree() {
-      const on = isFree(), box = $(`free-box`), tab = $(`tab-live`);
-      tab.classList.toggle(`free`, on); tab.classList.toggle(`more`, on && freeMore); box.classList.toggle(`hidden`, !on);
+      const on = isFree(), box = $(`free-box`);
+      $(`tab-live`).classList.toggle(`free`, on); box.classList.toggle(`hidden`, !on);
       if (!on) { box.innerHTML = ``; return; }
-      const F = freeSel(), arr = !RHYTHMS[F.rh].pulse;
-      box.innerHTML = `<h2>Tension</h2><div class="free-g">${Object.entries(FREE_BP).map(([k, b]) => `<button type="button" class="btn ${F.bp === k && !arr ? `pri` : ``}" ${arr ? `disabled` : ``} onclick="freeBp('${k}')">${b[0]}<small>${b[1]}/${b[2]}</small></button>`).join(``)}</div>
-        ${arr ? `<div class="muted">Arrêt cardiaque : pas de tension. Choisissez un rythme sinusal ou une fibrillation atriale pour la retrouver.</div>` : ``}
-        <h2>Rythme</h2><div class="free-g two">${Object.entries(FREE_RH).map(([k, r]) => `<button type="button" class="btn ${F.rh === k ? `pri` : ``}" onclick="freeRh('${k}')">${r[0]}<small>${r[1]}</small></button>`).join(``)}</div>
-        <button type="button" class="btn" onclick="freeMore=!freeMore;renderFree()">${freeMore ? `▴ Masquer les gestes` : `▾ Gestes (RCP, choc, O2…)`}</button>
-        <button type="button" class="btn red" onclick="freeEnd(this)">■ Quitter le mode libre</button>`;
+      const T = sim.t, arr = !(RHYTHMS[T.rhythm] || {}).pulse, B = (sel, off, fn, l, sm) => `<button type="button" class="btn ${sel ? `pri` : ``}" ${off ? `disabled` : ``} onclick="${fn}">${l}<small>${sm}</small></button>`;
+      box.innerHTML = `<div class="free-r"><b>Tension</b><div class="free-g">${Object.entries(FREE_BP).map(([k, b]) => B(!arr && T.sys === b[1], arr, `freeBp('${k}')`, b[0], `${b[1]}/${b[2]}`)).join(``)}</div></div>
+        <div class="free-r"><b>SpO2</b><div class="free-g">${Object.entries(FREE_SP).map(([k, b]) => B(!arr && T.spo2 === b[1], arr, `freeSp('${k}')`, b[0], `${b[1]} %`)).join(``)}</div></div>
+        <div class="free-r"><b>Rythme</b><div class="free-g four">${Object.entries(FREE_RH).map(([k, r]) => B(T.rhythm === k, false, `freeRh('${k}')`, r[0], r[1])).join(``)}</div></div>
+        <div class="free-g">${Object.keys(SENSOR_LBL).every((k) => sim.sensors[k]) ? `<button type="button" class="btn" disabled>Capteurs posés ✓</button>` : `<button type="button" class="btn grn" onclick="freeAll()">Poser tous<small>les capteurs</small></button>`}<button type="button" class="btn amb" onclick="togglePause()">⏸ Pause</button><button type="button" class="btn red" onclick="freeEnd(this)">■ Quitter</button></div>`;
     }
     function renderLive() { renderFree(); renderPhaseBar(); renderRows(); renderChecklists(); }
 
@@ -7966,10 +7992,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.33`;
+    const APP_VER = `v25.34`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.33`;
+const PAGE_VER = `v25.34`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
@@ -10763,6 +10789,12 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       if (role === `exam`) {
         if (m.type === `EXAM_ACK`) { const n = EXM.out.length; EXM.out = EXM.out.filter((o) => o.m.xid !== m.xid); if (n !== EXM.out.length) exSave(); }
         else if (m.type === `EXAM_PUSH` && m.sid === sim.sessionId && m.kind === `ecg`) { EXM.focus = `ecg`; exEcgStart(true); }
+        else if (m.type === `EXAM_PUSH` && m.sid === sim.sessionId && m.kind === `ist`) {
+          /* mode libre : le formateur lance l'i-STAT, l'appareil s'allume tout seul */
+          if (EXM.ist) return;
+          EXM.pw.ist = 1; i15St().login = true;
+          exIstStart(`fav`); if (EXM.ist) { EXM.ist.readyAt = Date.now() + 8000; EXM.ist.dur = 8; } exRenderKey = ``; exRender(true);
+        }
         else if (m.type === `EXAM_IST_SET` && m.sid === sim.sessionId && EXM.ist && m.id === EXM.ist.id && EXM.ist.setK !== m.k) {
           const P = EXM.ist; P.setK = m.k;
           if (m.invalid) P.invalid = true;
@@ -10799,7 +10831,7 @@ document.addEventListener(`visibilitychange`, () => { if (!document.hidden && ro
       } else if (m.type === `EXAM_IST_GO`) {
         remEvent(`action`, `🧪 i-STAT : cartouche insérée (prélèvement ${{ art: `artériel`, fav: `sur la FAV`, kt: `sur le KT`, vein: `veineux` }[m.st] || ``})`, { detail: `Résultat dans ${fmtDur((m.delay || 90) * 1000)}` });
         autoTick(/./, (it) => (it.ph == null || it.ph === sim.stepIdx) && /i-?stat|gaz du sang|kali[ée]mie/i.test(it.t));
-        buzz(); istSheet(m.id, m.delay || 60);
+        buzz(); if (!isFree()) istSheet(m.id, m.delay || 60);
       } else if (m.type === `EXAM_IST_RES`) {
         remEvent(`action`, `🧪 i-STAT : résultat affiché sur le poste examens`, { detail: `${m.sum}${m.bad ? `\nHors normes : ${m.bad}` : ``}` });
         toast(`🧪 Ticket i-STAT sorti`);
