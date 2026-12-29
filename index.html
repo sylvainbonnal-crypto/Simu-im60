@@ -1048,6 +1048,7 @@
     .al-box.ack { opacity: .8; animation: none !important; }
     .al-box.ack::after { content: " ✓"; }
     .al-box { cursor: pointer; }
+    #row-sensors { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
     .trow.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
     .tb.dim { opacity: .55; }
     .sheet-note { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--warn); background: rgba(232,185,84,.12); font-size: 14px; animation: ring .45s ease-in-out 2; }
@@ -6785,7 +6786,7 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       renderRows(); renderChecklists();
       toast(`🎈 BAVU en place (O2 15 L/min)`);
     }
-    /* v18 : glycémie capillaire ; v25.37 : avec la température, un seul bouton (demande de Sylvain) — 1er appui : saisir et afficher ; 2e appui : effacer les deux */
+    /* v18 : glycémie capillaire — 1er appui : saisir et afficher sur le scope ; 2e appui : effacer */
     function glyDefault() {
       const sc = scenarioById(sim.scenarioId), sts = sc.steps || [];
       for (const st of [sts[sim.stepIdx]].concat(sts)) { const m = st && /\b(?:HGT|glyc[ée]mie|dextro)\s*:?\s*(\d+(?:[.,]\d+)?)\s*(g\/L|mmol)?/i.exec(st.cue || ``); if (m) return { val: m[1].replace(`.`, `,`), unit: m[2] && /mmol/i.test(m[2]) ? `mmol/L` : `g/L` }; }
@@ -6793,16 +6794,14 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
     }
     function openGly() {
       if (!sim.running) { toast(`Validez d'abord la programmation`); return; }
-      if (sim.gly || sim.sensors.temp) {
-        const g = sim.gly; sim.gly = null; sim.sensors.temp = false; pushSim();
-        remEvent(`action`, `🌡️ Température${g ? ` et glycémie (${g.val} ${g.unit})` : ``} effacée${g ? `s` : ``} du scope`);
-        renderRows(); renderFree(); toast(`Température et glycémie effacées du scope`); return;
+      if (sim.gly) {
+        const g = sim.gly; sim.gly = null; pushSim();
+        remEvent(`action`, `🩸 Glycémie effacée du scope (${g.val} ${g.unit})`);
+        renderRows(); toast(`Glycémie effacée du scope`); return;
       }
       const d = glyDefault();
-      openSheet(`gly`, shHead(`🌡️ Température et glycémie`, `Les deux valeurs s'affichent ensemble sur le scope, jusqu'au prochain appui sur ce bouton`) +
-        `<div class="lbl">Température (°C)</div><input type="text" id="tmp-val" inputmode="decimal" value="${esc(String(sim.t.temp == null ? 36.8 : sim.t.temp).replace(`.`, `,`))}" style="font:700 26px var(--font-lcd);text-align:center">
-         <div class="lbl">Glycémie capillaire</div>
-         <div class="row"><input type="text" id="gly-val" class="grow" inputmode="decimal" value="${esc(d.val)}" style="font:700 26px var(--font-lcd);text-align:center">
+      openSheet(`gly`, shHead(`🩸 Glycémie capillaire`, `La valeur s'affiche sur le scope (même en veille) jusqu'au prochain appui sur ce bouton`) +
+        `<div class="row"><input type="text" id="gly-val" class="grow" inputmode="decimal" value="${esc(d.val)}" style="font:700 26px var(--font-lcd);text-align:center">
          <div class="seg-r" id="gly-unit" style="flex:none"><button type="button" class="${d.unit === `g/L` ? `sel` : ``}" onclick="glyUnit(this,'g/L')">g/L</button><button type="button" class="${d.unit === `mmol/L` ? `sel` : ``}" onclick="glyUnit(this,'mmol/L')">mmol/L</button></div></div>
          <button type="button" class="btn pri big" onclick="setGly()">Afficher sur le scope</button>`);
     }
@@ -6811,16 +6810,11 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const v = (($(`gly-val`) || {}).value || ``).trim().replace(`.`, `,`);
       if (!/^\d+(,\d+)?$/.test(v)) { toast(`Valeur invalide`); return; }
       const box = $(`gly-unit`), u = (box && box.dataset.u) || ((box && box.querySelector(`.sel`)) || {}).textContent || `g/L`;
-      const tp = parseFloat((($(`tmp-val`) || {}).value || ``).replace(`,`, `.`));
-      if (!(tp >= 32 && tp <= 42)) { toast(`Température invalide (32 à 42 °C)`); return; }
-      sim.t.temp = +tp.toFixed(1); sim.transition = 0;
-      sim.sensorAt = sim.sensorAt || {}; if (!sim.sensorAt.temp) sim.sensorAt.temp = Date.now();
-      if (!sim.sensors.temp) { sim.sensors.temp = true; remEvent(`sensor`, `${SENSOR_LBL.temp} posé(es) — validé par le formateur`, { detail: `${String(sim.t.temp).replace(`.`, `,`)} °C` }); }
       sim.gly = { val: v, unit: u, at: Date.now() };
       closeSheet(); pushSim();
       remEvent(`action`, `🩸 Glycémie capillaire : ${v} ${u} (affichée sur le scope)`, { act: `Glycémie` });
       autoTick(/./, (it) => it.ph === sim.stepIdx && /glyc|HGT|dextro/i.test(it.t));
-      renderRows(); renderFree(); renderAdj(); toast(`🌡️ ${String(sim.t.temp).replace(`.`, `,`)} °C et 🩸 ${v} ${u} affichées sur le scope`);
+      renderRows(); renderChecklists(); toast(`🩸 ${v} ${u} affichée sur le scope`);
     }
     /* v18 : état de la dialyse — Brancher → Restitution → Débrancher */
     const DIAL = { none: [`Non branché`, `Brancher`, `🔌`], on: [`Branché, séance en cours`, `Restitution`, `🩸`], restit: [`Restitué`, `Débrancher`, `↩️`], off: [`Débranché`, `Rebrancher`, `✓`] };
@@ -6936,8 +6930,11 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       const A = sim.artifacts, nArt = (A.weak ? 1 : 0) + (A.motion ? 1 : 0);
       /* v12 : la PNI n'est plus un bouton (elle se lance sur le scope ; « Forcer une PNI » reste dans ☰ › Scope) ;
          l'ECG 12 dérivations, l'O2 et le relais du massage rejoignent les gestes techniques */
-      $(`row-sensors`).innerHTML = Object.keys(SENSOR_SHORT).filter((k) => k !== `temp`).map((k) => tbtn(sim.sensors[k] ? `on` : ``, SENSOR_SHORT[k][1], SENSOR_SHORT[k][0], sim.sensors[k] ? (SA[k] ? `✓ ${tPlus(SA[k])}` : `validé`) : `à valider`, `toggleSensor('${k}')`)).join(``) +
-        tbtn(nArt ? `act` : ``, `〰️`, `Artefacts`, nArt ? [A.motion ? `agitation` : ``, A.weak ? `SpO2 faible` : ``].filter(Boolean).join(` + `) : `non`, `openArtSheet()`);
+      /* v25.37 : T° et glycémie côte à côte, tout à droite de la ligne du brassard (demande de Sylvain) */
+      const sBt = (k) => tbtn(sim.sensors[k] ? `on` : ``, SENSOR_SHORT[k][1], SENSOR_SHORT[k][0], sim.sensors[k] ? (SA[k] ? `✓ ${tPlus(SA[k])}` : `validé`) : `à valider`, `toggleSensor('${k}')`);
+      $(`row-sensors`).innerHTML = [`ecg`, `spo2`, `cuff`].map(sBt).join(``) +
+        tbtn(nArt ? `act` : ``, `〰️`, `Artefacts`, nArt ? [A.motion ? `agitation` : ``, A.weak ? `SpO2 faible` : ``].filter(Boolean).join(` + `) : `non`, `openArtSheet()`) +
+        sBt(`temp`) + tbtn(sim.gly ? `on blink` : ``, `🩸`, `Glycémie`, sim.gly ? `${sim.gly.val} ✕` : `afficher`, `openGly()`);
       $(`row-actions`).innerHTML =
         tbtn(A.cpr ? `act blink` : ``, `🤲`, `RCP`, A.cpr ? rcpTxt() : `démarrer`, `toggleRcp()`, `rcp-sub`) +
         tbtn(A.cpr ? `` : `dim`, `🔁`, `Relais`, sim.cprRelays ? `${sim.cprRelays} relais` : `massage`, `cprRelay()`) +
@@ -6946,7 +6943,6 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
         tbtn(O.flow ? `on blink` : ``, O.bavu ? `🎈` : `🫁`, O.bavu ? `BAVU` : `O2`, O.flow ? `${O.bavu ? `O2 ` : ``}${String(O.flow).replace(`.`, `,`)} L/min` : `débit / BAVU`, `openO2Sheet()`) +
         tbtn(sim.pos ? `on` : ``, sim.pos ? POS[sim.pos][1] : `🛏️`, `Transfert`, sim.pos ? POS[sim.pos][0] : `plan dur / sol / lit`, `openTransfer()`) +
         tbtn(sim.plancheAt ? `on` : ``, `🪵`, `Planche`, sim.plancheAt ? `✓ ${tPlus(sim.plancheAt)}` : `glissée ?`, `doPlanche()`) +
-        tbtn(sim.gly || sim.sensors.temp ? `on blink` : ``, `🌡️`, `T° + glycémie`, sim.gly ? `${sim.gly.val} · effacer` : sim.sensors.temp ? `T° · effacer` : `afficher`, `openGly()`) +
         tbtn((sim.dial || `none`) === `on` ? `on` : ``, DIAL[sim.dial || `none`][2], DIAL[sim.dial || `none`][1], DIAL[sim.dial || `none`][0].replace(`, séance en cours`, ``), `openDial()`) +
         tbtn(sim.ecg12At ? `on` : ``, `📋`, `ECG 12 dériv.`, sim.ecg12At ? `✓ ${tPlus(sim.ecg12At)}` : `réalisé ?`, `doEcg12()`) +
         tbtn(``, `💉`, `Drogue`, `injection`, `openDrugSheet()`) +
