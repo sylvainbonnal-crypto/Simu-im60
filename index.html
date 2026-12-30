@@ -4216,6 +4216,10 @@ const isOrig = (s) => SCENARIOS_DEFAUT.some((d) => d.id === s.id) && (sansFiche(
       [523, 659, 784].forEach((f, i) => tone(f, t0 + i * 0.16, 0.15, 0.08, true));
     }
     function onQrs(b) {
+      /* v25.39 (Sylvain, 30/12) : pas de pouls = pas de bip ni de cœur qui bat (TV sans pouls, tension à 0, arrêt), et rien non plus
+         tant qu'aucun capteur n'est posé : électrodes, ou à défaut SpO2 au doigt (brassard dégonflé, signal présent). */
+      if (!hasPulse()) return;
+      if (!sim.sensors.ecg && !(sim.sensors.spo2 && !mon.occluded && perfusion() > 0.06)) return;
       const h = $(`heart`);
       if (h && mon.power) { h.classList.add(`beat`); setTimeout(() => h.classList.remove(`beat`), 110); }
       if (!settings.qrsVol || !canSound()) return;
@@ -8129,10 +8133,10 @@ ${gameRows().length ? `<h2>Jeux pédagogiques</h2>${gameRows().map((g) => `<h3>$
       pushPrep();
       return true;
     }
-    const APP_VER = `v25.38`;
+    const APP_VER = `v25.39`;
 /* ---------- v25.9 : la page se met à jour toute seule ----------
    version.txt donne la version en ligne ; si elle est plus récente que cette page, on recharge (une seule fois par version). */
-const PAGE_VER = `v25.38`;
+const PAGE_VER = `v25.39`;
 async function majPage() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: `no-store` }); if (!r.ok) return;
